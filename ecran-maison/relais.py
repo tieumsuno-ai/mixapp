@@ -411,11 +411,45 @@ def lire_ephemeride(wt):
         brut = ligne.lstrip("*: ").strip()
         y = re.match(r"^(?:\[\[(?:[^\]|]*\|)?(-?\d{1,4})\]\]|\{\{date-?\|(-?\d{1,4})\}\}|(-?\d{1,4}))\s*(?:av\. J\.-C\.\s*)?[:,–-]\s*(.*)$", brut)
         annee, texte = (int(next(g for g in y.groups()[:3] if g)), y.group(4)) if y else (None, brut)
+        lien = ""                                          # article principal de la ligne : sert à mesurer sa notoriété
+        for cible in re.findall(r"\[\[([^\]|#]+)", texte):
+            cible = cible.strip()
+            if cible and not re.match(r"^-?\d", cible) and not re.search(r"siècle|janvier|février|mars \d|avril|mai \d|juin|juillet|août|septembre|octobre|novembre|décembre", cible, re.I):
+                lien = cible
+                break
         texte = wikitexte_propre(texte)
         if len(texte) < 4:
             continue
-        sections.setdefault(courante, []).append({"annee": annee, "texte": texte, "sous": sous})
+        sections.setdefault(courante, []).append({"annee": annee, "texte": texte, "sous": sous, "lien": lien})
     return sections
+
+
+def popularite(titres):
+    """Vues des 60 derniers jours sur Wikipédia pour chaque article (par paquets de 50)."""
+    vues = {}
+    titres = list(dict.fromkeys(t for t in titres if t))
+    for i in range(0, len(titres), 50):
+        paquet = titres[i:i + 50]
+        try:
+            url = "https://fr.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
+                {"action": "query", "prop": "pageviews", "pvipdays": "60", "titles": "|".join(paquet),
+                 "redirects": "1", "format": "json", "formatversion": "2"})
+            req = urllib.request.Request(url, headers={"User-Agent": "ecran-maison/1.0 (écran domestique ; relais personnel)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                q = json.loads(r.read().decode("utf-8")).get("query", {})
+            vers = {}
+            for k in ("normalized", "redirects"):
+                for x in q.get(k, []):
+                    vers[x["from"]] = x["to"]
+            par_titre = {pg.get("title"): sum(v or 0 for v in (pg.get("pageviews") or {}).values()) for pg in q.get("pages", [])}
+            for t in paquet:
+                c = t
+                for _ in range(3):
+                    c = vers.get(c, c)
+                vues[t] = par_titre.get(c, 0)
+        except Exception as e:
+            log("Ce jour-là : notoriété indisponible :", repr(e))
+    return vues
 
 
 def maj_jour():
@@ -433,22 +467,22 @@ def maj_jour():
     import random
     hasard_ = random.Random(auj.toordinal())             # même sélection toute la journée
 
-    def choisir(cles, n, annee_min=None):
-        l = [e for k in s for e in s[k] if any(c in k for c in cles) and e["annee"] is not None
-             and (annee_min is None or e["annee"] >= annee_min) and len(e["texte"]) <= 170]
-        hasard_.shuffle(l)
-        l = sorted(l[:n], key=lambda e: e["annee"])
-        return [{"annee": e["annee"], "texte": e["texte"][:1].upper() + e["texte"][1:]} for e in l]
+    # on ne garde que l'essentiel : les lignes dont l'article Wikipédia est le plus consulté (écrites en gros sur l'écran)
+    def candidats(cles, annee_min, long_max):
+        return [e for k in s for e in s[k] if any(c in k for c in cles) and e["annee"] is not None
+                and e["annee"] >= annee_min and len(e["texte"]) <= long_max]
+    ev_c = candidats(["événement", "arts", "science", "économie", "sport"], 1000, 100)
+    na_c = [e for e in candidats(["naissance"], 1700, 200) if "," in e["texte"]]
+    de_c = [e for e in candidats(["décès"], 1700, 200) if "," in e["texte"]]
+    vues = popularite([e["lien"] for e in ev_c + na_c + de_c])
 
-    def personnes(cle, n):
-        l = choisir([cle], 40, 1700)
-        # on privilégie les notices courtes et parlantes (« Jean-Baptiste Lully, compositeur français »)
-        l = [e for e in l if "," in e["texte"]] or l
-        hasard_.shuffle(l)
+    def meilleurs(l, n):
+        hasard_.shuffle(l)                                # sans notoriété : au hasard, comme avant
+        l = sorted(l, key=lambda e: -vues.get(e["lien"], 0))[:n]
         out = []
-        for e in sorted(l[:n], key=lambda e: e["annee"]):
+        for e in sorted(l, key=lambda e: e["annee"]):
             t = re.sub(r"\s*\([^()]*\d{3,4}[^()]*\)\s*$", "", e["texte"])
-            out.append({"annee": e["annee"], "texte": t})
+            out.append({"annee": e["annee"], "texte": t[:1].upper() + t[1:]})
         return out
 
     celeb = [e for k in s for e in s[k] if "célébration" in k]
@@ -457,10 +491,9 @@ def maj_jour():
     france = [t for t in nat if t.lower().startswith("france")]
     nationales = [t for t in nat if not t.lower().startswith("france")]
     data = {"date": auj.isoformat(), "titre": titre,
-            "evenements": choisir(["événement", "arts", "science", "économie", "sport"], 5, 1000),
-            "naissances": personnes("naissance", 5), "deces": personnes("décès", 4),
-            "journees": [j for j in journees if not j.lower().startswith("pas de")][:4],
-            "france": france[:2], "nationales": nationales[:3]}
+            "evenements": meilleurs(ev_c, 2), "naissances": meilleurs(na_c, 2), "deces": meilleurs(de_c, 1),
+            "journees": [j for j in journees if not j.lower().startswith("pas de")][:2],
+            "france": france[:1], "nationales": nationales[:1]}
     ecrire("jour.json", json.dumps(data, ensure_ascii=False).encode("utf-8"))
     jour_fait = auj
     log("Ce jour-là : %d événements, %d naissances, %d décès, %d journées" % (
