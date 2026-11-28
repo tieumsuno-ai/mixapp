@@ -337,30 +337,39 @@
   /* « En écoute » : ce qui passe sur Sonos (film en AirPlay, musique, radio) */
   .dp-ecoute { padding: 0; animation: none; }
   .dp-ecoute .ec-fond { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; opacity: 0.55; }
-  .dp-ecoute .ec-voile { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, rgba(8,10,25,0.55), rgba(8,10,25,0.8)); }
-  .dp-ecoute .ec-corps { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 8vh 6vw; box-sizing: border-box; animation: dp-entre 1s ease-out;
-    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
-  .dp-ecoute .ec-image { -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 5vw; border-radius: 1.6vh; overflow: hidden; box-shadow: 0 3vh 8vh rgba(0,0,0,0.55);
-    background: rgba(255,255,255,0.1); }
-  .dp-ecoute .ec-image img { display: block; max-height: 76vh; max-width: 42vw; }
-  .dp-ecoute.musique .ec-image img { width: 60vh; height: 60vh; max-width: none; object-fit: cover; }
-  .dp-ecoute .ec-image .ec-note { width: 60vh; height: 60vh; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  .dp-ecoute .ec-voile { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, rgba(8,10,25,0.5), rgba(8,10,25,0.8)); }
+  /* l'écran est rempli : grande vignette à gauche, infos sur toute la hauteur à droite */
+  .dp-ecoute .ec-corps { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 4vh 3.5vw; box-sizing: border-box; animation: dp-entre 1s ease-out;
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch; }
+  .dp-ecoute .ec-image { -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-align-self: center; align-self: center; margin-right: 3.5vw; border-radius: 2vh; overflow: hidden;
+    box-shadow: 0 3vh 8vh rgba(0,0,0,0.55); background: rgba(255,255,255,0.1); }
+  .dp-ecoute .ec-image img { display: block; max-height: 92vh; max-width: 50vw; }
+  .dp-ecoute.musique .ec-image img, .dp-ecoute.radio .ec-image img { width: 68vh; height: 68vh; max-width: none; object-fit: cover; }
+  .dp-ecoute .ec-image .ec-note { width: 68vh; height: 68vh; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
     -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
   .dp-ecoute .ec-image .ec-note svg { width: 40%; height: 40%; opacity: 0.6; }
-  .dp-ecoute .ec-infos { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
-  .dp-ecoute .ec-quoi { font-size: 2.3vh; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dp-ecoute .ec-quoi i { display: inline-block; width: 1.2vh; height: 1.2vh; border-radius: 50%; background: #ff4b3e; margin-right: 1vw; vertical-align: 0.2vh; animation: lu-brille 1.2s ease-in-out infinite alternate; }
-  .dp-ecoute .ec-titre { font-size: 7.5vh; font-weight: 700; line-height: 1.08; margin-top: 2vh; letter-spacing: -0.01em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
-  .dp-ecoute .ec-artiste { font-size: 3.8vh; font-weight: 300; opacity: 0.85; margin-top: 1.6vh; }
-  .dp-ecoute .ec-barre { height: 0.9vh; border-radius: 1vh; background: rgba(255,255,255,0.2); margin-top: 5vh; overflow: hidden; }
+  .dp-ecoute .ec-infos { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
+  .dp-ecoute .ec-heure { font-size: 12vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; }
+  .dp-ecoute .ec-heure span { opacity: 0.55; animation: clignote 2s infinite; }
+  .dp-ecoute .ec-quoi { font-size: 2.8vh; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dp-ecoute .ec-quoi i { display: inline-block; width: 1.5vh; height: 1.5vh; border-radius: 50%; background: #ff4b3e; margin-right: 1vw; vertical-align: 0.2vh; animation: lu-brille 1.2s ease-in-out infinite alternate; }
+  .dp-ecoute .ec-titre { font-size: 9vh; font-weight: 700; line-height: 1.04; margin-top: 1.6vh; letter-spacing: -0.015em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+  .dp-ecoute .ec-artiste { font-size: 4.6vh; font-weight: 400; opacity: 0.85; margin-top: 2vh; line-height: 1.15; }
+  .dp-ecoute .ec-barre { height: 1.3vh; border-radius: 1vh; background: rgba(255,255,255,0.22); overflow: hidden; }
   .dp-ecoute .ec-barre div { height: 100%; width: 0; background: #fff; border-radius: 1vh; transition: width 1s linear; }
   .dp-ecoute .ec-temps { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
-    font-size: 2.4vh; opacity: 0.7; margin-top: 1.2vh; font-variant-numeric: tabular-nums; }
-  .dp-ecoute .ec-fin { margin-top: 4.5vh; font-size: 3vh; font-weight: 300; }
-  .dp-ecoute .ec-fin b { font-size: 4.6vh; font-weight: 700; margin: 0 1.4vw 0 0.6vw; font-variant-numeric: tabular-nums; }
-  .dp-ecoute .ec-heure { position: absolute; top: 5vh; right: 5vw; font-size: 7vh; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; z-index: 2; }
-  .dp-ecoute .ec-heure span { opacity: 0.55; animation: clignote 2s infinite; }
+    font-size: 3.4vh; opacity: 0.8; margin-top: 1.4vh; font-variant-numeric: tabular-nums; }
+  .dp-ecoute .ec-fin { margin-top: 2.6vh; font-size: 3.4vh; font-weight: 300; }
+  .dp-ecoute .ec-fin b { font-size: 5.4vh; font-weight: 700; margin: 0 1.2vw 0 0.6vw; font-variant-numeric: tabular-nums; }
   .dp-ecoute .ec-fin span { opacity: 0.7; }
+  .dp-ecoute .ec-bts { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-top: 3vh; }
+  .dp-ecoute .ec-bts button { -webkit-appearance: none; appearance: none; border: 0; padding: 0; outline: none; width: 9vh; height: 9vh; border-radius: 50%;
+    background: rgba(255,255,255,0.16); color: #fff; margin-right: 1.6vw; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  .dp-ecoute .ec-bts button svg { display: block; width: 46%; height: 46%; margin: 0 auto; fill: currentColor; }
+  .dp-ecoute .ec-bts button.lecture { width: 11vh; height: 11vh; background: #fff; color: #0b1026; margin-right: auto; }
+  .dp-ecoute .ec-bts button:active { -webkit-transform: scale(0.9); transform: scale(0.9); }
+  .dp-ecoute .ec-bts span { font-size: 4vh; font-weight: 600; min-width: 7vh; text-align: center; margin-right: 1.6vw; font-variant-numeric: tabular-nums; }
   .dp-ecoute .ec-pause { display: inline-block; margin-left: 1.2vw; padding: 0.4vh 1vw; border-radius: 100px; background: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
   /* météo en grand : mêmes éléments que l'accueil, à l'échelle de l'écran */
   .dp-meteo { padding: 6vh 7vw; text-align: center; }
@@ -583,6 +592,13 @@
   #match .equipe .nom { font-size: 3.2vh; font-weight: 600; margin-top: 2vh; }
   #match .equipe.nous img, #match .equipe.nous .sigle { width: 30vh; height: 30vh; }
   #match .equipe.nous .sigle { line-height: 30vh; }
+  #match .pastille-ecu { display: block; width: 21vh; height: 21vh; margin: 0 auto; border-radius: 50%; background: #fff; box-shadow: 0 1.4vh 3.5vh rgba(0,0,0,0.45);
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  #match .equipe .pastille-ecu img, #match .pastille-ecu img { width: 64%; height: 64%; margin: 0; object-fit: contain; -webkit-filter: none; filter: none; }
+  #match .equipe.nous .pastille-ecu { width: 26vh; height: 26vh; }
+  #match .mt-score .pastille-ecu { width: 10vh; height: 10vh; margin: 0 2.4vw; }
+  #match .mt-score .pastille-ecu img { width: 64%; height: 64%; margin: 0; }
   #match .score { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; font-size: 26vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
   #match .score span { display: inline-block; }
   #match .score .tiret { opacity: 0.35; margin: 0 1.2vw; font-weight: 200; font-size: 60%; vertical-align: 0.15em; }
@@ -1705,7 +1721,8 @@ function directFFF(e) {
   if (!x) { if (avant) { directs[cle] = null; choisirDirect(null); } return false; }
   var e2 = (now - km) / 60000, d = { cle: cle, nous: e.court, court: e.court, estime: true, bande: false, competNom: x.compet,
     couleurs: CONFIG.couleursFFF || ["#152048", "#22336b", "#ffffff"], etat: "in", nomEtat: "", detail: "", buts: [], stats: {},
-    sd: x.sd, se: x.se, dom: { nom: x.nousDom ? e.court : x.dom, logo: x.logoDom }, ext: { nom: x.nousDom ? x.ext : e.court, logo: x.logoExt } };
+    sd: x.sd === null || x.sd === undefined ? 0 : x.sd, se: x.se === null || x.se === undefined ? 0 : x.se, scoreNonPublie: x.sd === null || x.sd === undefined,
+    dom: { nom: x.nousDom ? e.court : x.dom, logo: x.logoDom }, ext: { nom: x.nousDom ? x.ext : e.court, logo: x.logoExt } };
   if (e2 <= 45) d.minute = Math.max(1, Math.ceil(e2)) + "'";
   else if (e2 <= 48) d.minute = "45+'";
   else if (e2 <= 63) { d.nomEtat = "STATUS_HALFTIME"; d.minute = "45'"; d.miTempsA = km + 48 * 60000; }
@@ -2325,6 +2342,7 @@ function afficherSonos() {
     p.innerHTML = g.pochette ? "" : SVG_NOTE;
   }
   majBarreSonos();
+  try { majCompteur(g); } catch (e) {}
 }
 function majBarreSonos() {
   var g = sonosGroupe;
@@ -2725,10 +2743,10 @@ function finGlisse() {
   var seuil = window.innerWidth * 0.12;
   allerA(g.dx < -seuil ? pageActuelle + 1 : g.dx > seuil ? pageActuelle - 1 : pageActuelle);
 }
-document.addEventListener("touchstart", function (e) { var t = e.touches[0]; debutGlisse(t.clientX, t.clientY); }, false);
+document.addEventListener("touchstart", function (e) { if (dansBoutonsEcoute(e.target)) return; var t = e.touches[0]; debutGlisse(t.clientX, t.clientY); }, false);
 document.addEventListener("touchmove", function (e) { var t = e.touches[0]; suiteGlisse(t.clientX, t.clientY, e); }, { passive: false });
 document.addEventListener("touchend", function () { finGlisse(); }, false);
-document.addEventListener("mousedown", function (e) { debutGlisse(e.clientX, e.clientY); }, false);
+document.addEventListener("mousedown", function (e) { if (dansBoutonsEcoute(e.target)) return; debutGlisse(e.clientX, e.clientY); }, false);
 document.addEventListener("mousemove", function (e) { if (glisse) suiteGlisse(e.clientX, e.clientY, e); }, false);
 document.addEventListener("mouseup", function () { finGlisse(); }, false);
 document.addEventListener("click", function (e) {   // un glissement ne doit pas déclencher de bouton
@@ -3435,7 +3453,36 @@ function ecouteEnCours() {
   if (enLecture(g)) { ecouteVueA = t; ecouteVueCle = g.titre; }
   return g.titre === ecouteVueCle && t - ecouteVueA < 2 * 60000;
 }
-function posEcoute(g) { return Math.min(g.duree || 1e9, g.pos + (enLecture(g) ? (new Date().getTime() - sonosRecu) / 1000 : 0)); }
+// En AirPlay (Disney+, Netflix… depuis l'Apple TV), Sonos donne la durée mais sa position reste à 0 :
+// l'écran compte alors lui-même le temps de lecture (pauses comprises), et s'en souvient après un rechargement.
+var ecCompteur = null;
+function majCompteur(g) {
+  if (!g || !g.titre || !g.duree) return;
+  var t = new Date().getTime(), cle = g.titre + "|" + g.duree;
+  if (!ecCompteur) { try { ecCompteur = JSON.parse(localStorage.getItem("ecran-ecoute") || "null"); } catch (e) { ecCompteur = null; } }
+  if (!ecCompteur || ecCompteur.cle !== cle || t - ecCompteur.vu > 6 * 3600000) ecCompteur = { cle: cle, ecoule: 0, depuis: 0, vu: t, sauve: 0 };
+  if (enLecture(g)) { if (!ecCompteur.depuis) ecCompteur.depuis = t; }
+  else if (ecCompteur.depuis) { ecCompteur.ecoule += (t - ecCompteur.depuis) / 1000; ecCompteur.depuis = 0; }
+  ecCompteur.vu = t;
+  if (t - ecCompteur.sauve > 15000) { ecCompteur.sauve = t; try { localStorage.setItem("ecran-ecoute", JSON.stringify(ecCompteur)); } catch (e) {} }
+}
+function posEcoute(g) {
+  var t = new Date().getTime();
+  if (!g.pos && !g.pos_exacte && g.duree && ecCompteur && ecCompteur.cle === g.titre + "|" + g.duree)
+    return Math.min(g.duree, ecCompteur.ecoule + (ecCompteur.depuis ? (t - ecCompteur.depuis) / 1000 : 0));
+  return Math.min(g.duree || 1e9, g.pos + (enLecture(g) ? (t - sonosRecu) / 1000 : 0));
+}
+// boutons de l'écran « En écoute » : ils pilotent Sonos sans fermer l'écran
+function ecCmd(a, ev) {
+  if (ev) { try { ev.stopPropagation(); } catch (e) {} }
+  cmdSonos(a);
+  majCompteur(sonosGroupe);
+  majEcoute();
+}
+function dansBoutonsEcoute(n) {
+  for (; n; n = n.parentNode) if (typeof n.className === "string" && n.className.indexOf("ec-bts") >= 0) return true;
+  return false;
+}
 function dureeTexte(s) {
   s = Math.max(0, Math.round(s));
   var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
@@ -3449,14 +3496,18 @@ function sceneEcoute() {
   var g = sonosGroupe, ty = typeEcoute(g);
   ecouteCle = g.titre + "|" + g.pochette;
   var img = g.pochette ? '<img src="' + echap(g.pochette).replace(/"/g, "&quot;") + '" alt="">' : '<div class="ec-note">' + SVG_NOTE + "</div>";
-  var quoi = ty === "film" ? "Film en cours" : ty === "radio" ? "À la radio" : "En écoute";
-  var sous = ty === "film" ? "" : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
+  var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
   return '<div class="dp-scene dp-ecoute ' + ty + '">' + (g.pochette ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
-    '<div class="ec-voile"></div><div class="ec-heure" id="ec-heure"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
-    '<div class="ec-quoi"><i></i>' + quoi + " · " + echap(g.nom) + '<span id="ec-pause"></span></div>' +
-    '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") +
-    (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
-    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + "</div></div></div>";
+    '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
+    '<div class="ec-heure" id="ec-heure"></div>' +
+    '<div><div class="ec-quoi"><i></i>En cours de lecture · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
+    '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") + "</div>" +
+    "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
+    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") +
+    '<div class="ec-bts"><button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
+    '<button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
+    '<button onclick="ecCmd(\'volup\', event)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>' +
+    "</div></div></div></div>";
 }
 // fond : la pochette réduite à 12×12 px puis étirée en plein écran, ce qui donne un flou de couleurs sans effort pour l'iPad
 function fondEcoute() {
@@ -3473,6 +3524,9 @@ function majEcoute() {
   el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
   var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
   if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
+  var lb = el("ec-lecture"), ic = enLecture(g) ? SVG_PAUSE : SVG_LECTURE, vo = g.volume === null || g.volume === undefined ? "–" : String(g.volume);
+  if (lb && lb.innerHTML !== ic) lb.innerHTML = ic;
+  if (el("ec-vol") && el("ec-vol").innerHTML !== vo) el("ec-vol").innerHTML = vo;
   if (!g.duree) return;
   var pos = posEcoute(g), reste = g.duree - pos;
   if (el("ec-barre")) el("ec-barre").style.width = Math.min(100, pos / g.duree * 100).toFixed(2) + "%";
@@ -3668,6 +3722,8 @@ function fermerVideoWebcam() {
 var matchReduit = false, matchOuvert = false, dernierScore = null;
 function valScore(v) { return v === null || v === undefined ? '<em style="font-style:normal;opacity:.35;font-size:60%">?</em>' : v; }
 function sigleEquipe(e) {
+  // les logos de la FFF sont petits et sur fond blanc : on les pose dans une pastille blanche ronde
+  if (e && e.logo && footDirect && footDirect.estime) return '<span class="pastille-ecu"><img src="' + echap(e.logo) + '" alt=""></span>';
   if (e && e.logo) return '<img src="' + echap(e.logo) + '" alt="">';
   return '<div class="sigle">' + echap(nomEquipe(e && e.nom).substr(0, 3).toUpperCase()) + "</div>";
 }
@@ -3734,7 +3790,7 @@ function rendreMatch(rebond) {
   if (matchOuvert) el("match").className = "ouvert" + (d.bande === false ? " sans-bande" : "");
   if (estMiTemps(d)) { if (!el("mt-temps")) z.innerHTML = ""; rendreMiTemps(); return; }
   clearInterval(mtMinuteur); mtMinuteur = null;
-  var lg = logoNous();
+  var lg = d.estime ? "" : logoNous();     // logos FFF trop petits pour le fond : on s'en passe
   el("filigrane").style.backgroundImage = lg ? "url('" + lg.replace(/'/g, "%27") + "')" : "none";
   var pause = d.nomEtat === "STATUS_HALFTIME" || /^(HT|Halftime|Mi-temps)$/i.test(d.detail), fin = d.etat === "post";
   var chrono = fin ? "Terminé" : pause ? "Mi-temps" : (d.estime ? "≈ " : "") + (d.minute || d.detail);
@@ -3758,7 +3814,7 @@ function rendreMatch(rebond) {
     '<div class="equipe' + (nousDom ? "" : " nous") + '">' + sigleEquipe(d.ext) + '<div class="nom">' + echap(nomEquipe(d.ext.nom)) + "</div></div></div>" +
     '<div class="buts"><div class="g">' + g + '</div><div class="d">' + dr + "</div></div>" +
     '<div class="stats">' + stat("Possession", "possessionPct", true) + stat("Tirs", "totalShots") + stat("Cadrés", "shotsOnTarget") + "</div>" +
-    (d.estime ? '<div class="note-fff">Temps de jeu estimé · score ' + (d.sd === null || d.sd === undefined ? "publié par la FFF en fin de match" : "transmis par la FFF") + "</div>" : "") +
+    (d.estime ? '<div class="note-fff">Temps de jeu estimé · score ' + (d.scoreNonPublie ? "mis à jour dès que la FFF le publie" : "transmis par la FFF") + "</div>" : "") +
     bandeauAutres();
 }
 function ouvrirMatch() { if (!matchOuvert) { matchOuvert = true; el("match").className = "ouvert"; } }
