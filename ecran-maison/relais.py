@@ -383,6 +383,7 @@ jour_fait = None
 
 def wikitexte_propre(t):
     t = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->", "", t, flags=re.S)
+    t = re.sub(r"\{\{\s*unité\|([^{}|]*)\|([^{}|]*)[^{}]*\}\}", r"\1 \2", t, flags=re.I)   # {{unité|200|km}} → 200 km
     for _ in range(4):                                     # modèles : {{date-|18 octobre 1541}} → 18 octobre 1541, {{Albanie}} → Albanie
         t = re.sub(r"\{\{\s*(?:date|date-|date de naissance|date de décès|nobr|lang\|[a-z-]+|s-?|-s-?|sp|nombre|unité)\|([^{}|]*)(?:\|[^{}]*)?\}\}",
                    lambda m: m.group(1), t, flags=re.I)
@@ -452,6 +453,44 @@ def popularite(titres):
     return vues
 
 
+def sans_fichiers(t):
+    """Retire les [[Fichier:…]] (crochets imbriqués dans la légende)."""
+    while True:
+        i = t.find("[[Fichier:")
+        if i < 0:
+            return t
+        n, j = 0, i
+        while j < len(t):
+            if t.startswith("[[", j):
+                n += 1; j += 2; continue
+            if t.startswith("]]", j):
+                n -= 1; j += 2
+                if n == 0:
+                    break
+                continue
+            j += 1
+        t = t[:i] + t[j:]
+
+
+def lire_anecdotes():
+    """« Le saviez-vous ? » de l'accueil de Wikipédia : anecdotes choisies et vérifiées par les contributeurs."""
+    url = "https://fr.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
+        {"action": "parse", "page": "Wikipédia:Le saviez-vous ?/Anecdotes sur l'accueil", "prop": "wikitext", "format": "json", "formatversion": "2"})
+    req = urllib.request.Request(url, headers={"User-Agent": "ecran-maison/1.0 (écran domestique ; relais personnel)"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        wt = json.loads(r.read().decode("utf-8"))["parse"]["wikitext"]
+    out = []
+    for ligne in wt.split("\n"):
+        if not ligne.startswith("*"):
+            continue
+        t = re.sub(r"<!--.*?-->", "", ligne.lstrip("* "), flags=re.S)
+        t = wikitexte_propre(sans_fichiers(t))
+        t = re.sub(r"\s*\((?:photo|image|illustration|ci-contre|portrait|carte|sculpture|dessin|tableau|affiche)[^)]*\)", "", t, flags=re.I).strip()
+        if 20 <= len(t) <= 220:
+            out.append(t if t.endswith((".", "!", "?", "»")) else t + ".")
+    return out
+
+
 def maj_jour():
     global jour_fait
     auj = datetime.date.today()
@@ -494,6 +533,10 @@ def maj_jour():
             "evenements": meilleurs(ev_c, 2), "naissances": meilleurs(na_c, 2), "deces": meilleurs(de_c, 1),
             "journees": [j for j in journees if not j.lower().startswith("pas de")][:2],
             "france": france[:1], "nationales": nationales[:1]}
+    try:
+        data["anecdotes"] = lire_anecdotes()
+    except Exception as e:
+        log("Ce jour-là : anecdotes indisponibles", repr(e)[:120])
     ecrire("jour.json", json.dumps(data, ensure_ascii=False).encode("utf-8"))
     jour_fait = auj
     log("Ce jour-là : %d événements, %d naissances, %d décès, %d journées" % (
