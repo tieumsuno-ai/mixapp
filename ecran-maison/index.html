@@ -334,6 +334,34 @@
     animation: dp-pulse 2.4s ease-in-out infinite; }
   .dp-horloge .a small { font-size: 60%; font-weight: 400; opacity: 0.8; }
   @keyframes dp-pulse { 50% { transform: scale(1.04); } }
+  /* « En écoute » : ce qui passe sur Sonos (film en AirPlay, musique, radio) */
+  .dp-ecoute { padding: 0; animation: none; }
+  .dp-ecoute .ec-fond { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; opacity: 0.55; }
+  .dp-ecoute .ec-voile { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, rgba(8,10,25,0.55), rgba(8,10,25,0.8)); }
+  .dp-ecoute .ec-corps { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 8vh 6vw; box-sizing: border-box; animation: dp-entre 1s ease-out;
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .dp-ecoute .ec-image { -webkit-flex-shrink: 0; flex-shrink: 0; margin-right: 5vw; border-radius: 1.6vh; overflow: hidden; box-shadow: 0 3vh 8vh rgba(0,0,0,0.55);
+    background: rgba(255,255,255,0.1); }
+  .dp-ecoute .ec-image img { display: block; max-height: 76vh; max-width: 42vw; }
+  .dp-ecoute.musique .ec-image img { width: 60vh; height: 60vh; max-width: none; object-fit: cover; }
+  .dp-ecoute .ec-image .ec-note { width: 60vh; height: 60vh; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  .dp-ecoute .ec-image .ec-note svg { width: 40%; height: 40%; opacity: 0.6; }
+  .dp-ecoute .ec-infos { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; }
+  .dp-ecoute .ec-quoi { font-size: 2.3vh; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dp-ecoute .ec-quoi i { display: inline-block; width: 1.2vh; height: 1.2vh; border-radius: 50%; background: #ff4b3e; margin-right: 1vw; vertical-align: 0.2vh; animation: lu-brille 1.2s ease-in-out infinite alternate; }
+  .dp-ecoute .ec-titre { font-size: 7.5vh; font-weight: 700; line-height: 1.08; margin-top: 2vh; letter-spacing: -0.01em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  .dp-ecoute .ec-artiste { font-size: 3.8vh; font-weight: 300; opacity: 0.85; margin-top: 1.6vh; }
+  .dp-ecoute .ec-barre { height: 0.9vh; border-radius: 1vh; background: rgba(255,255,255,0.2); margin-top: 5vh; overflow: hidden; }
+  .dp-ecoute .ec-barre div { height: 100%; width: 0; background: #fff; border-radius: 1vh; transition: width 1s linear; }
+  .dp-ecoute .ec-temps { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
+    font-size: 2.4vh; opacity: 0.7; margin-top: 1.2vh; font-variant-numeric: tabular-nums; }
+  .dp-ecoute .ec-fin { margin-top: 4.5vh; font-size: 3vh; font-weight: 300; }
+  .dp-ecoute .ec-fin b { font-size: 4.6vh; font-weight: 700; margin: 0 1.4vw 0 0.6vw; font-variant-numeric: tabular-nums; }
+  .dp-ecoute .ec-heure { position: absolute; top: 5vh; right: 5vw; font-size: 7vh; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; z-index: 2; }
+  .dp-ecoute .ec-heure span { opacity: 0.55; animation: clignote 2s infinite; }
+  .dp-ecoute .ec-fin span { opacity: 0.7; }
+  .dp-ecoute .ec-pause { display: inline-block; margin-left: 1.2vw; padding: 0.4vh 1vw; border-radius: 100px; background: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
   /* météo en grand : mêmes éléments que l'accueil, à l'échelle de l'écran */
   .dp-meteo { padding: 6vh 7vw; text-align: center; }
   .dp-meteo .etiquette { font-size: 2.6vh; }
@@ -3266,6 +3294,7 @@ function taperLutin(e) {
 }
 
 /* ---------- Diaporama : l'écran défile seul, 30 secondes par écran ----------
+   Quand Sonos joue, l'écran « En écoute » passe avant (sauf un match).
    Accueil → Horloge (éphéméride, fête, anniversaires) → Météo en grand → Prévisions → Ce jour-là → Webcams
    → Agenda → Maison → Foot → Cantine → Accueil…
    On touche l'écran : le diaporama s'arrête et reprend 3 min après le dernier contact.
@@ -3284,6 +3313,7 @@ function sceneDispo(nom) {
     (etatCeJour.evenements.length || etatCeJour.naissances.length));
   if (nom === "webcams") return !CONFIG.modeLeger && !!(etatWebcams && etatWebcams.length);
   if (nom === "meteo") return !!etatMeteo;
+  if (nom === "ecoute") return enLecture(sonosGroupe) && typeEcoute(sonosGroupe) !== "";
   return true;
 }
 function sceneHorloge(now) {
@@ -3327,11 +3357,75 @@ function sceneJour(now) {
     '<div class="dp-cols"><div><h2>Dans l\'histoire</h2>' + ev + "</div><div><h2>Ils sont nés</h2>" + na +
     (de ? "<h2>Ils nous ont quittés</h2>" + de : "") + "</div></div></div>";
 }
+// « En écoute » : film (AirPlay depuis l'Apple TV ou l'iPhone : Disney+, Netflix…), musique ou radio sur Sonos
+var ecouteCle = "";
+function typeEcoute(g) {
+  if (!g || !g.titre || g.source === "tv") return "";
+  if (!g.album && (g.duree >= 20 * 60 || (g.source === "airplay" && !g.artiste))) return "film";
+  if (g.source === "radio" || (!g.duree && g.source !== "airplay")) return "radio";
+  return "musique";
+}
+// dès que Sonos joue quelque chose avec des infos (film, musique, radio), l'écran « En écoute » prend la main
+// (seul le mode match passe avant) ; on le garde 2 min après une pause
+var ecouteVueA = 0, ecouteVueCle = "";
+function ecouteEnCours() {
+  var g = sonosGroupe, t = new Date().getTime();
+  if (!typeEcoute(g)) return false;
+  if (enLecture(g)) { ecouteVueA = t; ecouteVueCle = g.titre; }
+  return g.titre === ecouteVueCle && t - ecouteVueA < 2 * 60000;
+}
+function posEcoute(g) { return Math.min(g.duree || 1e9, g.pos + (enLecture(g) ? (new Date().getTime() - sonosRecu) / 1000 : 0)); }
+function dureeTexte(s) {
+  s = Math.max(0, Math.round(s));
+  var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? h + ":" + deux(m) + ":" + deux(x) : m + ":" + deux(x);
+}
+function resteTexte(s) {
+  var m = Math.max(1, Math.round(s / 60));
+  return m >= 60 ? Math.floor(m / 60) + " h " + deux(m % 60) : m + " min";
+}
+function sceneEcoute() {
+  var g = sonosGroupe, ty = typeEcoute(g);
+  ecouteCle = g.titre + "|" + g.pochette;
+  var img = g.pochette ? '<img src="' + echap(g.pochette).replace(/"/g, "&quot;") + '" alt="">' : '<div class="ec-note">' + SVG_NOTE + "</div>";
+  var quoi = ty === "film" ? "Film en cours" : ty === "radio" ? "À la radio" : "En écoute";
+  var sous = ty === "film" ? "" : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
+  return '<div class="dp-scene dp-ecoute ' + ty + '">' + (g.pochette ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
+    '<div class="ec-voile"></div><div class="ec-heure" id="ec-heure"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
+    '<div class="ec-quoi"><i></i>' + quoi + " · " + echap(g.nom) + '<span id="ec-pause"></span></div>' +
+    '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") +
+    (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
+    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + "</div></div></div>";
+}
+// fond : la pochette réduite à 12×12 px puis étirée en plein écran, ce qui donne un flou de couleurs sans effort pour l'iPad
+function fondEcoute() {
+  var c = el("ec-fond"), g = sonosGroupe;
+  if (!c || !g || !g.pochette) return;
+  var i = new Image();
+  i.onload = function () { try { c.getContext("2d").drawImage(i, 0, 0, 12, 12); } catch (e) {} };
+  i.src = g.pochette;
+}
+function majEcoute() {
+  var g = sonosGroupe;
+  if (!g || !el("ec-pause")) return;
+  if (g.titre + "|" + g.pochette !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
+  el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
+  var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
+  if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
+  if (!g.duree) return;
+  var pos = posEcoute(g), reste = g.duree - pos;
+  if (el("ec-barre")) el("ec-barre").style.width = Math.min(100, pos / g.duree * 100).toFixed(2) + "%";
+  if (el("ec-pos")) el("ec-pos").innerHTML = dureeTexte(pos);
+  if (el("ec-duree")) el("ec-duree").innerHTML = "-" + dureeTexte(reste);
+  var f = el("ec-fin");
+  if (f) f.innerHTML = "Se finit à <b>" + hm(new Date(new Date().getTime() + reste * 1000)) + "</b><span>encore " + resteTexte(reste) + "</span>";
+}
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : sceneJour(now); } catch (e) { z.innerHTML = ""; }
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "ecoute") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : sceneJour(now); } catch (e) { z.innerHTML = ""; }
+    if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
     return;
@@ -3352,6 +3446,9 @@ setInterval(function () {
     if (CONFIG.diaporama === false) return;
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
     if (t - dernierToucher < 3 * 60000) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
+    // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
+    if (ecouteEnCours()) { diapoDebut = t; if (diapoScene !== "ecoute") montrerScene("ecoute"); majEcoute(); return; }
+    if (diapoScene === "ecoute") { diapoDebut = 0; diapoIdx = DIAPO_ETAPES.length - 1; }   // fini : retour à l'accueil
     // en décembre, pendant les heures du lutin farceur, on reste sur l'accueil pour voir sa bêtise du jour
     var nj = new Date(), jn = periodeNoel(nj);
     if (jn && jn <= 24 && lutinVisible(nj)) { diapoDebut = t; diapoIdx = 0; if (diapoScene !== "accueil" || pageActuelle !== PAGE_ACCUEIL) { arreterDiaporama(); allerA(PAGE_ACCUEIL); } return; }

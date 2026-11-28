@@ -978,6 +978,9 @@ def etat_groupe(g):
         if art:
             e["pochette"] = art if art.startswith("http") else "http://%s:1400%s" % (ip, art)
         e["pos"], e["duree"] = secondes(champ(pi, "RelTime")), secondes(champ(pi, "TrackDuration"))
+        uri = (champ(pi, "TrackURI") or "").lower()       # d'où vient le son : sert à l'écran « En écoute »
+        e["source"] = ("airplay" if "airplay" in uri else "tv" if "htastream" in uri else "spotify" if "spotify" in uri else
+                       "radio" if ("sonosapi-stream" in uri or "mp3radio" in uri or "x-sonosapi-hls" in uri) else "")
         e["volume"] = int(champ(soap(ip, GRC, "GetGroupVolume", {"InstanceID": 0}), "CurrentVolume") or 0)
     except Exception as ex:
         e["erreur"] = repr(ex)
