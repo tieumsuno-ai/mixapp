@@ -357,7 +357,9 @@
   .dp-ecoute .ec-temps { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
     font-size: 2.4vh; opacity: 0.7; margin-top: 1.2vh; font-variant-numeric: tabular-nums; }
   .dp-ecoute .ec-fin { margin-top: 4.5vh; font-size: 3vh; font-weight: 300; }
-  .dp-ecoute .ec-fin b { display: block; font-size: 11vh; font-weight: 700; line-height: 1; margin-top: 0.8vh; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .dp-ecoute .ec-fin b { font-size: 4.6vh; font-weight: 700; margin: 0 1.4vw 0 0.6vw; font-variant-numeric: tabular-nums; }
+  .dp-ecoute .ec-heure { position: absolute; top: 5vh; right: 5vw; font-size: 7vh; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; z-index: 2; }
+  .dp-ecoute .ec-heure span { opacity: 0.55; animation: clignote 2s infinite; }
   .dp-ecoute .ec-fin span { opacity: 0.7; }
   .dp-ecoute .ec-pause { display: inline-block; margin-left: 1.2vw; padding: 0.4vh 1vw; border-radius: 100px; background: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
   /* météo en grand : mêmes éléments que l'accueil, à l'échelle de l'écran */
@@ -3292,12 +3294,13 @@ function taperLutin(e) {
 }
 
 /* ---------- Diaporama : l'écran défile seul, 30 secondes par écran ----------
-   Accueil → En écoute (si Sonos joue) → Horloge (éphéméride, fête, anniversaires) → Météo en grand → Prévisions → Ce jour-là → Webcams
+   Quand Sonos joue, l'écran « En écoute » passe avant (sauf un match).
+   Accueil → Horloge (éphéméride, fête, anniversaires) → Météo en grand → Prévisions → Ce jour-là → Webcams
    → Agenda → Maison → Foot → Cantine → Accueil…
    On touche l'écran : le diaporama s'arrête et reprend 3 min après le dernier contact.
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
-var DIAPO_ETAPES = ["accueil", "ecoute", "horloge", "meteo", "previsions", "jour", "webcams", "agenda", "maison", "foot", "cantine"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "webcams", "agenda", "maison", "foot", "cantine"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -3362,13 +3365,14 @@ function typeEcoute(g) {
   if (g.source === "radio" || (!g.duree && g.source !== "airplay")) return "radio";
   return "musique";
 }
-// un film en lecture prend l'écran (comme le mode match) ; on le garde 2 min s'il est mis en pause
-var filmVuA = 0;
-function filmEnCours() {
+// dès que Sonos joue quelque chose avec des infos (film, musique, radio), l'écran « En écoute » prend la main
+// (seul le mode match passe avant) ; on le garde 2 min après une pause
+var ecouteVueA = 0, ecouteVueCle = "";
+function ecouteEnCours() {
   var g = sonosGroupe, t = new Date().getTime();
-  if (typeEcoute(g) !== "film") return false;
-  if (enLecture(g)) filmVuA = t;
-  return t - filmVuA < 2 * 60000;
+  if (!typeEcoute(g)) return false;
+  if (enLecture(g)) { ecouteVueA = t; ecouteVueCle = g.titre; }
+  return g.titre === ecouteVueCle && t - ecouteVueA < 2 * 60000;
 }
 function posEcoute(g) { return Math.min(g.duree || 1e9, g.pos + (enLecture(g) ? (new Date().getTime() - sonosRecu) / 1000 : 0)); }
 function dureeTexte(s) {
@@ -3387,7 +3391,7 @@ function sceneEcoute() {
   var quoi = ty === "film" ? "Film en cours" : ty === "radio" ? "À la radio" : "En écoute";
   var sous = ty === "film" ? "" : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
   return '<div class="dp-scene dp-ecoute ' + ty + '">' + (g.pochette ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
-    '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
+    '<div class="ec-voile"></div><div class="ec-heure" id="ec-heure"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
     '<div class="ec-quoi"><i></i>' + quoi + " · " + echap(g.nom) + '<span id="ec-pause"></span></div>' +
     '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") +
     (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
@@ -3406,13 +3410,15 @@ function majEcoute() {
   if (!g || !el("ec-pause")) return;
   if (g.titre + "|" + g.pochette !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
   el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
+  var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
+  if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
   if (!g.duree) return;
   var pos = posEcoute(g), reste = g.duree - pos;
   if (el("ec-barre")) el("ec-barre").style.width = Math.min(100, pos / g.duree * 100).toFixed(2) + "%";
   if (el("ec-pos")) el("ec-pos").innerHTML = dureeTexte(pos);
   if (el("ec-duree")) el("ec-duree").innerHTML = "-" + dureeTexte(reste);
   var f = el("ec-fin");
-  if (f) f.innerHTML = "Se finit à<b>" + hm(new Date(new Date().getTime() + reste * 1000)) + "</b><span>encore " + resteTexte(reste) + "</span>";
+  if (f) f.innerHTML = "Se finit à <b>" + hm(new Date(new Date().getTime() + reste * 1000)) + "</b><span>encore " + resteTexte(reste) + "</span>";
 }
 function montrerScene(nom) {
   diapoScene = nom;
@@ -3440,9 +3446,9 @@ setInterval(function () {
     if (CONFIG.diaporama === false) return;
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
     if (t - dernierToucher < 3 * 60000) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
-    // un film passe sur Sonos : son écran reste affiché tant qu'il joue
-    if (filmEnCours()) { diapoDebut = t; if (diapoScene !== "ecoute") { diapoIdx = DIAPO_ETAPES.indexOf("ecoute"); montrerScene("ecoute"); } majEcoute(); return; }
-    if (diapoScene === "ecoute") majEcoute();
+    // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
+    if (ecouteEnCours()) { diapoDebut = t; if (diapoScene !== "ecoute") montrerScene("ecoute"); majEcoute(); return; }
+    if (diapoScene === "ecoute") { diapoDebut = 0; diapoIdx = DIAPO_ETAPES.length - 1; }   // fini : retour à l'accueil
     // en décembre, pendant les heures du lutin farceur, on reste sur l'accueil pour voir sa bêtise du jour
     var nj = new Date(), jn = periodeNoel(nj);
     if (jn && jn <= 24 && lutinVisible(nj)) { diapoDebut = t; diapoIdx = 0; if (diapoScene !== "accueil" || pageActuelle !== PAGE_ACCUEIL) { arreterDiaporama(); allerA(PAGE_ACCUEIL); } return; }
