@@ -1492,8 +1492,12 @@ async def atv_suivre():
             while True:
                 p = await appareil.metadata.playing()
                 etat = {DeviceState.Playing: "lecture", DeviceState.Paused: "pause"}.get(p.device_state, "")
+                try:
+                    appli = (appareil.metadata.app.name or "") if appareil.metadata.app else ""
+                except Exception:
+                    appli = ""
                 atv["lecture"] = {"etat": etat, "titre": p.title or "", "serie": p.series_name or "",
-                                  "pos": p.position or 0, "duree": p.total_time or 0}
+                                  "pos": p.position or 0, "duree": p.total_time or 0, "appli": appli}
                 atv["maj"] = time.time()
                 cle_aff = hashlib.md5(((p.title or "") + "|" + (p.series_name or "")).encode("utf-8")).hexdigest()[:10]
                 nouvelle = atv.get("affiche_cle") != cle_aff
@@ -1546,6 +1550,16 @@ def atv_position(e):
     # en AirPlay, Sonos garde souvent le titre (et l'image) de la vidéo précédente : quand l'Apple TV annonce ce qu'elle lit, on la croit
     if l["titre"] and l["titre"] != e.get("titre"):
         e["titre"], e["artiste"], e["album"] = l["titre"], l.get("serie") or "", ""
+    elif not l["titre"]:
+        # appli qui ne dit pas ce qu'elle lit (Netflix…) : plutôt « Netflix » que le titre périmé de Sonos
+        e["titre"], e["artiste"], e["album"], e["pochette"] = l.get("appli") or "Apple TV", "sur l'Apple TV", "", ""
+        e["sans_temps"], e["pos"], e["duree"] = True, 0, 0
+    if l["etat"] == "lecture":
+        e["etat"] = "PLAYING"
+    elif l["etat"] == "pause":
+        e["etat"] = "PAUSED_PLAYBACK"
+    if not l["titre"]:
+        return
     meme_titre = l["titre"] and (l["titre"].lower() in (e["titre"] or "").lower() or (e["titre"] or "").lower() in l["titre"].lower())
     if not l["duree"]:
         # certaines applis (TF1+, M6+…) ne donnent ni durée ni position fiables, et Sonos garde la durée de la vidéo précédente :
