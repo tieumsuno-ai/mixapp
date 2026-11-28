@@ -1450,6 +1450,15 @@ async def atv_suivre():
                 atv["lecture"] = {"etat": etat, "titre": p.title or "", "serie": p.series_name or "",
                                   "pos": p.position or 0, "duree": p.total_time or 0}
                 atv["maj"] = time.time()
+                cle_aff = hashlib.md5(((p.title or "") + "|" + (p.series_name or "")).encode("utf-8")).hexdigest()[:10]
+                if atv.get("affiche_cle") != cle_aff:            # nouvelle vidéo : on récupère son affiche
+                    atv["affiche_cle"], atv["affiche"] = cle_aff, None
+                    try:
+                        a = await appareil.metadata.artwork(width=800, height=None)
+                        if a and a.bytes:
+                            atv["affiche"] = (a.bytes, a.mimetype or "image/jpeg")
+                    except Exception as e:
+                        log("Apple TV : affiche indisponible", repr(e)[:120])
                 await asyncio.sleep(2)
         except Exception as e:
             atv["connecte"], atv["erreur"] = False, repr(e)[:200]
@@ -1488,6 +1497,8 @@ def atv_position(e):
         (l["titre"] and l["titre"].lower() in (e["titre"] or "").lower())
     if meme:
         e["pos"], e["duree"], e["pos_exacte"] = int(l["pos"]), int(l["duree"]), True
+        if atv.get("affiche"):
+            e["pochette_atv"] = "/appletv/affiche?k=" + atv["affiche_cle"]
 
 
 def page_appletv(message=""):
@@ -1696,6 +1707,18 @@ class ApiSonos(BaseHTTPRequestHandler):
     def appletv(self, chemin, q):
         msg = ""
         try:
+            if chemin == "/appletv/affiche":
+                a = atv.get("affiche")
+                if not a:
+                    return self.repondre(404, {"erreur": "pas d'affiche"})
+                self.send_response(200)
+                self.send_header("Content-Type", a[1])
+                self.send_header("Access-Control-Allow-Origin", "*")
+                self.send_header("Cache-Control", "max-age=86400")
+                self.send_header("Content-Length", str(len(a[0])))
+                self.end_headers()
+                self.wfile.write(a[0])
+                return
             if chemin == "/appletv/etat":
                 l = dict(atv["lecture"] or {})
                 return self.repondre(200, {"jumelee": bool(atv_identifiants()), "connectee": atv["connecte"], "nom": atv["nom"],

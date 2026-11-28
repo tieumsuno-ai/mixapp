@@ -2352,10 +2352,11 @@ function afficherSonos() {
   document.getElementById("sonos-lecture").innerHTML = enLecture(g) ? SVG_PAUSE : SVG_LECTURE;
   document.getElementById("sonos-vol").innerHTML = g.volume === null || g.volume === undefined ? "–" : g.volume;
   var p = document.getElementById("sonos-pochette");
-  if (g.pochette !== sonosPochette) {
-    sonosPochette = g.pochette;
-    p.style.backgroundImage = g.pochette ? "url('" + g.pochette.replace(/'/g, "%27") + "')" : "none";
-    p.innerHTML = g.pochette ? "" : SVG_NOTE;
+  var ig = imageEcoute(g);
+  if (ig !== sonosPochette) {
+    sonosPochette = ig;
+    p.style.backgroundImage = ig ? "url('" + ig.replace(/'/g, "%27") + "')" : "none";
+    p.innerHTML = ig ? "" : SVG_NOTE;
   }
   majBarreSonos();
   try { majCompteur(g); } catch (e) {}
@@ -2847,7 +2848,7 @@ function rendreAgenda() {
 function rendreMaisonPage() {
   var z = el("page-maison"), g = sonosGroupe, mus;
   if (g && g.titre) {
-    mus = '<div class="pochette" style="background-image:url(\'' + (g.pochette || "").replace(/'/g, "%27") + '\')">' + (g.pochette ? "" : SVG_NOTE) + "</div>" +
+    mus = '<div class="pochette" style="background-image:url(\'' + imageEcoute(g).replace(/'/g, "%27") + '\')">' + (imageEcoute(g) ? "" : SVG_NOTE) + "</div>" +
       '<div class="etiquette">' + (enLecture(g) ? "En écoute" : "En pause") + " · " + echap(g.nom) + "</div>" +
       '<div class="titre">' + echap(g.titre) + '</div><div class="artiste">' + echap(g.artiste) + "</div>" +
       '<div class="bts"><button onclick="cmdSonos(\'prev\');setTimeout(rendrePage,300)">' + '<svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>' +
@@ -3508,12 +3509,20 @@ function resteTexte(s) {
   var m = Math.max(1, Math.round(s / 60));
   return m >= 60 ? Math.floor(m / 60) + " h " + deux(m % 60) : m + " min";
 }
+// image à afficher : l'affiche donnée par l'Apple TV si elle existe, sinon celle de Sonos.
+// Sonos garde la même adresse pour tout ce qui arrive en AirPlay : on y ajoute le titre pour que l'iPad ne réutilise pas l'ancienne image.
+function imageEcoute(g) {
+  if (g.pochette_atv && urlSonos()) return urlSonos() + g.pochette_atv;
+  if (g.source === "airplay" && g.pos_exacte) return "";   // Sonos garde parfois l'image de la vidéo précédente : mieux vaut pas d'image qu'une fausse
+  if (!g.pochette) return "";
+  return g.pochette + (g.pochette.indexOf("?") >= 0 ? "&" : "?") + "k=" + encodeURIComponent((g.titre || "").substr(0, 60));
+}
 function sceneEcoute() {
-  var g = sonosGroupe, ty = typeEcoute(g);
-  ecouteCle = g.titre + "|" + g.pochette;
-  var img = g.pochette ? '<img src="' + echap(g.pochette).replace(/"/g, "&quot;") + '" alt="">' : '<div class="ec-note">' + SVG_NOTE + "</div>";
+  var g = sonosGroupe, ty = typeEcoute(g), src = imageEcoute(g);
+  ecouteCle = g.titre + "|" + src;
+  var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : '<div class="ec-note">' + SVG_NOTE + "</div>";
   var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
-  return '<div class="dp-scene dp-ecoute ' + ty + '">' + (g.pochette ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
+  return '<div class="dp-scene dp-ecoute ' + ty + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
     '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
     '<div class="ec-heure" id="ec-heure"></div>' +
     '<div><div class="ec-quoi"><i></i>En cours de lecture · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
@@ -3528,15 +3537,15 @@ function sceneEcoute() {
 // fond : la pochette réduite à 12×12 px puis étirée en plein écran, ce qui donne un flou de couleurs sans effort pour l'iPad
 function fondEcoute() {
   var c = el("ec-fond"), g = sonosGroupe;
-  if (!c || !g || !g.pochette) return;
+  if (!c || !g || !imageEcoute(g)) return;
   var i = new Image();
   i.onload = function () { try { c.getContext("2d").drawImage(i, 0, 0, 12, 12); } catch (e) {} };
-  i.src = g.pochette;
+  i.src = imageEcoute(g);
 }
 function majEcoute() {
   var g = sonosGroupe;
   if (!g || !el("ec-pause")) return;
-  if (g.titre + "|" + g.pochette !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
+  if (g.titre + "|" + imageEcoute(g) !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
   el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
   var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
   if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
