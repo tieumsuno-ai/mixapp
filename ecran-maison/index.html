@@ -3576,10 +3576,12 @@ setInterval(function () {
     var t = new Date().getTime();
     if (CONFIG.diaporama === false) return;
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
-    if (t - dernierToucher < 3 * 60000) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
+    // après un toucher : 3 min de calme, ramenées à 1 min quand une lecture attend son écran
+    var footPrioritaire = footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert);
+    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
-    if (footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert)) { if (diapoScene === "ecoute") arreterDiaporama(); }
+    if (footPrioritaire) { if (diapoScene === "ecoute") arreterDiaporama(); }
     else if (ecouteEnCours()) { diapoDebut = t; if (diapoScene !== "ecoute") montrerScene("ecoute"); majEcoute(); return; }
     if (diapoScene === "ecoute") { diapoDebut = 0; diapoIdx = DIAPO_ETAPES.length - 1; }   // fini : retour à l'accueil
     // en décembre, pendant les heures du lutin farceur, on reste sur l'accueil pour voir sa bêtise du jour
