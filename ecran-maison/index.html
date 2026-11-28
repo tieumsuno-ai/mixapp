@@ -407,6 +407,35 @@
   .dp-actu .src { font-size: 2vh; letter-spacing: 0.25em; text-transform: uppercase; opacity: 0.65; }
   .dp-actu .t { font-size: 4.6vh; font-weight: 600; line-height: 1.2; margin-top: 1vh; }
   .dp-actu .r { font-size: 2.6vh; font-weight: 300; opacity: 0.85; margin-top: 1.2vh; line-height: 1.35; }
+  /* Ce jour-là ludique */
+  .dp-jour.fun { background: radial-gradient(ellipse at 15% 0%, rgba(255,140,90,0.28), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 100% 100%, rgba(120,90,255,0.3), rgba(0,0,0,0) 60%); padding: 5vh 5vw; }
+  .dp-jour.fun .cj-haut { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: end; -webkit-align-items: flex-end; align-items: flex-end;
+    -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
+  .dp-jour.fun .cj-haut .journee { margin: 0 0 0.6vh 2vw; max-width: 50vw; white-space: normal; font-size: 3vh; line-height: 1.2; }
+  .dp-jour.fun .dp-cols { margin-top: 2vh; }
+  .dp-jour.fun h2 { margin: 2.4vh 0 1.2vh; letter-spacing: 0.18em; }
+  .cj-carte { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    background: rgba(255,255,255,0.08); border-radius: 2.4vh; padding: 1.6vh 1.6vw; margin-bottom: 1.6vh; animation: cj-entre 0.8s ease-out both; }
+  .cj-carte:nth-child(3) { animation-delay: 0.25s; } .cj-carte:nth-child(4) { animation-delay: 0.5s; }
+  @keyframes cj-entre { from { opacity: 0; transform: translateY(3vh) scale(0.97); } to { opacity: 1; transform: none; } }
+  .cj-picto { -webkit-flex-shrink: 0; flex-shrink: 0; width: 10vh; height: 10vh; border-radius: 50%; font-size: 5.4vh; line-height: 10vh; text-align: center; margin-right: 1.6vw;
+    box-shadow: 0 0.8vh 2vh rgba(0,0,0,0.3); animation: cj-balance 3s ease-in-out infinite; }
+  .cj-carte:nth-child(odd) .cj-picto { animation-delay: 1.5s; }
+  @keyframes cj-balance { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg) scale(1.05); } }
+  .cj-txt { min-width: 0; }
+  .cj-t.long { margin-top: 0; font-size: 3.2vh; -webkit-line-clamp: 4; }
+  .cj-an { font-size: 4.4vh; font-weight: 800; color: #ffd98a; line-height: 1; }
+  .cj-an small { font-size: 2.3vh; font-weight: 500; color: #fff; opacity: 0.7; margin-left: 1vw; letter-spacing: 0.02em; }
+  .cj-t { font-size: 3.7vh; font-weight: 500; line-height: 1.18; margin-top: 0.6vh; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  /* Le saviez-vous ? */
+  .dp-savez { padding: 6vh 6vw; background: radial-gradient(ellipse at 85% 10%, rgba(255,214,102,0.25), rgba(0,0,0,0) 55%), radial-gradient(ellipse at 0% 100%, rgba(46,196,182,0.25), rgba(0,0,0,0) 60%); }
+  .dp-savez h1 { font-size: 8vh; font-weight: 800; margin: 0.4vh 0 3vh; }
+  .sv-carte { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start;
+    background: rgba(255,255,255,0.09); border-radius: 3vh; padding: 3vh 2.4vw; margin-bottom: 2.6vh; animation: cj-entre 0.9s ease-out both; }
+  .sv-carte + .sv-carte { animation-delay: 0.4s; }
+  .sv-num { -webkit-flex-shrink: 0; flex-shrink: 0; font-size: 8vh; line-height: 1; margin-right: 2vw; animation: cj-balance 3s ease-in-out infinite; }
+  .sv-carte p { margin: 0; font-size: 4.6vh; font-weight: 500; line-height: 1.22; }
+  .sv-source { font-size: 2.2vh; opacity: 0.5; }
   .dp-jour { padding: 6vh 6vw; overflow: hidden; }
   .dp-jour h1 { font-size: 7vh; font-weight: 700; margin: 0.4vh 0 0; letter-spacing: -0.01em; }
   .dp-jour .journee { display: inline-block; margin: 1.4vh 1vw 0 0; padding: 1vh 2.2vw; border-radius: 100px; background: rgba(255,214,102,0.22); font-size: 3.6vh;
@@ -3391,7 +3420,7 @@ function taperLutin(e) {
    On touche l'écran : le diaporama s'arrête et reprend 3 min après le dernier contact.
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "webcams", "agenda", "maison", "foot", "cantine"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -3400,6 +3429,7 @@ function chargerJour() {
 function sceneDispo(nom) {
   var now = new Date();
   if (nom === "actus") return slidesActus(now).length > 0;
+  if (nom === "savez") return !!(etatCeJour && etatCeJour.anecdotes && etatCeJour.anecdotes.length);
   if (nom === "jour") return !!(etatCeJour && etatCeJour.date === now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) &&
     (etatCeJour.evenements.length || etatCeJour.naissances.length));
   if (nom === "webcams") return !CONFIG.modeLeger && !!(etatWebcams && etatWebcams.length);
@@ -3434,24 +3464,58 @@ function sceneActus(now) {
     (l[i].petit ? '<div class="r">' + l[i].petit + "</div>" : "") + "</div>";
   return '<div class="dp-scene"><div class="dp-etiquette">Actus des communes</div>' + h + "</div>";
 }
+// Ce jour-là, version ludique : un picto par ligne selon le sujet, l'année en grand, « il y a … ans »
+var PICTOS_JOUR = [
+  [/fusée|spatial|sonde|satellite|astronaute|cosmonaute|lune|mars \(planète\)|orbite|astronome/i, "🚀", "#5b6cff"],
+  [/football|footballeu|olympi|coupe du monde|tour de france|tennis|cycliste|athlète|rugby|boxeu|pilote|champion|sportif|joueu/i, "🏆", "#f2a93b"],
+  [/film|cinéma|acteur|actrice|réalisat|cinéaste|oscar/i, "🎬", "#e0456b"],
+  [/chanteu|musicien|compositeu|chanson|album|opéra|concert|rock|rappeu|guitar|pianiste|chef d'orchestre/i, "🎵", "#b25bff"],
+  [/écrivain|romanci|poète|auteu|roman|livre|dramaturge|journaliste/i, "📚", "#3fa7d6"],
+  [/peintre|sculpteu|artiste|dessinat|photograph|architecte|musée/i, "🎨", "#ff7a59"],
+  [/physicien|chimiste|scientifique|mathématicien|biologiste|médecin|inventeu|ingénieu|découvr|brevet|vaccin|prix nobel/i, "🔬", "#2ec4b6"],
+  [/avion|aviat|aéro|vol |pilote d'avion|zeppelin|montgolfi/i, "✈️", "#4ea8de"],
+  [/train|chemin de fer|métro|locomotive|tramway|automobile|voiture/i, "🚂", "#8d99ae"],
+  [/navire|bateau|expédition|traversée|explorat|navigat|détroit|océan/i, "⛵", "#00b4d8"],
+  [/bataille|guerre|armée|siège|militaire|général|invasion|soldat|maréchal/i, "⚔️", "#c0392b"],
+  [/séisme|tremblement de terre|éruption|ouragan|tempête|incendie|catastrophe|inondation/i, "🌋", "#e76f51"],
+  [/vote|électi|élu|référendum|droits|femmes|abolition|loi /i, "🗳️", "#43aa8b"],
+  [/indépendance|république|constitution|traité|empire|couronn|roi |reine|empereur|président|ministre|homme politique|femme politique|pape/i, "🏛️", "#f4a261"],
+  [/philosophe|penseu|théologien/i, "🤔", "#9d4edd"]
+];
+function pictoJour(texte, defaut) {
+  for (var i = 0; i < PICTOS_JOUR.length; i++) if (PICTOS_JOUR[i][0].test(texte)) return PICTOS_JOUR[i];
+  return defaut;
+}
 function sceneJour(now) {
   var j = etatCeJour, an = now.getFullYear(), h = "";
-  function ligne(e, personne) {
+  function carte(e, personne, defaut) {
     var t = e.texte;
     if (personne) { var c = t.split(", "); t = c.slice(0, 2).join(", "); }   // « Enrico Fermi, physicien italien » : nom et métier suffisent
-    return "<p><b>" + e.annee + '</b><span class="t">' + echap(t) + "</span></p>";
+    var pc = pictoJour(t, defaut), il = e.annee > 0 ? an - e.annee : 0;
+    return '<div class="cj-carte"><span class="cj-picto" style="background:' + pc[2] + '">' + pc[1] + '</span><div class="cj-txt"><div class="cj-an">' + e.annee +
+      (il > 0 ? "<small>il y a " + il + " ans</small>" : "") + '</div><div class="cj-t">' + echap(t) + "</div></div></div>";
   }
   var jn = (j.journees || []).concat(j.france || []);
-  for (var i = 0; i < jn.length && i < 1; i++) h += '<span class="journee">&#127760; ' + echap(jn[i]) + "</span>";
-  if (!jn.length && j.nationales && j.nationales.length) h += '<span class="journee">&#127988; ' + echap(j.nationales[0]) + "</span>";
-  var ev = "", na = "", de = "";
+  if (jn.length) h = '<span class="journee">🎉 ' + echap(jn[0]) + "</span>";
+  else if (j.nationales && j.nationales.length) h = '<span class="journee">🎌 ' + echap(j.nationales[0]) + "</span>";
+  var ev = "", na = "", de = "", i, insolite = "", an2 = j.anecdotes || [], court = null;
+  // sous l'histoire, une anecdote courte (la plus brève de la liste), pour la touche ludique
+  for (i = 0; i < an2.length; i++) if (!court || an2[i].length < court.length) court = an2[i];
+  if (court && court.length <= 130)
+    insolite = '<h2>🤯 Le saviez-vous ?</h2><div class="cj-carte"><span class="cj-picto" style="background:#ffb703">💡</span><div class="cj-txt"><div class="cj-t long">' + echap(court) + "</div></div></div>";
   // l'essentiel seulement, écrit en gros : 2 événements, 2 naissances, 1 décès (le relais choisit les plus connus)
-  for (i = 0; i < j.evenements.length && i < 2; i++) ev += ligne(j.evenements[i]);
-  for (i = 0; i < j.naissances.length && i < 2; i++) na += ligne(j.naissances[i], true);
-  for (i = 0; i < j.deces.length && i < 1; i++) de += ligne(j.deces[i], true);
-  return '<div class="dp-scene dp-jour"><div class="dp-etiquette">Ce jour-là</div><h1>' + echap(j.titre || "") + "</h1>" + h +
-    '<div class="dp-cols"><div><h2>Dans l\'histoire</h2>' + ev + "</div><div><h2>Ils sont nés</h2>" + na +
-    (de ? "<h2>Ils nous ont quittés</h2>" + de : "") + "</div></div></div>";
+  for (i = 0; i < j.evenements.length && i < 2; i++) ev += carte(j.evenements[i], false, [0, "📜", "#6c757d"]);
+  for (i = 0; i < j.naissances.length && i < 2; i++) na += carte(j.naissances[i], true, [0, "🎂", "#ff6fa8"]);
+  for (i = 0; i < j.deces.length && i < 1; i++) de += carte(j.deces[i], true, [0, "🕯️", "#7d7f9a"]);
+  return '<div class="dp-scene dp-jour fun"><div class="cj-haut"><div><div class="dp-etiquette">Ce jour-là</div><h1>' + echap(j.titre || "") + "</h1></div>" + h + "</div>" +
+    '<div class="dp-cols"><div><h2>⏳ Dans l\'histoire</h2>' + ev + insolite + "</div><div><h2>🎂 Ils sont nés</h2>" + na +
+    (de ? "<h2>🕯️ Ils nous ont quittés</h2>" + de : "") + "</div></div></div>";
+}
+// « Le saviez-vous ? » : anecdotes de l'accueil de Wikipédia (choisies et vérifiées par ses contributeurs), deux à la fois
+function sceneSavez(now) {
+  var l = (etatCeJour && etatCeJour.anecdotes) || [], h = "", d = Math.floor(now.getTime() / 60000) % Math.max(1, l.length);
+  for (var i = 0; i < 2 && i < l.length; i++) h += '<div class="sv-carte"><span class="sv-num">' + (i ? "🤯" : "💡") + "</span><p>" + echap(l[(d + i) % l.length]) + "</p></div>";
+  return '<div class="dp-scene dp-savez"><div class="dp-etiquette">Anecdotes</div><h1>Le saviez-vous ?</h1>' + h + '<div class="sv-source">Anecdotes de Wikipédia</div></div>';
 }
 // « En écoute » : film (AirPlay depuis l'Apple TV ou l'iPhone : Disney+, Netflix…), musique ou radio sur Sonos
 var ecouteCle = "";
@@ -3563,8 +3627,8 @@ function majEcoute() {
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "ecoute") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : sceneJour(now); } catch (e) { z.innerHTML = ""; }
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; }
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
