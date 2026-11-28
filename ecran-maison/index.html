@@ -4006,7 +4006,10 @@ function matchDemoBut() {
 
 /* ---------- Rechargement automatique ----------
    Le relais du NAS remplace index.html quand une nouvelle version est publiée :
-   la page vérifie toutes les 30 min si elle a changé et se recharge. Rechargement aussi chaque nuit à 3h. */
+   la page vérifie toutes les 5 min si elle a changé et se recharge. Rechargement aussi chaque nuit à 3h. */
+// Le relais du NAS remplace « __VERSION_PAGE__ » par l'empreinte de chaque version : la page compare la sienne à celle du fichier
+// sur le NAS (avant, la référence était le premier fichier lu, donc une ancienne page gardée en cache ne se rechargeait jamais).
+var VERSION_PAGE = "__VERSION_PAGE__";
 var signaturePage = null;
 function signature(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; }
 // Recharge avec une adresse nouvelle : l'icône d'écran d'accueil d'iOS garde sinon l'ancienne page en cache.
@@ -4017,6 +4020,8 @@ function verifierVersion() {
   x.open("GET", "index.html?v=" + new Date().getTime(), true);
   x.onreadystatechange = function () {
     if (x.readyState !== 4 || x.status !== 200 || x.responseText.length < 5000) return;
+    var m = /var VERSION_PAGE = "([^"]*)"/.exec(x.responseText);
+    if (m && VERSION_PAGE.indexOf("__") !== 0) { if (m[1] !== VERSION_PAGE) recharger(); return; }
     var s = signature(x.responseText);
     if (signaturePage === null) signaturePage = s;
     else if (s !== signaturePage) recharger();
@@ -4027,7 +4032,7 @@ setInterval(function () {
   var d = new Date();
   if (d.getHours() === 3 && d.getMinutes() === 0 && d.getSeconds() < 2) recharger();
 }, 1000);
-setInterval(verifierVersion, 30 * 60000);
+setInterval(verifierVersion, 5 * 60000);
 verifierVersion();
 
 /* ---------- Démarrage ---------- */
