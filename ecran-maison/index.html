@@ -763,6 +763,16 @@
   .c-plat .t { font-size: 2.35vh; font-weight: 400; line-height: 1.25; margin-top: 0.3vh; }
   .c-plat.principal .t { font-size: 2.8vh; font-weight: 600; }
   .c-plat .sp { font-size: 1.8vh; opacity: 0.6; margin-top: 0.3vh; }
+  /* cantine ludique */
+  .c-plat { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start; }
+  .c-ic { -webkit-flex-shrink: 0; flex-shrink: 0; width: 4.6vh; height: 4.6vh; line-height: 4.6vh; text-align: center; font-size: 2.9vh; border-radius: 50%;
+    background: rgba(255,255,255,0.12); margin-right: 0.7vw; margin-top: 0.2vh; }
+  .c-tx { min-width: 0; }
+  .c-plat.principal .c-ic { width: 5.6vh; height: 5.6vh; line-height: 5.6vh; font-size: 3.5vh; background: rgba(255,217,138,0.22); }
+  .c-plat.miam .c-ic { animation: cj-balance 2.6s ease-in-out infinite; }
+  .c-miam { display: inline-block; font-size: 1.4vh; letter-spacing: 0.08em; color: #1b1030; background: #ffd98a; border-radius: 100px; padding: 0.1vh 0.6vw; margin-left: 0.3vw; vertical-align: 0.1vh; opacity: 1; }
+  .c-etoile { display: inline-block; animation: cj-balance 2s ease-in-out infinite; }
+  .c-jour.auj { -webkit-transform: translateY(-0.8vh); transform: translateY(-0.8vh); box-shadow: 0 1.6vh 4vh rgba(0,0,0,0.35); }
   .c-vide { font-size: 2.4vh; opacity: 0.6; font-weight: 300; margin-top: 4vh; }
 
   /* Météo */
@@ -2985,9 +2995,31 @@ function chargerCantine() {
   if (location.hash === "#demo") { etatCantine = cantineDemo(); return; }
   chargerJSON("cantine.json?t=" + new Date().getTime(), function (d) { etatCantine = d; });
 }
+// Cantine ludique : un picto par plat, les labels techniques allégés (VBF, LNA FR…), et « Miam ! » sur les plats préférés des enfants
+var PICTOS_PLATS = [
+  [/pizza/i, "🍕"], [/frite/i, "🍟"], [/burger/i, "🍔"], [/croque|sandwich|wrap|tacos/i, "🥪"], [/nugget|poulet|volaille|dinde|cordon bleu|pilon/i, "🍗"],
+  [/poisson|colin|cabillaud|saumon|thon|merlu|calamar|lieu|hoki|poissonnière|dieppoise|crevette/i, "🐟"],
+  [/saucisse|knack|chipolata|merguez/i, "🌭"], [/steak|boeuf|bœuf|veau|bourguignon|hachis|boulette|porc|jambon|rôti|sauté|paupiette|agneau|bolognaise/i, "🥩"],
+  [/oeuf|œuf|omelette/i, "🥚"], [/pâtes|spaghetti|coquillette|penne|macaroni|lasagne|tortis|farfalle|raviol/i, "🍝"], [/riz|paëlla|paella/i, "🍚"],
+  [/pomme(s)? de terre|purée|rissolée|potatoes|gratin dauphinois/i, "🥔"], [/carotte/i, "🥕"], [/tomate/i, "🍅"], [/maïs/i, "🌽"],
+  [/brocoli|chou|haricot|petits pois|épinard|courgette|légume|ratatouille|poêlée|brunoise|salade verte/i, "🥦"],
+  [/salade|crudité|concombre|betterave|céleri|taboulé|boulgour|lentille|pois chiche/i, "🥗"], [/soupe|potage|velouté/i, "🍲"],
+  [/crêpe|gaufre|beignet sucr/i, "🥞"], [/chocolat/i, "🍫"], [/gâteau|cake|tarte|brownie|muffin|cookie|clafoutis|far|flan|éclair|chou à la crème|paris.brest|madeleine|biscuit/i, "🍰"],
+  [/glace|sorbet|liégeois/i, "🍨"],
+  [/yaourt|yogourt|petit.suisse|fromage blanc|crème dessert|novly|danette|lait/i, "🥛"],
+  [/fromage|edam|camembert|emmental|comté|brie|vache qui rit|kiri|tomme|mimolette|saint|coulommiers|reblochon|chèvre|cantal|gouda|bûchette|carré/i, "🧀"],
+  [/pomme|poire|banane|orange|clémentine|kiwi|raisin|fruit|ananas|compote/i, "🍎"],
+  [/pain|baguette|feuilleté|friand|quiche|tarte salée/i, "🥐"]
+];
+var MIAM = /pizza|frite|burger|nugget|cordon bleu|lasagne|crêpe|gaufre|chocolat|hachis parmentier|spaghetti|pâtes|croque|tacos|knack|glace|brownie|cookie|muffin|beignet(s)? (de )?(calamar|poisson|pomme)/i;
+function pictoPlat(t) { for (var i = 0; i < PICTOS_PLATS.length; i++) if (PICTOS_PLATS[i][0].test(t)) return PICTOS_PLATS[i][1]; return "🍽️"; }
+function platLisible(t) { return String(t || "").replace(/\s+(VBF|LNA FR|LNA|HVE|MSC|AB|BIO|IGP|Label Rouge|FR|AOP)\b/g, "").replace(/\s{2,}/g, " "); }
 function platCantine(r, t, cl, sp) {
-  return t ? '<div class="c-plat' + (cl ? " " + cl : "") + '"><div class="r">' + r + '</div><div class="t">' + echap(t) + "</div>" +
-    (sp ? '<div class="sp">Sans porc : ' + echap(sp) + "</div>" : "") + "</div>" : "";
+  if (!t || /^plat complet$/i.test(t)) return "";
+  var miam = MIAM.test(t);
+  return '<div class="c-plat' + (cl ? " " + cl : "") + (miam ? " miam" : "") + '"><span class="c-ic">' + pictoPlat(t) + '</span><div class="c-tx"><div class="r">' + r +
+    (miam ? ' <b class="c-miam">😋 miam</b>' : "") + '</div><div class="t">' + echap(platLisible(t)) + "</div>" +
+    (sp ? '<div class="sp">Sans porc : ' + echap(platLisible(sp)) + "</div>" : "") + "</div></div>";
 }
 function cleJour(d) { return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()); }
 function rendreCantine() {
@@ -3001,7 +3033,9 @@ function rendreCantine() {
     if (!m) continue;
     nb++;
     var auj = cleJour(d) === cleJour(now);
-    h += '<div class="carte c-jour' + (auj ? " auj" : "") + '"><div class="etiquette">' + (auj ? "Aujourd'hui" : JOURS[d.getDay()] + " " + d.getDate()) + "</div>" +
+    var miamJour = MIAM.test([m.entree, m.plat, m.garniture, m.laitier, m.dessert].join(" "));
+    h += '<div class="carte c-jour' + (auj ? " auj" : "") + '"><div class="etiquette">' + (auj ? "🍽️ Aujourd'hui" : JOURS[d.getDay()] + " " + d.getDate()) +
+      (miamJour ? ' <span class="c-etoile">⭐</span>' : "") + "</div>" +
       platCantine("Entrée", m.entree, "", m.entree_sansporc) + platCantine("Plat", m.plat, "principal", m.plat_sansporc) +
       platCantine("Accompagnement", m.garniture) + platCantine("Laitage", m.laitier) + platCantine("Dessert", m.dessert) + "</div>";
   }
