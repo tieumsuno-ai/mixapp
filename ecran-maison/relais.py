@@ -1392,6 +1392,8 @@ async def atv_debut_jumelage(ident):
 
 
 async def atv_fin_jumelage(code):
+    if not atv["appairage"]:
+        raise RuntimeError("aucun jumelage en cours : touchez d'abord « Jumeler »")
     h, conf = atv["appairage"]
     h.pin(int(code))
     await h.finish()
