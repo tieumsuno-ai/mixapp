@@ -850,6 +850,42 @@
 
   .etat { position: absolute; right: 4.5vw; bottom: 1vh; font-size: 1.5vh; opacity: 0.4; text-align: right; }
   .erreur { color: #ffb3a6; opacity: 1; }
+
+  /* ---------- Refonte visuelle (style « En écoute ») : activée par refonte: true dans config.js, ou #refonte pour l'aperçu ----------
+     Fond sombre qui garde la couleur du ciel en lueur, cartes sans cadre, petites capitales espacées, chiffres en gras, or pour l'essentiel. */
+  body.refonte #ciel { opacity: 0.55; }
+  body.refonte #voile { top: 0; height: auto; background: radial-gradient(ellipse at 75% 0%, rgba(8,10,28,0.15) 0%, rgba(8,10,28,0.72) 60%, rgba(8,10,28,0.88) 100%); }
+  body.refonte .carte { background: rgba(255,255,255,0.065); border: 0; border-radius: 2.6vh; box-shadow: 0 1vh 3vh rgba(0,0,0,0.18); }
+  body.refonte .etiquette { font-size: 1.9vh; font-weight: 600; letter-spacing: 0.26em; opacity: 0.62; }
+  body.refonte .heure { font-weight: 700; }
+  body.refonte .date { font-weight: 500; }
+  body.refonte .sousdate { opacity: 0.5; }
+  body.refonte .fete .nom { font-weight: 600 !important; }
+  body.refonte .collecte .cjour, body.refonte .collecte .cquand { font-size: 2.3vh; }
+  body.refonte .collecte .bac { font-size: 2.3vh; }
+  body.refonte .collecte .crow.first .cquand { color: #ffd98a; font-weight: 700; }
+  body.refonte .agenda .aquand { color: #ffd98a; font-weight: 700; }
+  body.refonte .temp { font-weight: 700; }
+  body.refonte .desc { font-weight: 500; }
+  body.refonte .pastille { background: rgba(255,255,255,0.08); border: 0; }
+  body.refonte .jour .max { font-weight: 700; }
+  body.refonte .jour .nom { opacity: 0.85; font-weight: 500; }
+  body.refonte .infos .grand { font-weight: 500; }
+  body.refonte .sonos .titre { font-weight: 700; }
+  body.refonte .sonos button { background: rgba(255,255,255,0.1); }
+  body.refonte .sonos button.lecture { background: #fff; }
+  body.refonte .sonos .etiquette { letter-spacing: 0.16em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.refonte #points { opacity: 0.6; }
+  /* pages annexes */
+  body.refonte .annexe h2 { font-weight: 700; }
+  body.refonte .a-jour.auj, body.refonte .c-jour.auj { background: rgba(255,217,138,0.12); box-shadow: inset 0 0 0 2px rgba(255,217,138,0.45); }
+  body.refonte .a-jour.auj .etiquette { color: #ffd98a; opacity: 1; }
+  body.refonte .a-evt { font-size: 2.7vh; font-weight: 500; border-top-color: rgba(255,255,255,0.06); padding: 0.8vh 0; }
+  body.refonte .a-evt b { color: #ffd98a; font-size: 2.2vh; opacity: 1; font-weight: 700; }
+  body.refonte .a-vide { font-size: 2.2vh; }
+  body.refonte .mz-equip .eq .n, body.refonte #maison .eq .n { font-weight: 600; font-size: 2.6vh; }
+  body.refonte .mz-equip .lum.on, body.refonte #maison .lum.on { background: rgba(255,217,138,0.2); box-shadow: inset 0 0 0 2px rgba(255,217,138,0.5); }
+  body.refonte .c-plat .p, body.refonte .c-plat div + div { font-weight: 500; }
 </style>
 </head>
 <body>
@@ -996,7 +1032,8 @@ var CONFIG_DEFAUT = {
   nomLieu: "Paris", sonos: null, latitude: 48.86, longitude: 2.35,
   joursPrevision: 3, rafraichirMinutes: 15, attenuerDebut: 22, attenuerFin: 7,
   collecte: [], equipe: null, anniversaires: [], evenements: [],
-  urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null
+  urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
+  refonte: true          // nouveau style sombre ; refonte: false dans config.js pour revenir à l'ancien
 };
 var CONFIG = {};
 (function () {
@@ -1245,6 +1282,8 @@ function majCiel(m) {
   document.body.className = document.body.className.replace(/\s*ciel-\S+/g, "") +
     (ph === "nuit" && !couvert ? " ciel-nuit" : "");
 }
+// refonte visuelle : refonte: true dans config.js, ou #refonte dans l'adresse pour un aperçu
+(function () { try { if ((typeof CONFIG !== "undefined" && CONFIG.refonte) || /refonte/.test(location.hash)) document.body.className += " refonte"; } catch (e) {} })();
 function creerEtoiles() {
   var h = "", graine = 7;
   function alea() { graine = (graine * 9301 + 49297) % 233280; return graine / 233280; }
