@@ -300,11 +300,12 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 700%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 900%;
     display: -webkit-box; display: -webkit-flex; display: flex;
-    -webkit-transform: translate3d(-42.8571%,0,0); transform: translate3d(-42.8571%,0,0); }
+    -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 14.2857%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 11.1111%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
   .annexe h2 { font-size: 4.4vh; font-weight: 600; margin: 0 0 2.4vh; letter-spacing: -0.01em; }
@@ -1055,6 +1056,8 @@
 <section class="ecran"><div class="annexe" id="page-maison"></div></section>
 <section class="ecran"><div class="annexe" id="page-foot"></div></section>
 <section class="ecran"><div class="annexe" id="page-cantine"></div></section>
+<section class="ecran"><div id="page-jour" class="page-scene"></div></section>
+<section class="ecran"><div id="page-savez" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1062,7 +1065,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -2750,7 +2753,25 @@ function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = set
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine], NB_PAGES = 7;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage], NB_PAGES = 9;
+// « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
+// redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
+function pageScene(id, cle, rendu, vide) {
+  var z = el(id);
+  if (z.getAttribute("data-cle") === cle) return;
+  z.setAttribute("data-cle", cle);
+  try { z.innerHTML = rendu(); } catch (e) { z.innerHTML = '<div class="annexe"><h2>' + vide + "</h2></div>"; }
+}
+function rendreJourPage() {
+  var n = new Date(), ok = etatCeJour && etatCeJour.date === n.getFullYear() + "-" + deux(n.getMonth() + 1) + "-" + deux(n.getDate());
+  if (!ok) { pageScene("page-jour", "vide", function () { return '<div class="annexe"><h2>Ce jour-là<span>les infos du jour arrivent…</span></h2></div>'; }, "Ce jour-là"); return; }
+  pageScene("page-jour", etatCeJour.date, function () { return sceneJour(n); }, "Ce jour-là");
+}
+function rendreSavezPage() {
+  var n = new Date(), l = (etatCeJour && etatCeJour.anecdotes) || [];
+  if (!l.length) { pageScene("page-savez", "vide", function () { return '<div class="annexe"><h2>Le saviez-vous ?<span>les anecdotes arrivent…</span></h2></div>'; }, "Le saviez-vous ?"); return; }
+  pageScene("page-savez", l.join("|").length + ":" + Math.floor(n.getTime() / 60000) % l.length, function () { return sceneSavez(n); }, "Le saviez-vous ?");
+}
 function allerA(n, sansAnim) {
   n = Math.max(0, Math.min(NB_PAGES - 1, n));
   var p = el("pages");
