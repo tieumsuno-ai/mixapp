@@ -348,6 +348,11 @@
   .dp-ecoute .ec-image .ec-note { width: 68vh; height: 68vh; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
     -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
   .dp-ecoute .ec-image .ec-note svg { width: 40%; height: 40%; opacity: 0.6; }
+  .dp-ecoute .ec-image .ec-maison { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; text-align: center; padding: 0 3vh; box-sizing: border-box; }
+  .dp-ecoute .ec-maison .ec-ic { width: 22vh; height: 22vh; opacity: 0.9; }
+  .dp-ecoute .ec-maison .ec-ic svg { width: 100%; height: 100%; opacity: 1; fill: #fff; }
+  .dp-ecoute .ec-maison .ec-service { font-size: 9vh; font-weight: 800; letter-spacing: -0.01em; margin-top: 3vh; line-height: 1.05; }
+  .dp-ecoute .ec-maison .ec-ou { font-size: 3.2vh; opacity: 0.75; margin-top: 1.4vh; letter-spacing: 0.12em; text-transform: uppercase; }
   .dp-ecoute .ec-infos { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
   .dp-ecoute .ec-heure { font-size: 12vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; }
@@ -3587,10 +3592,23 @@ function imageEcoute(g) {
   if (!g.pochette) return "";
   return g.pochette + (g.pochette.indexOf("?") >= 0 ? "&" : "?") + "k=" + encodeURIComponent((g.titre || "").substr(0, 60));
 }
+// Vignette maison quand aucune image n'est disponible (Netflix…) : dessin original + nom du service en grand.
+// Pas de logo de marque : seulement le nom, écrit avec la police de l'écran.
+var SVG_ECRAN_TV = '<svg viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="34" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M27 22v14l12-7z" fill="#fff"/><path d="M22 54h20M32 46v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+var SVG_ONDES = '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="6" fill="#fff"/><path d="M20 24a17 17 0 0 0 0 24M44 24a17 17 0 0 1 0 24M12 16a28 28 0 0 0 0 40M52 16a28 28 0 0 1 0 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+function vignetteMaison(g, ty) {
+  var nom = g.titre || "Lecture", musique = /spotify|deezer|musique|music|qobuz|tidal|soundcloud/i.test(nom + " " + (g.source || "")) || ty === "musique" && g.album;
+  var fond = ty === "radio" ? "linear-gradient(145deg,#0f9b8e,#1d4e89)" : musique ? "linear-gradient(145deg,#7f53ac,#2b5876)" : "linear-gradient(145deg,#41295a,#2f0743 55%,#1b1b3a)";
+  var ic = ty === "radio" ? SVG_ONDES : musique ? SVG_NOTE : SVG_ECRAN_TV;
+  return '<div class="ec-note ec-maison" style="background:' + fond + '"><div class="ec-ic">' + ic + '</div><div class="ec-service">' + echap(nom) + "</div>" +
+    (g.artiste ? '<div class="ec-ou">' + echap(g.artiste) + "</div>" : "") + "</div>";
+}
+// « en cours depuis … » quand on ne connaît ni durée ni position : compté depuis que l'écran voit cette lecture
+var ecDepuis = { cle: "", t0: 0 };
 function sceneEcoute() {
   var g = sonosGroupe, ty = typeEcoute(g), src = imageEcoute(g);
   ecouteCle = g.titre + "|" + src;
-  var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : '<div class="ec-note">' + SVG_NOTE + "</div>";
+  var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : vignetteMaison(g, ty);
   var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
   return '<div class="dp-scene dp-ecoute ' + ty + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
     '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
@@ -3598,7 +3616,7 @@ function sceneEcoute() {
     '<div><div class="ec-quoi"><i></i>En cours de lecture · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
     '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") + "</div>" +
     "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
-    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") +
+    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + (!g.duree ? '<div class="ec-fin" id="ec-depuis"></div>' : "") +
     '<div class="ec-bts"><button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
     '<i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
     '<button onclick="ecCmd(\'volup\', event)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>' +
@@ -3622,6 +3640,9 @@ function majEcoute() {
   var lb = el("ec-lecture"), ic = enLecture(g) ? SVG_PAUSE : SVG_LECTURE, vo = g.volume === null || g.volume === undefined ? "–" : String(g.volume);
   if (lb && lb.innerHTML !== ic) lb.innerHTML = ic;
   if (el("ec-vol") && el("ec-vol").innerHTML !== vo) el("ec-vol").innerHTML = vo;
+  if (ecDepuis.cle !== g.titre) ecDepuis = { cle: g.titre, t0: new Date().getTime() };
+  var dp = el("ec-depuis");
+  if (dp) { var mn = Math.floor((new Date().getTime() - ecDepuis.t0) / 60000), tx = mn < 1 ? "Lecture en cours" : "En cours depuis <b>" + resteTexte(mn * 60) + "</b>"; if (dp.innerHTML !== tx) dp.innerHTML = tx; }
   if (!g.duree) return;
   var pos = posEcoute(g), reste = g.duree - pos;
   if (el("ec-barre")) el("ec-barre").style.width = Math.min(100, pos / g.duree * 100).toFixed(2) + "%";
