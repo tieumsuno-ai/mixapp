@@ -15,7 +15,7 @@
 # config.js (réglages personnels) n'est jamais touché.
 import warnings
 warnings.filterwarnings("ignore", category=DeprecationWarning)
-import base64, datetime, email.utils, hashlib, html, unicodedata, ipaddress, json, os, re, socket, ssl, struct, threading, time, urllib.error, urllib.parse, urllib.request
+import asyncio, base64, datetime, email.utils, hashlib, html, unicodedata, ipaddress, json, os, re, socket, ssl, struct, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -1015,6 +1015,8 @@ def etat_groupe(g):
         e["source"] = ("airplay" if "airplay" in uri else "tv" if "htastream" in uri else "spotify" if "spotify" in uri else
                        "radio" if ("sonosapi-stream" in uri or "mp3radio" in uri or "x-sonosapi-hls" in uri) else "")
         e["volume"] = int(champ(soap(ip, GRC, "GetGroupVolume", {"InstanceID": 0}), "CurrentVolume") or 0)
+        if APPLETV:
+            atv_position(e)
     except Exception as ex:
         e["erreur"] = repr(ex)
         topo["t"] = 0                            # topologie à revoir
@@ -1310,6 +1312,199 @@ def port_ouvert_n(ip, port):
         return False
 
 
+
+# ---------- 3 bis. Apple TV : position exacte de la lecture (pyatv) ----------
+# En AirPlay, Sonos connaît la durée mais pas la position. L'Apple TV, elle, sait où on en est :
+# une fois jumelée (code affiché sur la télé, à taper sur http://<NAS>:8099/appletv), le relais lui demande
+# la position toutes les 2 s et la donne à l'écran. Les identifiants du jumelage restent dans le conteneur
+# (jamais dans /web) ; à refaire seulement si le conteneur est recréé.
+APPLETV = os.environ.get("APPLETV", "1") != "0"
+APPLETV_HOTE = os.environ.get("APPLETV_HOTE", "")
+FICHIER_ATV = os.path.join(os.path.expanduser("~"), ".ecran-maison", "appletv.json")
+atv = {"pyatv": False, "connecte": False, "nom": "", "lecture": None, "maj": 0, "erreur": "", "trouves": [], "appairage": None}
+atv_boucle = None
+
+
+def preparer_pyatv():
+    try:
+        import pyatv  # noqa: F401
+        return True
+    except ImportError:
+        import subprocess, sys
+        log("Apple TV : installation de pyatv…")
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "pyatv"],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            log("Apple TV : installation impossible", r.stderr[-300:])
+            return False
+        return True
+
+
+def atv_identifiants():
+    try:
+        with open(FICHIER_ATV) as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def atv_sauver(d):
+    os.makedirs(os.path.dirname(FICHIER_ATV), exist_ok=True)
+    with open(FICHIER_ATV, "w") as f:
+        json.dump(d, f)
+    os.chmod(FICHIER_ATV, 0o600)
+
+
+def atv_hotes():
+    """Adresses à interroger : APPLETV_HOTE, sinon les appareils AirPlay (port 7000) du réseau qui ne sont pas des Sonos."""
+    if APPLETV_HOTE:
+        return [APPLETV_HOTE]
+    reseau = SONOS_RESEAU or (".".join(connues[0].split(".")[:3]) if connues else "")
+    cand = [ip for ip in adresses_reseau(reseau) if ip not in connues]
+    with ThreadPoolExecutor(128) as ex:
+        return [ip for ip, ok in zip(cand, ex.map(lambda i: port_ouvert_n(i, 7000), cand)) if ok]
+
+
+async def atv_chercher(hotes=None):
+    import pyatv
+    from pyatv.const import OperatingSystem
+    hotes = hotes or await asyncio.get_event_loop().run_in_executor(None, atv_hotes)
+    if not hotes:
+        return []
+    confs = await pyatv.scan(asyncio.get_event_loop(), hosts=hotes, timeout=5)
+    return [c for c in confs if c.device_info.operating_system == OperatingSystem.TvOS]
+
+
+async def atv_debut_jumelage(ident):
+    import pyatv
+    from pyatv.const import Protocol
+    confs = [c for c in atv["trouves"] if c.identifier == ident] or [c for c in await atv_chercher() if c.identifier == ident]
+    if not confs:
+        raise RuntimeError("Apple TV introuvable")
+    if atv["appairage"]:
+        try:
+            await atv["appairage"][0].close()
+        except Exception:
+            pass
+    h = await pyatv.pair(confs[0], Protocol.AirPlay, asyncio.get_event_loop())
+    await h.begin()
+    atv["appairage"] = (h, confs[0])
+
+
+async def atv_fin_jumelage(code):
+    h, conf = atv["appairage"]
+    h.pin(int(code))
+    await h.finish()
+    ok = h.has_paired
+    if ok:
+        atv_sauver({"id": conf.identifier, "hote": str(conf.address), "nom": conf.name, "airplay": h.service.credentials})
+    await h.close()
+    atv["appairage"] = None
+    return ok
+
+
+async def atv_suivre():
+    import pyatv
+    from pyatv.const import Protocol, DeviceState
+    boucle = asyncio.get_event_loop()
+    while True:
+        ident = atv_identifiants()
+        if not ident:
+            atv["connecte"] = False
+            await asyncio.sleep(10)
+            continue
+        appareil = None
+        try:
+            confs = await pyatv.scan(boucle, hosts=[ident["hote"]], timeout=5)
+            confs = [c for c in confs if c.identifier == ident["id"]]
+            if not confs:                                    # l'adresse a changé : on la cherche sur le réseau
+                confs = [c for c in await atv_chercher() if c.identifier == ident["id"]]
+                if confs:
+                    ident["hote"] = str(confs[0].address)
+                    atv_sauver(ident)
+            if not confs:
+                raise RuntimeError("Apple TV injoignable")
+            confs[0].set_credentials(Protocol.AirPlay, ident["airplay"])
+            appareil = await pyatv.connect(confs[0], boucle)
+            atv["connecte"], atv["nom"], atv["erreur"] = True, ident.get("nom", ""), ""
+            log("Apple TV connectée :", atv["nom"])
+            while True:
+                p = await appareil.metadata.playing()
+                etat = {DeviceState.Playing: "lecture", DeviceState.Paused: "pause"}.get(p.device_state, "")
+                atv["lecture"] = {"etat": etat, "titre": p.title or "", "serie": p.series_name or "",
+                                  "pos": p.position or 0, "duree": p.total_time or 0}
+                atv["maj"] = time.time()
+                await asyncio.sleep(2)
+        except Exception as e:
+            atv["connecte"], atv["erreur"] = False, repr(e)[:200]
+            log("Apple TV :", atv["erreur"])
+        finally:
+            if appareil:
+                try:
+                    appareil.close()
+                except Exception:
+                    pass
+        await asyncio.sleep(20)
+
+
+def demarrer_appletv():
+    global atv_boucle
+    if not preparer_pyatv():
+        return
+    atv["pyatv"] = True
+    atv_boucle = asyncio.new_event_loop()
+    asyncio.set_event_loop(atv_boucle)
+    atv_boucle.run_until_complete(atv_suivre())
+
+
+def atv_executer(coro, delai=40):
+    if not atv_boucle:
+        raise RuntimeError("Apple TV pas encore prête (installation en cours ?)")
+    return asyncio.run_coroutine_threadsafe(coro, atv_boucle).result(delai)
+
+
+def atv_position(e):
+    """Complète l'état d'un groupe Sonos en AirPlay avec la position donnée par l'Apple TV."""
+    l = atv["lecture"]
+    if e.get("source") != "airplay" or not l or time.time() - atv["maj"] > 15 or not l["etat"] or not l["duree"]:
+        return
+    meme = (not e["duree"]) or abs(l["duree"] - e["duree"]) <= max(5, 0.03 * l["duree"]) or \
+        (l["titre"] and l["titre"].lower() in (e["titre"] or "").lower())
+    if meme:
+        e["pos"], e["duree"], e["pos_exacte"] = int(l["pos"]), int(l["duree"]), True
+
+
+def page_appletv(message=""):
+    ident = atv_identifiants()
+    l = atv["lecture"] or {}
+    h = ['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+         '<title>Apple TV · écran maison</title><style>body{font:17px -apple-system,Roboto,sans-serif;background:#0f1730;color:#fff;margin:0;padding:24px;max-width:560px}',
+         'a.b,button{display:inline-block;background:#fff;color:#0f1730;border:0;border-radius:12px;padding:12px 18px;font:600 17px sans-serif;text-decoration:none;margin:6px 0}',
+         'input{font:600 28px monospace;width:7em;padding:8px;border-radius:10px;border:0;text-align:center;letter-spacing:.2em}.m{background:#2a3b6b;padding:12px;border-radius:10px}',
+         'small{opacity:.65}</style><h1>Apple TV</h1>']
+    if message:
+        h.append('<p class="m">%s</p>' % html.escape(message))
+    if not atv["pyatv"]:
+        h.append("<p>Préparation en cours (installation de pyatv)… Rechargez dans une minute.</p>")
+    elif ident:
+        h.append("<p>Jumelée avec <b>%s</b> · %s</p>" % (html.escape(ident.get("nom", "")), "connectée" if atv["connecte"] else "connexion en cours… " + html.escape(atv["erreur"])))
+        if l.get("etat"):
+            h.append("<p>En %s : <b>%s</b> %s · %d min / %d min</p>" % ("lecture" if l["etat"] == "lecture" else "pause", html.escape(l["titre"]),
+                     html.escape(l["serie"]), l["pos"] // 60, l["duree"] // 60))
+        h.append('<p><a class="b" href="/appletv/chercher">Jumeler une autre Apple TV</a></p>')
+    else:
+        h.append('<p>Aucune Apple TV jumelée.</p><p><a class="b" href="/appletv/chercher">Chercher les Apple TV</a></p>')
+    if atv["appairage"]:
+        h.append('<form action="/appletv/code"><p>Tapez le code affiché sur la télévision :</p><input name="code" inputmode="numeric" autocomplete="off" autofocus> '
+                 '<button>Valider</button></form>')
+    if atv["trouves"] and not atv["appairage"]:
+        h.append("<p>Apple TV trouvées :</p>")
+        for c in atv["trouves"]:
+            h.append('<p><a class="b" href="/appletv/jumeler?id=%s">Jumeler « %s »</a> <small>%s</small></p>' % (
+                urllib.parse.quote(c.identifier), html.escape(c.name), html.escape(str(c.address))))
+    return "".join(h)
+
+
 class Tydom:
     def __init__(self):
         self.ws, self.equip, self.verrou, self.pret = None, {}, threading.Lock(), False
@@ -1467,6 +1662,8 @@ class ApiSonos(BaseHTTPRequestHandler):
                     return self.repondre(404, {"erreur": "Delta Dore non configuré"})
                 tydom.commande(q.get("id"), q.get("a", ""), q.get("v"))
                 self.repondre(200, {"ok": True, "equipements": tydom.liste()})
+            elif u.path.startswith("/appletv"):
+                return self.appletv(u.path, q)
             elif u.path == "/sonos":
                 self.repondre(200, {"groupes": [etat_groupe(g) for g in topologie()]})
             elif u.path == "/sonos/cmd":
@@ -1479,6 +1676,33 @@ class ApiSonos(BaseHTTPRequestHandler):
                 self.repondre(404, {"erreur": "inconnu"})
         except Exception as ex:
             self.repondre(500, {"erreur": repr(ex)})
+
+    def appletv(self, chemin, q):
+        msg = ""
+        try:
+            if chemin == "/appletv/etat":
+                l = dict(atv["lecture"] or {})
+                return self.repondre(200, {"jumelee": bool(atv_identifiants()), "connectee": atv["connecte"], "nom": atv["nom"],
+                                           "lecture": l, "il_y_a": round(time.time() - atv["maj"]) if atv["maj"] else None, "erreur": atv["erreur"]})
+            if chemin == "/appletv/chercher":
+                atv["trouves"] = atv_executer(atv_chercher(), 60)
+                msg = "%d Apple TV trouvée(s)." % len(atv["trouves"]) if atv["trouves"] else "Aucune Apple TV trouvée sur le réseau (allumée ?)."
+            elif chemin == "/appletv/jumeler":
+                atv_executer(atv_debut_jumelage(q.get("id", "")))
+                msg = "Un code s'affiche sur la télévision."
+            elif chemin == "/appletv/code":
+                ok = atv_executer(atv_fin_jumelage(re.sub(r"\D", "", q.get("code", ""))))
+                atv["trouves"] = []
+                msg = "Jumelage réussi ! L'écran connaît maintenant la position exacte de la lecture." if ok else "Le jumelage a échoué : recommencez."
+        except Exception as ex:
+            msg = "Erreur : " + repr(ex)[:200]
+        b = page_appletv(msg).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
 
     def log_message(self, *a):
         pass
@@ -1497,6 +1721,8 @@ if TYDOM:
     threading.Thread(target=tydom.boucle, daemon=True).start()
 if FOOT_FFF:
     threading.Thread(target=boucle_fff, daemon=True).start()
+if APPLETV and SONOS:
+    threading.Thread(target=demarrer_appletv, daemon=True).start()
 if SONOS or TYDOM:
     try:
         demarrer_sonos()
