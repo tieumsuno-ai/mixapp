@@ -368,6 +368,11 @@ class MainWindow(QMainWindow):
     def _build_ui(self):
         root = QWidget()
         self.setCentralWidget(root)
+        from . import version_text
+        self.version_label = QLabel(version_text(), self)
+        self.version_label.setObjectName("version")
+        self._ss(self.version_label, "color: #8a90a0; font-size: 10px; background: transparent;")
+        self.version_label.setAttribute(Qt.WA_TransparentForMouseEvents)
         v = QVBoxLayout(root)
         v.setContentsMargins(14, 14, 14, 14)
         v.setSpacing(12)
@@ -1808,6 +1813,15 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._set_compact(self._want_compact())
+        self._place_version()
+
+    def _place_version(self):
+        lab = getattr(self, "version_label", None)
+        if lab is None:
+            return
+        lab.adjustSize()
+        lab.move(self.width() - lab.width() - 16, self.height() - lab.height() - 1)
+        lab.raise_()
 
     def showEvent(self, e):
         super().showEvent(e)

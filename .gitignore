@@ -6,3 +6,4 @@ dist/
 *.pyc
 installer/Output/
 diag.log
+mixapp/_build.py
