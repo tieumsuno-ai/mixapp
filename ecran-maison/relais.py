@@ -471,7 +471,7 @@ def maj_jour():
     def candidats(cles, annee_min, long_max):
         return [e for k in s for e in s[k] if any(c in k for c in cles) and e["annee"] is not None
                 and e["annee"] >= annee_min and len(e["texte"]) <= long_max]
-    ev_c = candidats(["événement", "arts", "science", "économie", "sport"], 1000, 140)
+    ev_c = candidats(["événement", "arts", "science", "économie", "sport"], 1000, 100)
     na_c = [e for e in candidats(["naissance"], 1700, 200) if "," in e["texte"]]
     de_c = [e for e in candidats(["décès"], 1700, 200) if "," in e["texte"]]
     vues = popularite([e["lien"] for e in ev_c + na_c + de_c])
@@ -491,7 +491,7 @@ def maj_jour():
     france = [t for t in nat if t.lower().startswith("france")]
     nationales = [t for t in nat if not t.lower().startswith("france")]
     data = {"date": auj.isoformat(), "titre": titre,
-            "evenements": meilleurs(ev_c, 3), "naissances": meilleurs(na_c, 2), "deces": meilleurs(de_c, 2),
+            "evenements": meilleurs(ev_c, 2), "naissances": meilleurs(na_c, 2), "deces": meilleurs(de_c, 1),
             "journees": [j for j in journees if not j.lower().startswith("pas de")][:2],
             "france": france[:1], "nationales": nationales[:1]}
     ecrire("jour.json", json.dumps(data, ensure_ascii=False).encode("utf-8"))
