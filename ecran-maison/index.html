@@ -1752,6 +1752,22 @@ function majAvantMatch() {
     if (m.sansHeure || r <= 0 || r > fenetre) continue;
     if (!choix || r < choix.r) choix = { eq: l[i].eq, m: m, r: r };
   }
+  // match d'un club amateur (FFF, sans direct fiable) : un bandeau « en cours » sur l'accueil au lieu de l'écran plein
+  var dv = footDirect;
+  if (dv && dv.etat === "in" && dv.estime) {
+    var cv = "live" + dv.cle + dv.sd + "-" + dv.se + (estMiTemps(dv) ? "mt" : dv.minute);
+    if (cv !== avantMatchCle) {
+      avantMatchCle = cv;
+      var cn = function (n) { n = n || ""; return n.length > 16 ? n.split(" ").slice(0, 2).join(" ") : n; };
+      z.innerHTML = "<span><i></i>" + ecusson(dv.dom.logo) + echap(cn(dv.dom.nom)) + " <b>" + dv.sd + " – " + dv.se + "</b> " + echap(cn(dv.ext.nom)) + ecusson(dv.ext.logo, "droite") +
+        ' · <span style="opacity:.8;font-weight:300">' + (estMiTemps(dv) ? "mi-temps" : "en cours ≈ " + echap(dv.minute || "")) + "</span></span>";
+      z.className = "avantmatch on bientot";
+      el("sousdate").style.display = "none";
+      el("depart").className = "depart";
+      noelCle = "";
+    }
+    return;
+  }
   if (!choix || (footDirect && footDirect.etat === "in")) {
     if (z.className !== "avantmatch") { z.className = "avantmatch"; z.innerHTML = ""; avantMatchCle = ""; el("sousdate").style.display = ""; noelCle = ""; try { majNoel(true); } catch (e) {} }
     return;
@@ -3563,7 +3579,7 @@ setInterval(function () {
     if (t - dernierToucher < 3 * 60000) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
-    if (footDirect && footDirect.etat === "in" && !matchReduit) { if (diapoScene === "ecoute") arreterDiaporama(); }
+    if (footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert)) { if (diapoScene === "ecoute") arreterDiaporama(); }
     else if (ecouteEnCours()) { diapoDebut = t; if (diapoScene !== "ecoute") montrerScene("ecoute"); majEcoute(); return; }
     if (diapoScene === "ecoute") { diapoDebut = 0; diapoIdx = DIAPO_ETAPES.length - 1; }   // fini : retour à l'accueil
     // en décembre, pendant les heures du lutin farceur, on reste sur l'accueil pour voir sa bêtise du jour
@@ -3721,7 +3737,7 @@ function fermerVideoWebcam() {
 }
 
 /* ---------- Mode match plein écran (PSG, toutes compétitions) ---------- */
-var matchReduit = false, matchOuvert = false, dernierScore = null;
+var matchReduit = false, matchOuvert = false, dernierScore = null, butFFFA = 0;
 function valScore(v) { return v === null || v === undefined ? '<em style="font-style:normal;opacity:.35;font-size:60%">?</em>' : v; }
 function sigleEquipe(e) {
   // les logos de la FFF sont petits et sur fond blanc : on les pose dans une pastille blanche ronde
@@ -3745,9 +3761,15 @@ function majMatch(avant) {
     if (!dernierBut && pourNous) dernierBut = { nom: nomEquipe(d.nous), famille: d.court || nomEquipe(d.nous), numero: "", min: d.minute || "" };
     if ((butDom || butExt) && ancien[0] !== "null" && ancien[0] !== "undefined") celebrerBut(pourNous, dernierBut, pourNous ? null : nomEquipe(nousDom ? d.ext.nom : d.dom.nom));
     matchReduit = false;   // un but ré-ouvre le mode match
+    if (d.estime && (butDom || butExt)) {
+      butFFFA = new Date().getTime();
+      // match FFF : l'écran du match s'efface 3 min après le but et le bandeau d'accueil reprend
+      setTimeout(function () { if (footDirect && footDirect.estime && footDirect.etat === "in" && new Date().getTime() - butFFFA >= 179000) { matchOuvert = false; el("match").className = ""; } }, 180000);
+    }
   }
   dernierScore = cle;
-  if (!matchReduit) ouvrirMatch();
+  var fffVisible = !d.estime || new Date().getTime() - butFFFA < 180000 || (d.etat === "post" && !d.scoreNonPublie);
+  if (!matchReduit && fffVisible) ouvrirMatch();
   rendreMatch(avant && (avant.sd !== d.sd || avant.se !== d.se));
 }
 function logoNous(dd) {
