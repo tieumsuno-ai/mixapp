@@ -1534,10 +1534,16 @@ def atv_executer(coro, delai=40):
 def atv_position(e):
     """Complète l'état d'un groupe Sonos en AirPlay avec la position donnée par l'Apple TV."""
     l = atv["lecture"]
-    if e.get("source") != "airplay" or not l or time.time() - atv["maj"] > 15 or not l["etat"] or not l["duree"]:
+    if e.get("source") != "airplay" or not l or time.time() - atv["maj"] > 15 or not l["etat"]:
         return
-    meme = (not e["duree"]) or abs(l["duree"] - e["duree"]) <= max(5, 0.03 * l["duree"]) or \
-        (l["titre"] and l["titre"].lower() in (e["titre"] or "").lower())
+    meme_titre = l["titre"] and (l["titre"].lower() in (e["titre"] or "").lower() or (e["titre"] or "").lower() in l["titre"].lower())
+    if not l["duree"]:
+        # certaines applis (TF1+, M6+…) ne donnent ni durée ni position fiables, et Sonos garde la durée de la vidéo précédente :
+        # mieux vaut ne rien afficher que des temps faux
+        if meme_titre:
+            e["pos"], e["duree"], e["sans_temps"] = 0, 0, True
+        return
+    meme = meme_titre or (not e["duree"]) or abs(l["duree"] - e["duree"]) <= max(5, 0.03 * l["duree"])
     if meme:
         e["pos"], e["duree"], e["pos_exacte"] = int(l["pos"]), int(l["duree"]), True
         if atv.get("affiche"):
