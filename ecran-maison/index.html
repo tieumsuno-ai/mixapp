@@ -592,6 +592,13 @@
   #match .equipe .nom { font-size: 3.2vh; font-weight: 600; margin-top: 2vh; }
   #match .equipe.nous img, #match .equipe.nous .sigle { width: 30vh; height: 30vh; }
   #match .equipe.nous .sigle { line-height: 30vh; }
+  #match .pastille-ecu { display: block; width: 21vh; height: 21vh; margin: 0 auto; border-radius: 50%; background: #fff; box-shadow: 0 1.4vh 3.5vh rgba(0,0,0,0.45);
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  #match .equipe .pastille-ecu img, #match .pastille-ecu img { width: 64%; height: 64%; margin: 0; object-fit: contain; -webkit-filter: none; filter: none; }
+  #match .equipe.nous .pastille-ecu { width: 26vh; height: 26vh; }
+  #match .mt-score .pastille-ecu { width: 10vh; height: 10vh; margin: 0 2.4vw; }
+  #match .mt-score .pastille-ecu img { width: 64%; height: 64%; margin: 0; }
   #match .score { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; font-size: 26vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; white-space: nowrap; }
   #match .score span { display: inline-block; }
   #match .score .tiret { opacity: 0.35; margin: 0 1.2vw; font-weight: 200; font-size: 60%; vertical-align: 0.15em; }
@@ -1714,7 +1721,8 @@ function directFFF(e) {
   if (!x) { if (avant) { directs[cle] = null; choisirDirect(null); } return false; }
   var e2 = (now - km) / 60000, d = { cle: cle, nous: e.court, court: e.court, estime: true, bande: false, competNom: x.compet,
     couleurs: CONFIG.couleursFFF || ["#152048", "#22336b", "#ffffff"], etat: "in", nomEtat: "", detail: "", buts: [], stats: {},
-    sd: x.sd, se: x.se, dom: { nom: x.nousDom ? e.court : x.dom, logo: x.logoDom }, ext: { nom: x.nousDom ? x.ext : e.court, logo: x.logoExt } };
+    sd: x.sd === null || x.sd === undefined ? 0 : x.sd, se: x.se === null || x.se === undefined ? 0 : x.se, scoreNonPublie: x.sd === null || x.sd === undefined,
+    dom: { nom: x.nousDom ? e.court : x.dom, logo: x.logoDom }, ext: { nom: x.nousDom ? x.ext : e.court, logo: x.logoExt } };
   if (e2 <= 45) d.minute = Math.max(1, Math.ceil(e2)) + "'";
   else if (e2 <= 48) d.minute = "45+'";
   else if (e2 <= 63) { d.nomEtat = "STATUS_HALFTIME"; d.minute = "45'"; d.miTempsA = km + 48 * 60000; }
@@ -3460,7 +3468,7 @@ function majCompteur(g) {
 }
 function posEcoute(g) {
   var t = new Date().getTime();
-  if (!g.pos && g.duree && ecCompteur && ecCompteur.cle === g.titre + "|" + g.duree)
+  if (!g.pos && !g.pos_exacte && g.duree && ecCompteur && ecCompteur.cle === g.titre + "|" + g.duree)
     return Math.min(g.duree, ecCompteur.ecoule + (ecCompteur.depuis ? (t - ecCompteur.depuis) / 1000 : 0));
   return Math.min(g.duree || 1e9, g.pos + (enLecture(g) ? (t - sonosRecu) / 1000 : 0));
 }
@@ -3714,6 +3722,8 @@ function fermerVideoWebcam() {
 var matchReduit = false, matchOuvert = false, dernierScore = null;
 function valScore(v) { return v === null || v === undefined ? '<em style="font-style:normal;opacity:.35;font-size:60%">?</em>' : v; }
 function sigleEquipe(e) {
+  // les logos de la FFF sont petits et sur fond blanc : on les pose dans une pastille blanche ronde
+  if (e && e.logo && footDirect && footDirect.estime) return '<span class="pastille-ecu"><img src="' + echap(e.logo) + '" alt=""></span>';
   if (e && e.logo) return '<img src="' + echap(e.logo) + '" alt="">';
   return '<div class="sigle">' + echap(nomEquipe(e && e.nom).substr(0, 3).toUpperCase()) + "</div>";
 }
@@ -3780,7 +3790,7 @@ function rendreMatch(rebond) {
   if (matchOuvert) el("match").className = "ouvert" + (d.bande === false ? " sans-bande" : "");
   if (estMiTemps(d)) { if (!el("mt-temps")) z.innerHTML = ""; rendreMiTemps(); return; }
   clearInterval(mtMinuteur); mtMinuteur = null;
-  var lg = logoNous();
+  var lg = d.estime ? "" : logoNous();     // logos FFF trop petits pour le fond : on s'en passe
   el("filigrane").style.backgroundImage = lg ? "url('" + lg.replace(/'/g, "%27") + "')" : "none";
   var pause = d.nomEtat === "STATUS_HALFTIME" || /^(HT|Halftime|Mi-temps)$/i.test(d.detail), fin = d.etat === "post";
   var chrono = fin ? "Terminé" : pause ? "Mi-temps" : (d.estime ? "≈ " : "") + (d.minute || d.detail);
@@ -3804,7 +3814,7 @@ function rendreMatch(rebond) {
     '<div class="equipe' + (nousDom ? "" : " nous") + '">' + sigleEquipe(d.ext) + '<div class="nom">' + echap(nomEquipe(d.ext.nom)) + "</div></div></div>" +
     '<div class="buts"><div class="g">' + g + '</div><div class="d">' + dr + "</div></div>" +
     '<div class="stats">' + stat("Possession", "possessionPct", true) + stat("Tirs", "totalShots") + stat("Cadrés", "shotsOnTarget") + "</div>" +
-    (d.estime ? '<div class="note-fff">Temps de jeu estimé · score ' + (d.sd === null || d.sd === undefined ? "publié par la FFF en fin de match" : "transmis par la FFF") + "</div>" : "") +
+    (d.estime ? '<div class="note-fff">Temps de jeu estimé · score ' + (d.scoreNonPublie ? "mis à jour dès que la FFF le publie" : "transmis par la FFF") + "</div>" : "") +
     bandeauAutres();
 }
 function ouvrirMatch() { if (!matchOuvert) { matchOuvert = true; el("match").className = "ouvert"; } }
