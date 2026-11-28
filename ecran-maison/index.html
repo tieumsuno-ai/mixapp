@@ -370,6 +370,11 @@
   .dp-ecoute .ec-bts button.lecture { width: 11vh; height: 11vh; background: #fff; color: #0b1026; margin-right: auto; }
   .dp-ecoute .ec-bts button:active { -webkit-transform: scale(0.9); transform: scale(0.9); }
   .dp-ecoute .ec-bts span { font-size: 4vh; font-weight: 600; min-width: 7vh; text-align: center; margin-right: 1.6vw; font-variant-numeric: tabular-nums; }
+  .hp { display: inline-block; -webkit-flex-shrink: 0; flex-shrink: 0; opacity: 0.8; }
+  .hp svg { display: block; width: 100%; height: 100%; fill: #fff; }
+  .sonos .vol .hp { width: 3.6vh; height: 3.6vh; margin-right: 0.8vw; }
+  .bts.vol .hp { width: 4.4vh; height: 4.4vh; margin-right: 1vw; vertical-align: middle; }
+  .dp-ecoute .ec-bts .hp { width: 6vh; height: 6vh; margin-right: 1.4vw; }
   .dp-ecoute .ec-pause { display: inline-block; margin-left: 1.2vw; padding: 0.4vh 1vw; border-radius: 100px; background: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
   /* météo en grand : mêmes éléments que l'accueil, à l'échelle de l'écran */
   .dp-meteo { padding: 6vh 7vw; text-align: center; }
@@ -989,6 +994,7 @@
           <button class="lecture" id="sonos-lecture" onclick="cmdSonos('basculer')" aria-label="Lecture ou pause"></button>
           <button onclick="cmdSonos('next')" aria-label="Titre suivant"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>
           <div class="vol">
+            <i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i>
             <button onclick="cmdSonos('voldown')" aria-label="Baisser le volume"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button>
             <span id="sonos-vol"></span>
             <button onclick="cmdSonos('volup')" aria-label="Monter le volume"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button>
@@ -2883,7 +2889,7 @@ function rendreMaisonPage() {
       '<div class="bts"><button onclick="cmdSonos(\'prev\');setTimeout(rendrePage,300)">' + '<svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>' +
       '<button class="lecture" onclick="cmdSonos(\'basculer\');setTimeout(rendrePage,300)">' + (enLecture(g) ? SVG_PAUSE : SVG_LECTURE) + "</button>" +
       '<button onclick="cmdSonos(\'next\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button></div>' +
-      '<div class="bts vol"><button onclick="cmdSonos(\'voldown\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span>' +
+      '<div class="bts vol"><i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="cmdSonos(\'voldown\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span>' +
       (g.volume === null || g.volume === undefined ? "–" : g.volume) + '</span><button onclick="cmdSonos(\'volup\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>';
   } else mus = SVG_NOTE.replace("<svg ", '<svg style="width:10vh;height:10vh;opacity:0.3;margin:0 auto 2vh;display:block" ') + '<div class="rien">Aucune musique en cours</div>';
   var l = maisonEq || [], lum = "", vol = "";
@@ -3594,7 +3600,7 @@ function sceneEcoute() {
     "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
     (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") +
     '<div class="ec-bts"><button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
-    '<button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
+    '<i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
     '<button onclick="ecCmd(\'volup\', event)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>' +
     "</div></div></div></div>";
 }
