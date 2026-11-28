@@ -48,6 +48,8 @@ def maj_page():
         if len(nouv) < 5000 or b"<!DOCTYPE html>" not in nouv[:300] or b"config.js" not in nouv:
             log("Page téléchargée invalide, ignorée")
             return
+        # empreinte de la version, inscrite dans la page : l'écran la compare pour savoir qu'il doit se recharger
+        nouv = nouv.replace(b'var VERSION_PAGE = "__VERSION_PAGE__"', b'var VERSION_PAGE = "' + hashlib.md5(nouv).hexdigest()[:12].encode() + b'"', 1)
         try:
             with open(os.path.join(WEB, "index.html"), "rb") as f:
                 anc = f.read()
@@ -1494,14 +1496,19 @@ async def atv_suivre():
                                   "pos": p.position or 0, "duree": p.total_time or 0}
                 atv["maj"] = time.time()
                 cle_aff = hashlib.md5(((p.title or "") + "|" + (p.series_name or "")).encode("utf-8")).hexdigest()[:10]
-                if atv.get("affiche_cle") != cle_aff:            # nouvelle vidéo : on récupère son affiche
-                    atv["affiche_cle"], atv["affiche"] = cle_aff, None
+                nouvelle = atv.get("affiche_cle") != cle_aff
+                if nouvelle or (not atv.get("affiche") and time.time() - atv.get("affiche_essai", 0) > 30):
+                    # nouvelle vidéo, ou affiche pas encore reçue : on (re)demande l'affiche, toutes les 30 s au plus
+                    if nouvelle:
+                        atv["affiche_cle"], atv["affiche"] = cle_aff, None
+                    atv["affiche_essai"] = time.time()
                     try:
                         a = await appareil.metadata.artwork(width=800, height=None)
                         if a and a.bytes:
                             atv["affiche"] = (a.bytes, a.mimetype or "image/jpeg")
                     except Exception as e:
-                        log("Apple TV : affiche indisponible", repr(e)[:120])
+                        if nouvelle:
+                            log("Apple TV : affiche indisponible", repr(e)[:120])
                 await asyncio.sleep(2)
         except Exception as e:
             atv["connecte"], atv["erreur"] = False, repr(e)[:200]
