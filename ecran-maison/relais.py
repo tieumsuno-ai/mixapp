@@ -1326,18 +1326,32 @@ atv_boucle = None
 
 
 def preparer_pyatv():
-    try:
-        import pyatv  # noqa: F401
-        return True
-    except ImportError:
-        import subprocess, sys
-        log("Apple TV : installation de pyatv…")
-        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check", "pyatv"],
+    # srptools 2.0 a changé sa façon d'être appelé et casse le jumelage de pyatv : on garde la 1.x
+    import subprocess, sys
+    from importlib import metadata
+    def version(nom):
+        try:
+            return metadata.version(nom)
+        except Exception:
+            return None
+    paquets = []
+    if not version("pyatv"):
+        paquets.append("pyatv")
+    if not version("srptools") or version("srptools").startswith("2"):
+        paquets.append("srptools<2")
+    if paquets:
+        log("Apple TV : installation de", ", ".join(paquets), "…")
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--disable-pip-version-check"] + paquets,
                            capture_output=True, text=True)
         if r.returncode != 0:
             log("Apple TV : installation impossible", r.stderr[-300:])
             return False
+    try:
+        import pyatv  # noqa: F401
         return True
+    except ImportError as e:
+        log("Apple TV : pyatv inutilisable", repr(e))
+        return False
 
 
 def atv_identifiants():
