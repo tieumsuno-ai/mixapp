@@ -1543,6 +1543,9 @@ def atv_position(e):
     l = atv["lecture"]
     if e.get("source") != "airplay" or not l or time.time() - atv["maj"] > 15 or not l["etat"]:
         return
+    # en AirPlay, Sonos garde souvent le titre (et l'image) de la vidéo précédente : quand l'Apple TV annonce ce qu'elle lit, on la croit
+    if l["titre"] and l["titre"] != e.get("titre"):
+        e["titre"], e["artiste"], e["album"] = l["titre"], l.get("serie") or "", ""
     meme_titre = l["titre"] and (l["titre"].lower() in (e["titre"] or "").lower() or (e["titre"] or "").lower() in l["titre"].lower())
     if not l["duree"]:
         # certaines applis (TF1+, M6+…) ne donnent ni durée ni position fiables, et Sonos garde la durée de la vidéo précédente :
