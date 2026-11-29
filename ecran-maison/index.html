@@ -363,7 +363,10 @@
   .dp-ecoute .ec-titre { font-size: 10.5vh; font-weight: 700; line-height: 1.04; margin-top: 1.6vh; letter-spacing: -0.015em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
   .dp-ecoute .ec-artiste { font-size: 6vh; font-weight: 400; opacity: 0.85; margin-top: 2vh; line-height: 1.15; }
   .dp-ecoute .ec-barre { height: 1.3vh; border-radius: 1vh; background: rgba(255,255,255,0.22); overflow: hidden; }
-  .dp-ecoute .ec-barre div { height: 100%; width: 0; background: #fff; border-radius: 1vh; transition: width 1s linear; }
+  .dp-ecoute .ec-barre div { height: 100%; width: 100%; background: #fff; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-transform: scaleX(0); transform: scaleX(0);
+    -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
+  /* économie de batterie : animations figées quand on ne les voit pas (pages cachées derrière le diaporama) et la nuit */
+  body.diaporama #pages *, body.calme #pages * { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }
   .dp-ecoute .ec-temps { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
     font-size: 4.8vh; opacity: 0.85; margin-top: 1.4vh; font-variant-numeric: tabular-nums; }
   .dp-ecoute .ec-fin { margin-top: 2.6vh; font-size: 4.8vh; font-weight: 300; }
@@ -1099,7 +1102,7 @@
    Valeurs par défaut utilisées si config.js est absent. */
 var CONFIG_DEFAUT = {
   nomLieu: "Paris", sonos: null, latitude: 48.86, longitude: 2.35,
-  joursPrevision: 3, rafraichirMinutes: 15, attenuerDebut: 22, attenuerFin: 7,
+  joursPrevision: 3, rafraichirMinutes: 15, attenuerDebut: 22, attenuerFin: 7, nuitCalme: true,
   collecte: [], equipe: null, anniversaires: [], evenements: [],
   urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
   refonte: true          // nouveau style sombre ; refonte: false dans config.js pour revenir à l'ancien
@@ -1446,6 +1449,10 @@ function majHorloge() {
   var attenue = A > B ? (h >= A || h < B) : (h >= A && h < B);
   if (attenue && document.body.className.indexOf("attenue") < 0) document.body.className += " attenue";
   if (!attenue) document.body.className = document.body.className.replace(/\s*attenue/g, "");
+  // nuit calme : animations de l'accueil figées et diaporama arrêté (le foot en direct et la lecture en cours restent prioritaires)
+  var calme = attenue && CONFIG.nuitCalme !== false;
+  if (calme && document.body.className.indexOf("calme") < 0) document.body.className += " calme";
+  if (!calme) document.body.className = document.body.className.replace(/\s*calme/g, "");
 
   majCiel(m);
   majEphemeride(d);
@@ -2744,18 +2751,38 @@ function maisonDemo() {
 /* ---------- Alignement des colonnes ----------
    La dernière tuile visible de chaque colonne s'étire pour que les deux colonnes finissent à la même hauteur. */
 function alignerColonnes() {
+  if (document.body.className.indexOf("diaporama") >= 0) return;   // accueil caché : rien à aligner
   var cols = document.querySelectorAll(".col");
   for (var c = 0; c < cols.length; c++) {
-    var enfants = cols[c].children, dernier = null;
+    var enfants = cols[c].children, dernier = null, cartes = [];
     for (var i = 0; i < enfants.length; i++) {
       var e = enfants[i];
       if (e.className.indexOf("carte") < 0) continue;
-      e.className = e.className.replace(/\s*etire/g, "");
+      cartes.push(e);
       if (e.offsetWidth > 0 && e.offsetHeight > 0) dernier = e;
     }
-    if (dernier) dernier.className += " etire";
+    // on ne change une classe que si c'est nécessaire (chaque changement oblige l'iPad à tout recalculer)
+    for (var j = 0; j < cartes.length; j++) {
+      var a = /(^|\s)etire(\s|$)/.test(cartes[j].className);
+      if (cartes[j] === dernier && !a) cartes[j].className += " etire";
+      else if (cartes[j] !== dernier && a) cartes[j].className = cartes[j].className.replace(/\s*etire/g, "");
+    }
   }
 }
+// économie de batterie : les icônes SVG animées (météo…) ne tournent que si on les voit, et pas la nuit sur l'accueil
+function animerSvg() {
+  var l = document.querySelectorAll("svg"), b = document.body.className, pages = el("pages");
+  var cache = b.indexOf("diaporama") >= 0, calme = b.indexOf("calme") >= 0, W = window.innerWidth, H = window.innerHeight;
+  for (var i = 0; i < l.length; i++) {
+    var s = l[i];
+    if (s.ownerSVGElement || !s.pauseAnimations || !s.querySelector("animate,animateTransform")) continue;
+    var dansPages = pages && pages.contains(s), r = s.getBoundingClientRect();
+    var vu = r.width > 0 && r.right > 0 && r.left < W && r.bottom > 0 && r.top < H && !(dansPages && (cache || calme));
+    var fige = s.animationsPaused ? s.animationsPaused() : false;
+    if (vu && fige) s.unpauseAnimations(); else if (!vu && !fige) s.pauseAnimations();
+  }
+}
+setInterval(function () { try { animerSvg(); } catch (e) {} }, 2000);
 setInterval(alignerColonnes, 2000);
 var alignMinuteur = null;
 function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = setTimeout(alignerColonnes, 30); }
@@ -3705,7 +3732,7 @@ function majEcoute() {
   if (dp) { var mn = Math.floor((new Date().getTime() - ecDepuis.t0) / 60000), tx = mn < 1 ? "Lecture en cours" : "En cours depuis <b>" + resteTexte(mn * 60) + "</b>"; if (dp.innerHTML !== tx) dp.innerHTML = tx; }
   if (!g.duree) return;
   var pos = posEcoute(g), reste = g.duree - pos;
-  if (el("ec-barre")) el("ec-barre").style.width = Math.min(100, pos / g.duree * 100).toFixed(2) + "%";
+  var eb = el("ec-barre"); if (eb) { var sx = "scaleX(" + Math.min(1, pos / g.duree).toFixed(4) + ")"; eb.style.webkitTransform = sx; eb.style.transform = sx; }
   if (el("ec-pos")) el("ec-pos").innerHTML = dureeTexte(pos);
   if (el("ec-duree")) el("ec-duree").innerHTML = "-" + dureeTexte(reste);
   var f = el("ec-fin");
@@ -3747,6 +3774,8 @@ setInterval(function () {
     // en décembre, pendant les heures du lutin farceur, on reste sur l'accueil pour voir sa bêtise du jour
     var nj = new Date(), jn = periodeNoel(nj);
     if (jn && jn <= 24 && lutinVisible(nj)) { diapoDebut = t; diapoIdx = 0; if (diapoScene !== "accueil" || pageActuelle !== PAGE_ACCUEIL) { arreterDiaporama(); allerA(PAGE_ACCUEIL); } return; }
+    // la nuit, pas de diaporama : l'accueil reste affiché, au calme
+    if (document.body.className.indexOf("calme") >= 0) { diapoDebut = t; diapoIdx = 0; if (diapoScene !== "accueil" || pageActuelle !== PAGE_ACCUEIL) { arreterDiaporama(); allerA(PAGE_ACCUEIL); } return; }
     if (diapoScene === "meteo" && new Date().getSeconds() === 0) { try { el("diaporama").innerHTML = sceneMeteo(); } catch (e) {} }
     if (diapoScene === "horloge") { var hh = el("dp-h"), n = new Date(); if (hh) { var v = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes()); if (hh.innerHTML !== v) hh.innerHTML = v; } }
     if (t - diapoDebut < (CONFIG.secondesDiapo || 30) * 1000) return;
