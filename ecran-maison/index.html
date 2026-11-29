@@ -300,11 +300,11 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 900%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1000%;
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 11.1111%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 10%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
@@ -1114,6 +1114,7 @@
 <section class="ecran"><div class="annexe" id="page-cantine"></div></section>
 <section class="ecran"><div id="page-jour" class="page-scene"></div></section>
 <section class="ecran"><div id="page-savez" class="page-scene"></div></section>
+<section class="ecran"><div id="page-enigme" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1121,7 +1122,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -2836,7 +2837,7 @@ function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = set
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage], NB_PAGES = 9;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage], NB_PAGES = 10;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
 function pageScene(id, cle, rendu, vide) {
@@ -2854,6 +2855,13 @@ function rendreSavezPage() {
   var n = new Date(), l = (etatCeJour && etatCeJour.anecdotes) || [];
   if (!l.length) { pageScene("page-savez", "vide", function () { return '<div class="annexe"><h2>Le saviez-vous ?<span>les anecdotes arrivent…</span></h2></div>'; }, "Le saviez-vous ?"); return; }
   pageScene("page-savez", l.join("|").length + ":" + Math.floor(n.getTime() / 60000) % l.length, function () { return sceneSavez(n); }, "Le saviez-vous ?");
+}
+// l'énigme du jour en page à glisser : Zoé peut l'ouvrir quand elle veut, même pendant un film
+function rendreEnigmePage() {
+  var n = new Date(), cr = enCreneau(n);
+  if (!CONFIG.enigme) { pageScene("page-enigme", "off", function () { return '<div class="annexe"><h2>L\'énigme du jour<span>à activer dans config.js</span></h2></div>'; }, "L'énigme du jour"); return; }
+  if (cr < 0) { pageScene("page-enigme", "nuit", function () { return '<div class="annexe"><h2>🦉 Chut, le hibou dort…<span>prochaine énigme à 7 h 30</span></h2></div>'; }, "L'énigme du jour"); return; }
+  pageScene("page-enigme", n.toDateString() + cr, function () { return sceneEnigme(n); }, "L'énigme du jour");
 }
 function allerA(n, sansAnim) {
   n = Math.max(0, Math.min(NB_PAGES - 1, n));
@@ -3758,13 +3766,21 @@ function sceneEnigme(now) {
   return '<div class="dp-scene dp-enigme" onclick="enToucher(event)"><button class="en-fermer" onclick="enFermer(event)">&times;</button>' +
     '<div class="en-haut"><span class="en-hibou">🦉</span><div class="en-bulle"><div class="en-tag">🧩 L\'énigme ' + (en.cr ? "de l'après-midi" : "du matin") + "</div><p>" + en.texte + "</p></div></div>" +
     '<div class="en-dessin">' + en.dessin + "</div>" +
-    '<div class="en-bas"><button class="en-voir" id="en-voir" onclick="enVoir(event)">Voir la réponse 👀</button>' +
-    '<div class="en-rep" id="en-rep">' + en.reponse + '<span class="en-bravo">Bravo si tu as trouvé, ' + en.prenom + " ! 🎉</span></div></div></div>";
+    '<div class="en-bas"><button class="en-voir" onclick="enVoir(event)">Voir la réponse 👀</button>' +
+    '<div class="en-rep">' + en.reponse + '<span class="en-bravo">Bravo si tu as trouvé, ' + en.prenom + " ! 🎉</span></div></div></div>";
 }
 // un toucher sur l'énigme ne la ferme pas : il la garde à l'écran 3 min (Zoé touche les dessins pour compter)
 function enToucher(ev) { if (ev) { try { ev.stopPropagation(); } catch (e) {} } dernierToucher = new Date().getTime(); }
 function enCompter(n, ev) { enToucher(ev); if (n.className.indexOf("vide") >= 0) return; n.className = n.className.indexOf(" vu") >= 0 ? n.className.replace(" vu", "") : n.className + " vu"; }
-function enVoir(ev) { enToucher(ev); var b = el("en-voir"), r = el("en-rep"); if (b) b.style.display = "none"; if (r) r.className = "en-rep on"; }
+function enVoir(ev) {
+  enToucher(ev);
+  // agit sur l'énigme touchée (elle peut exister à la fois dans le diaporama et dans sa page)
+  var sc = ev && (ev.currentTarget || ev.target);
+  while (sc && (" " + sc.className + " ").indexOf(" dp-enigme ") < 0) sc = sc.parentNode;
+  if (!sc) return;
+  var b = sc.querySelector(".en-voir"), r = sc.querySelector(".en-rep");
+  if (b) b.style.display = "none"; if (r) r.className = "en-rep on";
+}
 function enFermer(ev) { enToucher(ev); arreterDiaporama(); allerA(PAGE_ACCUEIL); }
 // « Le saviez-vous ? » : anecdotes de l'accueil de Wikipédia (choisies et vérifiées par ses contributeurs), deux à la fois
 function sceneSavez(now) {
