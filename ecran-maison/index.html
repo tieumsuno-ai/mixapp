@@ -3665,8 +3665,17 @@ function vignetteMaison(g, ty) {
 }
 // « en cours depuis … » quand on ne connaît ni durée ni position : compté depuis que l'écran voit cette lecture
 var ecDepuis = { cle: "", t0: 0 };
+// image personnelle pour une appli sans image (réglage vignettes dans config.js, fichier à côté de la page sur le NAS)
+// ex. vignettes: { "Netflix": "netflix.png" }
+function imagePerso(g) {
+  var v = CONFIG.vignettes, t = ((g && g.titre) || "").toLowerCase();
+  if (!v || !t) return "";
+  for (var k in v) if (v.hasOwnProperty(k) && k.toLowerCase() === t) return v[k];
+  return "";
+}
+function imageScene(g) { return imageEcoute(g) || imagePerso(g); }
 function sceneEcoute() {
-  var g = sonosGroupe, ty = typeEcoute(g), src = imageEcoute(g);
+  var g = sonosGroupe, ty = typeEcoute(g), src = imageScene(g);
   ecouteCle = g.titre + "|" + src;
   var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : vignetteMaison(g, ty);
   var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
@@ -3685,15 +3694,15 @@ function sceneEcoute() {
 // fond : la pochette réduite à 12×12 px puis étirée en plein écran, ce qui donne un flou de couleurs sans effort pour l'iPad
 function fondEcoute() {
   var c = el("ec-fond"), g = sonosGroupe;
-  if (!c || !g || !imageEcoute(g)) return;
+  if (!c || !g || !imageScene(g)) return;
   var i = new Image();
   i.onload = function () { try { c.getContext("2d").drawImage(i, 0, 0, 12, 12); } catch (e) {} };
-  i.src = imageEcoute(g);
+  i.src = imageScene(g);
 }
 function majEcoute() {
   var g = sonosGroupe;
   if (!g || !el("ec-pause")) return;
-  if (g.titre + "|" + imageEcoute(g) !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
+  if (g.titre + "|" + imageScene(g) !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
   el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
   var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
   if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
