@@ -451,6 +451,26 @@
   .sv-carte + .sv-carte { animation-delay: 0.4s; }
   .sv-num { -webkit-flex-shrink: 0; flex-shrink: 0; font-size: 8vh; line-height: 1; margin-right: 2vw; animation: cj-balance 3s ease-in-out infinite; }
   .sv-carte p { margin: 0; font-size: 4.6vh; font-weight: 500; line-height: 1.22; }
+  /* Ce jour-là et Le saviez-vous ? en très grand (lisible à 3 m) */
+  .dp-jour.grand { padding: 4.5vh 5vw; }
+  .dp-jour.grand h1 { font-size: 8.4vh; }
+  .dp-jour.grand .cj-haut .journee { font-size: 3.6vh; }
+  .dp-jour.grand h2 { font-size: 3.4vh; margin: 2.6vh 0 1.4vh; }
+  .dp-jour.grand .cj-carte { margin-bottom: 2.4vh; }
+  .dp-jour.grand .cj-picto { width: 15vh; height: 15vh; line-height: 15vh; font-size: 8vh; margin-right: 1.8vw; }
+  .dp-jour.grand .cj-an { font-size: 6.6vh; }
+  .dp-jour.grand .cj-an small { font-size: 3vh; }
+  .dp-jour.grand .cj-t { font-size: 5.7vh; line-height: 1.14; -webkit-line-clamp: 3; }
+  .dp-jour.grand .cj-haut { display: block; }
+  .dp-jour.grand .cj-haut .journee { display: inline-block; margin: 1.2vh 0 0; max-width: none; }
+  .dp-jour.grand .cj-liste { margin-top: 3vh; }
+  .dp-jour.grand .cj-carte { padding: 2.2vh 2vw; margin-bottom: 2.6vh; }
+  .cj-quoi { font-size: 2.7vh; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; margin-bottom: 0.6vh; }
+  .sv-carte.seule { padding: 4.5vh 3vw; border-radius: 4vh; }
+  .sv-carte.seule .sv-num { font-size: 13vh; margin-right: 2.6vw; }
+  .sv-carte.seule p { font-size: 7.4vh; font-weight: 600; line-height: 1.18; }
+  .sv-carte.seule.longue p { font-size: 5.9vh; }
+  .dp-savez h1 { font-size: 9vh; }
   /* Énigme du jour (CP) */
   .dp-enigme { padding: 3.6vh 4.5vw 3vh; color: #fff; background: radial-gradient(ellipse at 8% 0%, rgba(255,183,77,0.32), rgba(0,0,0,0) 50%), radial-gradient(ellipse at 100% 100%, rgba(129,212,250,0.28), rgba(0,0,0,0) 55%), #2a2152;
     display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
@@ -3567,7 +3587,8 @@ function taperLutin(e) {
    On touche l'écran : le diaporama s'arrête et reprend 3 min après le dernier contact.
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+// météo détaillée, agenda, maison, classement foot et cantine : retirés du diaporama, toujours accessibles en glissant
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "jour", "savez", "webcams", "enigme"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -3576,9 +3597,9 @@ function chargerJour() {
 function sceneDispo(nom) {
   var now = new Date();
   if (nom === "actus") return slidesActus(now).length > 0;
-  if (nom === "savez") return !!(etatCeJour && etatCeJour.anecdotes && etatCeJour.anecdotes.length);
+  if (nom === "savez") return !!(etatCeJour && ludiques(etatCeJour.anecdotes, 1).length);
   if (nom === "jour") return !!(etatCeJour && etatCeJour.date === now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) &&
-    (etatCeJour.evenements.length || etatCeJour.naissances.length));
+    (ludiques(etatCeJour.evenements, 1).length || ludiques(etatCeJour.naissances, 1).length));
   if (nom === "webcams") return !CONFIG.modeLeger && !!(etatWebcams && etatWebcams.length);
   if (nom === "meteo") return !!etatMeteo;
   if (nom === "ecoute") return enLecture(sonosGroupe) && typeEcoute(sonosGroupe) !== "";
@@ -3630,6 +3651,20 @@ var PICTOS_JOUR = [
   [/indépendance|république|constitution|traité|empire|couronn|roi |reine|empereur|président|ministre|homme politique|femme politique|pape/i, "🏛️", "#f4a261"],
   [/philosophe|penseu|théologien/i, "🤔", "#9d4edd"]
 ];
+// « Ce jour-là » et « Le saviez-vous ? » : seulement des infos ludiques (pas de guerre, catastrophe, politique, religion ni décès)
+var JOUR_SERIEUX = /guerre|bataille|combat|attentat|massacre|génocide|assassin|meurtre| tu[ée]|mort|meurt|décès|exécut|bombard|invasion|armée|militaire|soldat|nazi|shoah|holocauste|terror|guillotin|catastrophe|séisme|tremblement de terre|naufrage|accident|crash|explosion|incendie|épidémie|pandémie|victime|prisonnier|déporta|coup d'état|putsch|dictat|esclav|colonis|émeute|répression|indépendance|république|constitution|traité|électi|élu |président|gouvernement|ministre|politique|homme d'état|parti |loi |pape|cardinal|évêque|roi |reine|empereur|impératrice|révolution|religi/i;
+function ludiques(l, n) {
+  var fun = [], neutre = [], i, p, t;
+  for (i = 0; i < (l || []).length; i++) {
+    t = typeof l[i] === "string" ? l[i] : l[i].texte;
+    if (!t || JOUR_SERIEUX.test(t)) continue;
+    p = pictoJour(t, null);
+    (p && PICTOS_JOUR.indexOf(p) < 10 ? fun : neutre).push(l[i]);   // espace, sport, cinéma, musique, livres, art, sciences, avions, trains, bateaux d'abord
+  }
+  // à intérêt égal, les textes courts d'abord : ils s'affichent en entier, en très gros
+  function courts(x) { var c = [], g = [], k, u; for (k = 0; k < x.length; k++) { u = typeof x[k] === "string" ? x[k] : x[k].texte; (u.length <= 100 ? c : g).push(x[k]); } return c.concat(g); }
+  return courts(fun).concat(courts(neutre)).slice(0, n);
+}
 function pictoJour(texte, defaut) {
   for (var i = 0; i < PICTOS_JOUR.length; i++) if (PICTOS_JOUR[i][0].test(texte)) return PICTOS_JOUR[i];
   return defaut;
@@ -3646,18 +3681,14 @@ function sceneJour(now) {
   var jn = (j.journees || []).concat(j.france || []);
   if (jn.length) h = '<span class="journee">🎉 ' + echap(jn[0]) + "</span>";
   else if (j.nationales && j.nationales.length) h = '<span class="journee">🎌 ' + echap(j.nationales[0]) + "</span>";
-  var ev = "", na = "", de = "", i, insolite = "", an2 = j.anecdotes || [], court = null;
-  // sous l'histoire, une anecdote courte (la plus brève de la liste), pour la touche ludique
-  for (i = 0; i < an2.length; i++) if (!court || an2[i].length < court.length) court = an2[i];
-  if (court && court.length <= 130)
-    insolite = '<h2>🤯 Le saviez-vous ?</h2><div class="cj-carte"><span class="cj-picto" style="background:#ffb703">💡</span><div class="cj-txt"><div class="cj-t long">' + echap(court) + "</div></div></div>";
-  // l'essentiel seulement, écrit en gros : 2 événements, 2 naissances, 1 décès (le relais choisit les plus connus)
-  for (i = 0; i < j.evenements.length && i < 2; i++) ev += carte(j.evenements[i], false, [0, "📜", "#6c757d"]);
-  for (i = 0; i < j.naissances.length && i < 2; i++) na += carte(j.naissances[i], true, [0, "🎂", "#ff6fa8"]);
-  for (i = 0; i < j.deces.length && i < 1; i++) de += carte(j.deces[i], true, [0, "🕯️", "#7d7f9a"]);
-  return '<div class="dp-scene dp-jour fun"><div class="cj-haut"><div><div class="dp-etiquette">Ce jour-là</div><h1>' + echap(j.titre || "") + "</h1></div>" + h + "</div>" +
-    '<div class="dp-cols"><div><h2>⏳ Dans l\'histoire</h2>' + ev + insolite + "</div><div><h2>🎂 Ils sont nés</h2>" + na +
-    (de ? "<h2>🕯️ Ils nous ont quittés</h2>" + de : "") + "</div></div></div>";
+  // seulement du ludique, écrit très gros et en entier : le plus ludique des événements et la plus ludique des naissances (pas de décès)
+  var le = ludiques(j.evenements, 2), ln = ludiques(j.naissances, 2), l = [], i;
+  if (le[0]) l.push(carte(le[0], false, [0, "✨", "#6c8cff"]).replace('<div class="cj-an">', '<div class="cj-quoi">⏳ Dans l\'histoire</div><div class="cj-an">'));
+  if (ln[0]) l.push(carte(ln[0], true, [0, "🎂", "#ff6fa8"]).replace('<div class="cj-an">', '<div class="cj-quoi">🎂 Naissance</div><div class="cj-an">'));
+  if (l.length < 2 && le[1]) l.push(carte(le[1], false, [0, "✨", "#6c8cff"]));
+  if (l.length < 2 && ln[1]) l.push(carte(ln[1], true, [0, "🎂", "#ff6fa8"]));
+  return '<div class="dp-scene dp-jour fun grand"><div class="cj-haut"><div class="dp-etiquette">Ce jour-là</div><h1>' + echap(j.titre || "") + "</h1>" + h + "</div>" +
+    '<div class="cj-liste">' + l.join("") + "</div></div>";
 }
 /* ===== Énigme du jour (CP) : une le matin (7 h 30 – 16 h 30), une l'après-midi (16 h 30 – 22 h) =====
    Réglage dans config.js : enigme: { prenom: "Zoé", max: 50 } (max = plus grand nombre connu) */
@@ -3784,8 +3815,9 @@ function enVoir(ev) {
 function enFermer(ev) { enToucher(ev); arreterDiaporama(); allerA(PAGE_ACCUEIL); }
 // « Le saviez-vous ? » : anecdotes de l'accueil de Wikipédia (choisies et vérifiées par ses contributeurs), deux à la fois
 function sceneSavez(now) {
-  var l = (etatCeJour && etatCeJour.anecdotes) || [], h = "", d = Math.floor(now.getTime() / 60000) % Math.max(1, l.length);
-  for (var i = 0; i < 2 && i < l.length; i++) h += '<div class="sv-carte"><span class="sv-num">' + (i ? "🤯" : "💡") + "</span><p>" + echap(l[(d + i) % l.length]) + "</p></div>";
+  // une seule anecdote à la fois, très grande (une nouvelle chaque minute), choisie parmi les ludiques
+  var l = ludiques((etatCeJour && etatCeJour.anecdotes) || [], 20), h = "", d = Math.floor(now.getTime() / 60000) % Math.max(1, l.length);
+  if (l.length) h = '<div class="sv-carte seule' + (l[d].length > 140 ? " longue" : "") + '"><span class="sv-num">' + (d % 2 ? "🤯" : "💡") + "</span><p>" + echap(l[d]) + "</p></div>";
   return '<div class="dp-scene dp-savez"><div class="dp-etiquette">Anecdotes</div><h1>Le saviez-vous ?</h1>' + h + '<div class="sv-source">Anecdotes de Wikipédia</div></div>';
 }
 // « En écoute » : film (AirPlay depuis l'Apple TV ou l'iPhone : Disney+, Netflix…), musique ou radio sur Sonos
