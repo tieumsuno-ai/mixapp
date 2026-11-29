@@ -1500,6 +1500,8 @@ async def atv_suivre():
                                   "pos": p.position or 0, "duree": p.total_time or 0, "appli": appli}
                 atv["maj"] = time.time()
                 cle_aff = hashlib.md5(((p.title or "") + "|" + (p.series_name or "")).encode("utf-8")).hexdigest()[:10]
+                if not p.title:                              # sans titre, on change d'affiche toutes les 10 min (pas de piste pour savoir si c'est un autre programme)
+                    cle_aff = hashlib.md5(("|" + str(int(time.time() // 600))).encode("utf-8")).hexdigest()[:10]
                 nouvelle = atv.get("affiche_cle") != cle_aff
                 if nouvelle or (not atv.get("affiche") and time.time() - atv.get("affiche_essai", 0) > 30):
                     # nouvelle vidéo, ou affiche pas encore reçue : on (re)demande l'affiche, toutes les 30 s au plus
@@ -1553,6 +1555,9 @@ def atv_position(e):
         e["source"] = "airplay"
     if e.get("source") != "airplay":
         return
+    if atv.get("affiche") and atv.get("affiche_cle"):
+        # l'affiche de l'Apple TV passe même quand l'appli ne donne pas de titre (Netflix, Canal+…)
+        e["pochette_atv"] = "/appletv/affiche?k=" + atv["affiche_cle"]
     # en AirPlay, Sonos garde souvent le titre (et l'image) de la vidéo précédente : quand l'Apple TV annonce ce qu'elle lit, on la croit
     if l["titre"] and l["titre"] != e.get("titre"):
         e["titre"], e["artiste"], e["album"] = l["titre"], l.get("serie") or "", ""
