@@ -1557,8 +1557,9 @@ def atv_position(e):
         e["source"] = "airplay"
     if e.get("source") != "airplay":
         return
-    if atv.get("affiche") and atv.get("affiche_cle"):
-        # l'affiche de l'Apple TV passe même quand l'appli ne donne pas de titre (Netflix, Canal+…)
+    if l["titre"] and atv.get("affiche") and atv.get("affiche_cle"):
+        # l'affiche de l'Apple TV n'est utilisée que si l'appli donne un titre : sans titre (Netflix…),
+        # l'Apple TV peut renvoyer l'image d'une autre appli, on préfère la vignette maison
         e["pochette_atv"] = "/appletv/affiche?k=" + atv["affiche_cle"]
     # en AirPlay, Sonos garde souvent le titre (et l'image) de la vidéo précédente : quand l'Apple TV annonce ce qu'elle lit, on la croit
     if l["titre"] and l["titre"] != e.get("titre"):
