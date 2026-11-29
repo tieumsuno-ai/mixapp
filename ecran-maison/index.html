@@ -361,6 +361,7 @@
   .dp-ecoute .ec-quoi { font-size: 4vh; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; line-height: 1.2; }
   .dp-ecoute .ec-quoi i { display: inline-block; width: 1.5vh; height: 1.5vh; border-radius: 50%; background: #ff4b3e; margin-right: 1vw; vertical-align: 0.2vh; animation: lu-brille 1.2s ease-in-out infinite alternate; }
   .dp-ecoute .ec-titre { font-size: 10.5vh; font-weight: 700; line-height: 1.04; margin-top: 1.6vh; letter-spacing: -0.015em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
+  .dp-ecoute.temps .ec-titre { -webkit-line-clamp: 2; font-size: 9vh; }   /* avec la barre de temps, le titre tient sur 2 lignes pour laisser la place aux boutons */
   .dp-ecoute .ec-artiste { font-size: 6vh; font-weight: 400; opacity: 0.85; margin-top: 2vh; line-height: 1.15; }
   .dp-ecoute .ec-barre { height: 1.3vh; border-radius: 1vh; background: rgba(255,255,255,0.22); overflow: hidden; }
   .dp-ecoute .ec-barre div { height: 100%; width: 0; background: #fff; border-radius: 1vh; transition: width 1s linear; }
@@ -3666,20 +3667,20 @@ function vignetteMaison(g, ty) {
 // « en cours depuis … » quand on ne connaît ni durée ni position : compté depuis que l'écran voit cette lecture
 var ecDepuis = { cle: "", t0: 0 };
 // image personnelle pour une appli sans image (réglage vignettes dans config.js, fichier à côté de la page sur le NAS)
-// ex. vignettes: { "Netflix": "netflix.png" }
+// ex. vignettes: { "Netflix": "netflix.png", "YouTube": "youtube.png" } — reconnu par le nom de l'appli ou le titre
 function imagePerso(g) {
-  var v = CONFIG.vignettes, t = ((g && g.titre) || "").toLowerCase();
-  if (!v || !t) return "";
-  for (var k in v) if (v.hasOwnProperty(k) && k.toLowerCase() === t) return v[k];
+  var v = CONFIG.vignettes, t = ((g && g.titre) || "").toLowerCase(), a = ((g && g.appli) || "").toLowerCase();
+  if (!v || !(t || a)) return "";
+  for (var k in v) if (v.hasOwnProperty(k) && (k.toLowerCase() === a || k.toLowerCase() === t)) return v[k];
   return "";
 }
-function imageScene(g) { return imageEcoute(g) || imagePerso(g); }
+function imageScene(g) { return imagePerso(g) || imageEcoute(g); }   // l'image choisie dans config.js passe en premier
 function sceneEcoute() {
   var g = sonosGroupe, ty = typeEcoute(g), src = imageScene(g);
   ecouteCle = g.titre + "|" + src;
   var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : vignetteMaison(g, ty);
   var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
-  return '<div class="dp-scene dp-ecoute ' + ty + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
+  return '<div class="dp-scene dp-ecoute ' + ty + (g.duree ? " temps" : "") + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
     '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
     '<div class="ec-heure" id="ec-heure"></div>' +
     '<div><div class="ec-quoi"><i></i>En cours de lecture · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
