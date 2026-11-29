@@ -372,7 +372,8 @@
     font-size: 4.8vh; opacity: 0.85; margin-top: 1.4vh; font-variant-numeric: tabular-nums; }
   .dp-ecoute .ec-fin { margin-top: 2.6vh; font-size: 4.8vh; font-weight: 300; }
   .dp-ecoute .ec-fin b { font-size: 7vh; font-weight: 700; margin: 0 1.2vw 0 0.6vw; font-variant-numeric: tabular-nums; }
-  .dp-ecoute .ec-fin span { opacity: 0.7; }
+  .dp-ecoute .ec-fin span { opacity: 0.7; font-size: 3.6vh; white-space: nowrap; }   /* « encore 56 min » ne se coupe jamais */
+  .dp-ecoute .ec-fin b { white-space: nowrap; }
   .dp-ecoute .ec-bts { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-top: 3vh; }
   .dp-ecoute .ec-bts button { -webkit-appearance: none; appearance: none; border: 0; padding: 0; outline: none; width: 11vh; height: 11vh; border-radius: 50%;
     background: rgba(255,255,255,0.16); color: #fff; margin-right: 1.6vw; -webkit-tap-highlight-color: rgba(0,0,0,0); }
@@ -1096,7 +1097,8 @@
   <div id="maison-contenu"></div>
 </div>
 
-<script src="config.js"></script>
+<!-- config.js rechargé à chaque fois (sinon Safari garde l'ancien en mémoire après une modification) -->
+<script>document.write('<script src="config.js?v=' + new Date().getTime() + '"><\/script>');</script>
 <script>
 /* ====================== RÉGLAGES ======================
    Les réglages personnels sont dans config.js (à côté de cette page, sur le NAS).
