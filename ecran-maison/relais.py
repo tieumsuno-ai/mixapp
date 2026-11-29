@@ -1557,6 +1557,7 @@ def atv_position(e):
         e["source"] = "airplay"
     if e.get("source") != "airplay":
         return
+    e["appli"] = l.get("appli") or ""          # nom de l'appli (YouTube, Netflix…) : la page peut y associer une image personnelle
     if l["titre"] and atv.get("affiche") and atv.get("affiche_cle"):
         # l'affiche de l'Apple TV n'est utilisée que si l'appli donne un titre : sans titre (Netflix…),
         # l'Apple TV peut renvoyer l'image d'une autre appli, on préfère la vignette maison
