@@ -1545,7 +1545,13 @@ def atv_executer(coro, delai=40):
 def atv_position(e):
     """Complète l'état d'un groupe Sonos en AirPlay avec la position donnée par l'Apple TV."""
     l = atv["lecture"]
-    if e.get("source") != "airplay" or not l or time.time() - atv["maj"] > 15 or not l["etat"]:
+    if not l or time.time() - atv["maj"] > 15 or not l["etat"]:
+        return
+    # son de l'Apple TV arrivant sur Sonos par l'entrée TV (Netflix…) : Sonos le signale « tv », sans titre.
+    # Si l'Apple TV joue réellement et que Sonos aussi, on le traite comme de l'AirPlay
+    if e.get("source") == "tv" and l["etat"] == "lecture" and e.get("etat") == "PLAYING":
+        e["source"] = "airplay"
+    if e.get("source") != "airplay":
         return
     # en AirPlay, Sonos garde souvent le titre (et l'image) de la vidéo précédente : quand l'Apple TV annonce ce qu'elle lit, on la croit
     if l["titre"] and l["titre"] != e.get("titre"):
