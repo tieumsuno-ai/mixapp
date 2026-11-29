@@ -3651,10 +3651,14 @@ function imageEcoute(g) {
 // Pas de logo de marque : seulement le nom, écrit avec la police de l'écran.
 var SVG_ECRAN_TV = '<svg viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="34" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M27 22v14l12-7z" fill="#fff"/><path d="M22 54h20M32 46v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 var SVG_ONDES = '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="6" fill="#fff"/><path d="M20 24a17 17 0 0 0 0 24M44 24a17 17 0 0 1 0 24M12 16a28 28 0 0 0 0 40M52 16a28 28 0 0 1 0 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
+var SVG_LECTURE_ROND = '<svg viewBox="0 0 24 24" style="fill:#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2.5 14.5v-9l7 4.5z"/></svg>';
 function vignetteMaison(g, ty) {
   var nom = g.titre || "Lecture", musique = /spotify|deezer|musique|music|qobuz|tidal|soundcloud/i.test(nom + " " + (g.source || "")) || ty === "musique" && g.album;
   var fond = ty === "radio" ? "linear-gradient(145deg,#0f9b8e,#1d4e89)" : musique ? "linear-gradient(145deg,#7f53ac,#2b5876)" : "linear-gradient(145deg,#41295a,#2f0743 55%,#1b1b3a)";
   var ic = ty === "radio" ? SVG_ONDES : musique ? SVG_NOTE : SVG_ECRAN_TV;
+  // services de vidéo connus : fond uni de couleur + picto « lecture » générique (pas de logo de marque)
+  if (/netflix/i.test(nom)) { fond = "#b1060f"; ic = SVG_LECTURE_ROND; }
+  else if (/youtube/i.test(nom)) { fond = "#8f0c0c"; ic = SVG_LECTURE_ROND; }
   return '<div class="ec-note ec-maison" style="background:' + fond + '"><div class="ec-ic">' + ic + '</div><div class="ec-service">' + echap(nom) + "</div>" +
     (g.artiste ? '<div class="ec-ou">' + echap(g.artiste) + "</div>" : "") + "</div>";
 }
