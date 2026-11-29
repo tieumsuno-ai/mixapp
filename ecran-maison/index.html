@@ -3659,6 +3659,7 @@ function vignetteMaison(g, ty) {
   // services de vidéo connus : fond uni de couleur + picto « lecture » générique (pas de logo de marque)
   if (/netflix/i.test(nom)) { fond = "#b1060f"; ic = SVG_LECTURE_ROND; }
   else if (/youtube/i.test(nom)) { fond = "#8f0c0c"; ic = SVG_LECTURE_ROND; }
+  else if (g.artiste === "sur l'Apple TV") { fond = "#1f3b73"; ic = SVG_LECTURE_ROND; }   // autre appli de l'Apple TV sans titre (iPlay TV…) : vignette vidéo générique
   return '<div class="ec-note ec-maison" style="background:' + fond + '"><div class="ec-ic">' + ic + '</div><div class="ec-service">' + echap(nom) + "</div>" +
     (g.artiste ? '<div class="ec-ou">' + echap(g.artiste) + "</div>" : "") + "</div>";
 }
