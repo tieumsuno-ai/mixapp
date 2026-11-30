@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-26
+          - runner: macos-15
             label: AppleSilicon
           - runner: macos-15-intel
             label: Intel
@@ -205,7 +205,8 @@ jobs:
   publication:
     # Publie les installateurs réussis sur la page « Releases » du dépôt
     needs: [mac, windows]
-    if: always() && needs.windows.result == 'success'
+    # jamais de version publiée sans l'installateur Apple Silicon ni celui de Windows
+    if: always() && needs.windows.result == 'success' && needs.mac.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write

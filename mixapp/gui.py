@@ -25,9 +25,9 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QItemSelectionModel, QObject, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QItemSelectionModel, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (QAction, QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter,
-                           QPainterPath, QPixmap, QShortcut)
+                           QPainterPath, QPen, QPixmap, QShortcut)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMainWindow, QMenu, QMessageBox, QProgressBar,
@@ -264,6 +264,153 @@ class StableLabel(QLabel):
         p.end()
 
 
+ROWS_MIME = "application/x-mixapp-rows"
+AUDIO_EXT = {".mp3", ".m4a", ".aac", ".flac", ".wav", ".aif", ".aiff", ".ogg"}
+
+
+def _drag_pill(text):
+    """Petite étiquette qui suit la souris pendant un glisser."""
+    f = QApplication.font()
+    f.setBold(True)
+    from PySide6.QtGui import QFontMetrics
+    fm = QFontMetrics(f)
+    w, h = fm.horizontalAdvance(text) + 28, fm.height() + 14
+    pm = QPixmap(w * 2, h * 2)
+    pm.setDevicePixelRatio(2)
+    pm.fill(Qt.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.Antialiasing)
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor(108, 140, 255, 235))
+    p.drawRoundedRect(QRectF(0, 0, w, h), 9, 9)
+    p.setPen(QColor("white"))
+    p.setFont(f)
+    p.drawText(QRectF(0, 0, w, h), Qt.AlignCenter, text)
+    p.end()
+    return pm
+
+
+def _plural(n):
+    return f"{n} morceau" + ("x" if n > 1 else "")
+
+
+class DragTable(QTableWidget):
+    """Liste des morceaux : on peut glisser la sélection vers « À suivre »."""
+
+    rows_getter = None
+
+    def startDrag(self, actions):
+        rows = self.rows_getter() if self.rows_getter else []
+        if not rows:
+            return
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtGui import QDrag
+        md = QMimeData()
+        md.setData(ROWS_MIME, json.dumps([r["id"] for r in rows]).encode())
+        d = QDrag(self)
+        d.setMimeData(md)
+        d.setPixmap(_drag_pill(f"＋ {_plural(len(rows))} à suivre"))
+        d.exec(Qt.CopyAction)
+
+
+class QueueList(QListWidget):
+    """« À suivre » : accepte les morceaux glissés depuis la liste, des fichiers
+    du Finder / de l'Explorateur, et le glisser pour changer l'ordre."""
+
+    def __init__(self, on_rows, on_files, on_move):
+        super().__init__()
+        self._on_rows, self._on_files, self._on_move = on_rows, on_files, on_move
+        self._drop_at = None
+        self.setAcceptDrops(True)
+        self.viewport().setAcceptDrops(True)
+        self.setDragEnabled(True)
+        self.setDragDropMode(QAbstractItemView.DragDrop)
+        self.setDefaultDropAction(Qt.MoveAction)
+
+    def startDrag(self, actions):
+        pos = sorted({self.row(it) for it in self.selectedItems()})
+        if not pos:
+            return
+        from PySide6.QtCore import QMimeData
+        from PySide6.QtGui import QDrag
+        md = QMimeData()
+        md.setData("application/x-mixapp-queue", json.dumps(pos).encode())
+        d = QDrag(self)
+        d.setMimeData(md)
+        d.setPixmap(_drag_pill("↕ " + _plural(len(pos))))
+        d.exec(Qt.MoveAction)
+
+    def _accepts(self, md):
+        return md.hasFormat(ROWS_MIME) or md.hasFormat("application/x-mixapp-queue") or md.hasUrls()
+
+    def _index_at(self, y):
+        for i in range(self.count()):
+            r = self.visualItemRect(self.item(i))
+            if y < r.center().y():
+                return i
+        return self.count()
+
+    def dragEnterEvent(self, e):
+        if self._accepts(e.mimeData()):
+            e.acceptProposedAction()
+        else:
+            e.ignore()
+
+    def dragMoveEvent(self, e):
+        if not self._accepts(e.mimeData()):
+            e.ignore()
+            return
+        self._drop_at = self._index_at(e.position().toPoint().y())
+        self.viewport().update()
+        e.acceptProposedAction()
+
+    def dragLeaveEvent(self, e):
+        self._drop_at = None
+        self.viewport().update()
+
+    def dropEvent(self, e):
+        md = e.mimeData()
+        at = self._index_at(e.position().toPoint().y())
+        self._drop_at = None
+        self.viewport().update()
+        if md.hasFormat("application/x-mixapp-queue"):
+            self._on_move(json.loads(bytes(md.data("application/x-mixapp-queue")).decode()), at)
+        elif md.hasFormat(ROWS_MIME):
+            self._on_rows(json.loads(bytes(md.data(ROWS_MIME)).decode()), at)
+        elif md.hasUrls():
+            self._on_files([u.toLocalFile() for u in md.urls() if u.isLocalFile()], at)
+        e.setDropAction(Qt.CopyAction)
+        e.accept()
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        p = QPainter(self.viewport())
+        p.setRenderHint(QPainter.Antialiasing)
+        if self.count() <= 1 and self._drop_at is None:
+            r = self.viewport().rect().adjusted(8, 0, -8, -8)
+            r.setTop(max(r.top(), r.bottom() - 64))
+            p.setPen(QPen(QColor(108, 140, 255, 140), 1.5, Qt.DashLine))
+            p.setBrush(QColor(108, 140, 255, 18))
+            p.drawRoundedRect(QRectF(r), 10, 10)
+            p.setPen(QColor(tc("#8a90a0")))
+            fm = "Finder" if sys.platform == "darwin" else "l'Explorateur"
+            p.drawText(QRectF(r), Qt.AlignCenter, f"Glisse ici des morceaux de la liste\nou des MP3 depuis {fm}")
+        if self._drop_at is not None:
+            if self.count() == 0:
+                y = 4
+            elif self._drop_at < self.count():
+                y = self.visualItemRect(self.item(self._drop_at)).top()
+            else:
+                y = self.visualItemRect(self.item(self.count() - 1)).bottom()
+            c = QColor("#6c8cff")
+            p.setPen(QPen(c, 3))
+            p.drawLine(10, y, self.viewport().width() - 6, y)
+            p.setBrush(c)
+            p.setPen(Qt.NoPen)
+            p.drawEllipse(QPointF(10, y), 5, 5)
+        p.end()
+
+
 class AmbientFrame(QFrame):
     """Cadre du lecteur teinté de la couleur de la pochette en cours
     (couleur calculée une fois par morceau, dessin d'un simple dégradé)."""
@@ -305,6 +452,7 @@ class Bus(QObject):
     info_ready = Signal(str, object)      # clé du morceau, infos (année, anecdote…)
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
     prep = Signal(int, int, str)          # préparation : faits, total, état
+    drop_ready = Signal(int, object, int)  # fichier glissé prêt : place, morceau, total
 
 
 # ------------------------------------------------------------------ fenêtre principale
@@ -448,7 +596,10 @@ class MainWindow(QMainWindow):
         self.dupes_btn.hide()
         th.addWidget(self.dupes_btn)
         mv.addLayout(th)
-        self.table = QTableWidget(0, 7)
+        self.table = DragTable(0, 7)
+        self.table.rows_getter = self._selected_rows
+        self.table.setDragEnabled(True)
+        self.table.setDragDropMode(QAbstractItemView.DragOnly)
         self.table.installEventFilter(self)
         self.table.setToolTip("Gras ▶ : en cours · bleu : à venir · gris : déjà joué\n"
                               "Pastille : vert = s'enchaîne parfaitement, orange = possible, rouge = difficile")
@@ -495,7 +646,7 @@ class MainWindow(QMainWindow):
         lab = QLabel("À SUIVRE")
         lab.setObjectName("section")
         rv.addWidget(lab)
-        self.queue_list = QListWidget()
+        self.queue_list = QueueList(self._drop_rows, self._drop_files, self._drop_move)
         self.queue_list.installEventFilter(self)
         self.queue_list.setToolTip("Les prochains morceaux : 🔒 déjà préparé · ★ demande prioritaire")
         self.queue_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -724,6 +875,7 @@ class MainWindow(QMainWindow):
         self.btn_view.toggled.connect(self._on_view)
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
         self._build_prep_banner()
+        self.bus.drop_ready.connect(self._on_drop_ready)
         self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
         self._sc_diag.activated.connect(lambda: self.run_diagnostic())
         self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
@@ -1534,7 +1686,11 @@ class MainWindow(QMainWindow):
         cur = self.current_folder
         self.playlist_list.blockSignals(True)
         self.playlist_list.clear()
+        roots = [Path(r) for r in self.settings.get("roots", [])]
         for pl in library.playlists(self.conn):
+            pf = Path(pl["folder"])
+            if roots and not any(pf == r or r in pf.parents for r in roots):
+                continue                    # morceaux glissés d'ailleurs : pas une playlist
             ready = self._folder_ready(pl["folder"])
             it = QListWidgetItem(f"{self._display_name(pl['folder'])}" + ("   ✓" if ready else ""))
             it.setToolTip(f"{pl['count']} morceaux · {_fmt(pl['duration'])} · "
@@ -2491,6 +2647,103 @@ class MainWindow(QMainWindow):
     def skip(self):
         if self.engine:
             self.engine.skip()
+
+    # ------------------------------------------------------------ glisser-déposer vers « À suivre »
+
+    def _drop_rows(self, ids, at):
+        if self.engine is None:
+            self.status.setText("Lance d'abord une playlist, puis glisse des morceaux dans « À suivre »")
+            return
+        by_id = {r["id"]: r for r in self.shown_rows}
+        rows = [by_id[i] if i in by_id else dict(self.conn.execute("SELECT * FROM tracks WHERE id=?", (i,)).fetchone() or {})
+                for i in ids]
+        rows = [r for r in rows if r]
+        n = self.engine.insert_upcoming(at, rows)
+        self.status.setText(f"{_plural(n)} ajouté{'s' if n > 1 else ''} à « À suivre »" if n
+                            else "Déjà dans « À suivre »")
+        self._queue_sig = None
+        self.refresh_queue(select_pos=list(range(at, at + n)) if n else None)
+
+    def _drop_move(self, positions, at):
+        if self.engine is None:
+            return
+        new = self.engine.move_block(positions, at)
+        self._queue_sig = None
+        self.refresh_queue(select_pos=new)
+
+    def _drop_files(self, paths, at):
+        """Fichiers venus du Finder / de l'Explorateur : ajoutés dans l'ordre de
+        leurs noms ; analysés au passage (le premier d'abord), sans les mettre
+        dans une playlist ni toucher aux fichiers."""
+        if self.engine is None:
+            self.status.setText("Lance d'abord une playlist, puis glisse des morceaux dans « À suivre »")
+            return
+        files = []
+        for p in paths:
+            pp = Path(p)
+            if pp.is_dir():
+                files += [f for f in pp.rglob("*") if f.suffix.lower() in AUDIO_EXT and not f.name.startswith(".")]
+            elif pp.suffix.lower() in AUDIO_EXT:
+                files.append(pp)
+        files = sorted(dict.fromkeys(files), key=lambda f: library._natural_key(f.name))
+        if not files:
+            self.status.setText("Aucun fichier audio dans ce que tu as glissé")
+            return
+        self.status.setText(f"Ajout de {_plural(len(files))} à « À suivre »…")
+        threading.Thread(target=self._drop_files_run, args=(files, at), daemon=True,
+                         name="ajout-fichiers").start()
+
+    def _drop_files_run(self, files, at):
+        from . import analysis
+        conn = db.connect(self.db_path)
+        k = 0
+        for f in files:
+            try:
+                st = f.stat()
+                row = conn.execute("SELECT * FROM tracks WHERE path=?", (str(f),)).fetchone()
+                if row is None or abs(row["mtime"] - st.st_mtime) > 1e-6:
+                    tags = library.read_tags(f)
+                    vals = dict(path=str(f), folder=str(f.parent), filename=f.name, mtime=st.st_mtime, **tags)
+                    if row is None:
+                        cur = conn.execute(
+                            "INSERT INTO tracks(path, folder, filename, title, artist, album, genre, "
+                            "year, track_no, duration, mtime) VALUES (:path, :folder, :filename, :title, "
+                            ":artist, :album, :genre, :year, :track_no, :duration, :mtime)", vals)
+                        vals["id"] = cur.lastrowid
+                    else:
+                        conn.execute("UPDATE tracks SET title=:title, artist=:artist, duration=:duration, "
+                                     "mtime=:mtime WHERE path=:path", vals)
+                        vals["id"] = row["id"]
+                    db.fts_upsert(conn, vals)
+                    conn.commit()
+                    row = conn.execute("SELECT * FROM tracks WHERE path=?", (str(f),)).fetchone()
+                if row["analyzed_mtime"] != row["mtime"]:
+                    try:
+                        res = analysis.analyze_file(str(f))
+                        conn.execute(
+                            "UPDATE tracks SET bpm=?, first_beat=?, key_name=?, camelot=?, mix_in=?, "
+                            "intro_end=?, outro_start=?, energy=?, analyzed_mtime=? WHERE id=?",
+                            (res["bpm"], res["first_beat"], res["key_name"], res["camelot"], res["mix_in"],
+                             res["intro_end"], res["outro_start"], res["energy"], row["mtime"], row["id"]))
+                    except Exception:
+                        conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (row["mtime"], row["id"]))
+                    conn.commit()
+                    row = conn.execute("SELECT * FROM tracks WHERE path=?", (str(f),)).fetchone()
+                self.bus.drop_ready.emit(at + k, dict(row), len(files))
+                k += 1
+            except Exception as e:
+                self.bus.log.emit(f"⚠ {f.name} : {e}")
+        conn.close()
+
+    def _on_drop_ready(self, pos, row, total):
+        if self.engine is None:
+            return
+        n = self.engine.insert_upcoming(pos, [row])
+        self._queue_sig = None
+        self.refresh_queue()
+        self._drop_count = getattr(self, "_drop_count", 0) + n
+        self.status.setText(f"« {row.get('title') or row['filename']} » ajouté à « À suivre »"
+                            + (f" ({_plural(total)} en tout)" if total > 1 else ""))
 
     def queue_selected(self, front: bool):
         rows = self._selected_rows()

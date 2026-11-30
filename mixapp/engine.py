@@ -194,6 +194,58 @@ class Engine:
             self._set_flat(flat, n_prio)
             return True
 
+    def insert_upcoming(self, pos: int, rows: list[dict]) -> int:
+        """Glisser-déposer : insère des morceaux à la place `pos` de « À suivre »
+        (numérotation de upcoming). Un morceau déjà présent n'est pas ajouté
+        deux fois. Renvoie le nombre de morceaux ajoutés."""
+        with self.lock:
+            have = {r.get("path") for _, r in self.upcoming(100000)}
+            rows = [dict(r) for r in rows if r.get("path") not in have]
+            if not rows:
+                return 0
+            if self.pending is not None:
+                if pos <= 0:
+                    if not self._cancel_pending(requeue=True):
+                        pos = 1                       # déjà en train de s'enchaîner : juste après
+                    else:
+                        pos = 0
+                if self.pending is not None:
+                    pos -= 1
+            flat = self._flat()
+            i = max(0, min(pos, len(flat)))
+            n_prio = len(self.priority)
+            if i <= n_prio:
+                n_prio += len(rows)                  # au milieu des demandes : prioritaires aussi
+            flat[i:i] = rows
+            self._set_flat(flat, n_prio)
+            return len(rows)
+
+    def move_block(self, positions, pos: int) -> list[int]:
+        """Glisser-déposer interne : déplace un groupe de morceaux de « À suivre »
+        vers la place `pos` (numérotation de upcoming) ; renvoie leurs places."""
+        with self.lock:
+            positions = sorted(set(positions))
+            if self.pending is not None and (0 in positions or pos == 0):
+                if not self._cancel_pending(requeue=True):
+                    return positions
+            off = 1 if self.pending is not None else 0
+            flat = self._flat()
+            idx = [p - off for p in positions if 0 <= p - off < len(flat)]
+            if not idx:
+                return positions
+            moving = [flat[i] for i in idx]
+            n_prio = len(self.priority)
+            prio_moving = sum(1 for i in idx if i < n_prio)
+            target = pos - off - sum(1 for i in idx if i < pos - off)
+            rest = [r for k, r in enumerate(flat) if k not in set(idx)]
+            target = max(0, min(target, len(rest)))
+            n_prio -= prio_moving
+            if target <= n_prio:
+                n_prio += len(moving)
+            rest[target:target] = moving
+            self._set_flat(rest, n_prio)
+            return [off + target + k for k in range(len(moving))]
+
     def move_upcoming(self, pos: int, delta: int) -> int:
         """Déplace d'un cran le n° `pos` de « À suivre » ; renvoie sa nouvelle place.
         Un morceau qui monte au-dessus d'un morceau prioritaire devient prioritaire."""
