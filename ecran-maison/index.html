@@ -512,6 +512,153 @@
   .en-bravo { display: block; font-size: 3.4vh; font-weight: 600; opacity: 0.85; margin-top: 0.4vh; }
   @keyframes en-hop { 0% { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.1); } 100% { opacity: 1; transform: none; } }
   .en-fermer { position: absolute; top: 2.4vh; right: 2vw; width: 6vh; height: 6vh; border: 0; outline: none; -webkit-appearance: none; border-radius: 50%; background: rgba(255,255,255,0.15); color: #fff; font-size: 4.4vh; line-height: 1; padding: 0; z-index: 2; }
+  /* ===== Blagues du lutin (plein écran) ===== */
+  #blague { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9000; overflow: hidden; -webkit-tap-highlight-color: rgba(0,0,0,0); color: #fff; }
+  @keyframes bl-pop { 0% { opacity: 0; transform: scale(0.3) translateY(10vh); } 100% { opacity: 1; transform: none; } }
+  @keyframes bl-trace { to { stroke-dashoffset: 0; } }
+  @keyframes bl-apparait { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes bl-clign { 50% { opacity: 0.25; } }
+  @keyframes bl-saute { 50% { transform: translateY(-2vh); } }
+  @keyframes bl-tour { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+  .bl-lutin { position: absolute; right: 3vw; bottom: 3vh; z-index: 6; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: end; -webkit-align-items: flex-end; align-items: flex-end;
+    animation: bl-pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+  .bl-perso svg { display: block; width: 20vh; height: 30vh; }
+  .bl-bulle { position: relative; background: #fff; color: #2a2152; font-size: 4vh; font-weight: 800; line-height: 1.2; border-radius: 3vh; padding: 1.8vh 2vw; max-width: 46vw; margin: 0 1.6vw 16vh 0; box-shadow: 0 1vh 3vh rgba(0,0,0,0.35); }
+  .bl-bulle:after { content: ""; position: absolute; right: -1.7vw; bottom: 3vh; border-style: solid; border-width: 1.4vh 0 1.4vh 1.9vw; border-color: transparent transparent transparent #fff; }
+  .bl-lutin.haut { top: 3vh; bottom: auto; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start; }
+  .bl-lutin.haut .bl-bulle { margin: 8vh 1.6vw 0 0; }
+  .bl-lutin.pendu { top: 0; bottom: auto; -webkit-box-align: start; -webkit-align-items: flex-start; align-items: flex-start; }
+  .bl-lutin.pendu .bl-perso { transform: rotate(180deg); }
+  .bl-lutin.pendu .bl-bulle { margin: 14vh 1.6vw 0 0; }
+  .bl-lutin.centre { left: 0; right: 0; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  .bl-banniere { position: absolute; top: 4vh; left: 0; right: 0; z-index: 5; text-align: center; font-size: 6vh; font-weight: 900; color: #fff; text-shadow: 0 0.6vh 1.4vh rgba(0,0,0,0.6); animation: bl-pop 0.6s both; }
+  .bl-consigne { position: absolute; bottom: 7vh; left: 0; right: 0; z-index: 5; text-align: center; font-size: 5vh; font-weight: 900; color: #fff; text-shadow: 0 0.5vh 1vh rgba(0,0,0,0.45); animation: bl-saute 1.2s ease-in-out infinite; }
+  .bl-consigne.sombre { color: #1d4f7a; text-shadow: 0 0.3vh 0 rgba(255,255,255,0.8); }
+  .bl-tombe, .bl-monte { position: absolute; z-index: 3; line-height: 1; animation: bl-tombe 6s linear infinite both; }
+  .bl-tombe { top: -12vh; } .bl-monte { bottom: -12vh; animation-name: bl-monte; }
+  .bl-tombe.blanc { color: #fff; text-shadow: 0 0 1vh rgba(160,200,255,0.9); }
+  @keyframes bl-tombe { from { transform: translateY(0) rotate(0); } to { transform: translateY(125vh) rotate(360deg); } }
+  @keyframes bl-monte { from { transform: translateY(0) rotate(-10deg); } to { transform: translateY(-125vh) rotate(15deg); } }
+  body.blague .bl-cible { transition: transform 2.2s ease-in-out; }
+  body.blague #pages .bl-cible, body.blague #pages .bl-cible * { -webkit-animation-play-state: running !important; animation-play-state: running !important; }   /* une blague passe avant le gel des animations */
+  /* 1. vitre cassée */
+  #blague.blq-vitre { background: rgba(0,0,0,0.12); }
+  .bl-fissures { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .bl-fissures path, .bl-fissures ellipse { fill: none; stroke: rgba(255,255,255,0.92); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 200; stroke-dashoffset: 200;
+    animation: bl-trace 0.5s ease-out both; -webkit-filter: drop-shadow(0 0 2px rgba(0,0,0,0.7)); filter: drop-shadow(0 0 2px rgba(0,0,0,0.7)); }
+  .bl-impact { position: absolute; font-size: 14vh; margin: -7vh 0 0 -7vh; animation: bl-boum 0.7s ease-out 0.35s both; }
+  @keyframes bl-boum { 0% { opacity: 0; transform: scale(0.2); } 45% { opacity: 1; transform: scale(1.4); } 100% { opacity: 0; transform: scale(1.9); } }
+  body.bl-secousse .bl-cible { animation: bl-secoue 0.5s 0.45s both; }
+  @keyframes bl-secoue { 0%, 100% { transform: none; } 20% { transform: translate(-1.5vw, 1vh); } 40% { transform: translate(1.5vw, -1vh); } 60% { transform: translate(-1vw, 0.6vh); } 80% { transform: translate(0.8vw, -0.4vh); } }
+  /* 2. météo folle */
+  .bl-carte { position: absolute; left: 5vw; top: 6vh; width: 54vw; z-index: 4; background: rgba(20,24,60,0.93); border-radius: 3vh; padding: 3vh 2.6vw; box-shadow: 0 2vh 5vh rgba(0,0,0,0.45); animation: bl-pop 0.6s both; }
+  .bl-titre { font-size: 4.8vh; font-weight: 900; margin-bottom: 1.4vh; color: #ffd166; }
+  .bl-mf { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; font-size: 4vh; margin: 1.1vh 0; animation: bl-pop 0.5s both; }
+  .bl-mf span { font-size: 6vh; width: 8vh; } .bl-mf b { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; } .bl-mf i { font-style: normal; opacity: 0.7; font-size: 3vh; }
+  /* 3. à l'envers, 10. miroir */
+  body.bl-envers .bl-cible { transform: rotate(180deg); }
+  body.bl-miroir .bl-cible { transform: scaleX(-1); }
+  /* 4. écran qui fond */
+  body.bl-fond .bl-cible .col > * { transform-origin: 50% 100%; animation: bl-fond 7s ease-in both; }
+  @keyframes bl-fond { from { transform: none; } to { transform: translateY(14vh) scaleY(0.45) skewX(-5deg); } }
+  .bl-nappe { position: absolute; left: 0; right: 0; top: 0; height: 4vh; background: #6b3a1e; border-radius: 0 0 50% 50% / 0 0 100% 100%; animation: bl-apparait 1s both; }
+  .bl-goutte { position: absolute; top: 2vh; width: 3.2vw; background: linear-gradient(90deg, #5a2f16, #7d4a26 40%, #5a2f16); border-radius: 0 0 2vw 2vw; transform-origin: 50% 0; animation: bl-coule 6s ease-in both; }
+  @keyframes bl-coule { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  /* 5. traces de pas */
+  .bl-pas { position: absolute; font-size: 6.5vh; transform: rotate(90deg); }
+  .bl-pas i { display: block; font-style: normal; animation: bl-apparait 0.35s ease-out both; }
+  /* 6. horloge folle */
+  #blague.blq-horloge { background: rgba(10,14,40,0.75); }
+  .bl-horloge { position: absolute; left: 50%; top: 45%; width: 58vh; height: 58vh; margin: -29vh 0 0 -29vh; border-radius: 50%; background: #fff; border: 2vh solid #c0392b; box-shadow: 0 2vh 6vh rgba(0,0,0,0.45); }
+  .bl-num { position: absolute; font-size: 5vh; font-weight: 900; color: #2a2152; width: 8vh; height: 6vh; line-height: 6vh; margin: -3vh 0 0 -4vh; text-align: center; }
+  .bl-aig { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; background: #2a2152; border-radius: 1vh; }
+  .bl-aig.h { width: 2.2vh; height: 15vh; margin-left: -1.1vh; animation: bl-tour 2.4s linear infinite reverse; }
+  .bl-aig.m { width: 1.4vh; height: 22vh; margin-left: -0.7vh; background: #c0392b; animation: bl-tour 0.6s linear infinite; }
+  .bl-axe { position: absolute; left: 50%; top: 50%; width: 4vh; height: 4vh; margin: -2vh; border-radius: 50%; background: #2a2152; }
+  .bl-digit { position: absolute; left: 0; right: 0; top: 84vh; text-align: center; font-size: 9vh; font-weight: 900; animation: bl-clign 1s steps(2) infinite; }
+  /* 7. papier cadeau */
+  .bl-moitie { position: absolute; top: 0; bottom: 0; width: 50.5%; background: repeating-linear-gradient(45deg, #c0392b 0, #c0392b 6vh, #d9503f 6vh, #d9503f 12vh); transition: transform 1.3s ease-in; }
+  .bl-moitie.g { left: 0; } .bl-moitie.d { right: 0; }
+  .bl-rv { position: absolute; top: 0; bottom: 0; width: 4.5vh; background: #ffd166; } .bl-moitie.g .bl-rv { right: 0; } .bl-moitie.d .bl-rv { left: 0; }
+  .bl-rh { position: absolute; left: 0; right: 0; top: 50%; height: 9vh; margin-top: -4.5vh; background: #ffd166; }
+  .bl-noeud { position: absolute; left: 50%; top: 50%; width: 40vh; height: 40vh; margin: -24vh 0 0 -20vh; text-align: center; line-height: 40vh; font-size: 30vh; transition: opacity 0.8s; animation: bl-respire 1.6s ease-in-out infinite; }
+  @keyframes bl-respire { 50% { transform: scale(1.08); } }
+  #blague.ouvert .bl-moitie.g { transform: translateX(-102%); } #blague.ouvert .bl-moitie.d { transform: translateX(102%); }
+  #blague.ouvert .bl-noeud, #blague.ouvert .bl-consigne { opacity: 0; }
+  /* 8. gravité */
+  body.bl-gravite .bl-cible .col > * { animation: bl-chute 1.3s cubic-bezier(0.55, 0, 1, 0.45) both; }
+  body.bl-gravite .bl-cible .col > *:nth-child(even) { animation-name: bl-chute2; }
+  @keyframes bl-chute { from { transform: none; } to { transform: translateY(115vh) rotate(24deg); } }
+  @keyframes bl-chute2 { from { transform: none; } to { transform: translateY(115vh) rotate(-18deg); } }
+  /* 9. mise à jour */
+  #blague.blq-maj { background: #10173a; }
+  .bl-maj-box { position: absolute; left: 12vw; right: 12vw; top: 22vh; text-align: center; }
+  .bl-maj-box h2 { font-size: 6.4vh; margin: 0 0 1.4vh; } .bl-maj-box p { font-size: 3.6vh; opacity: 0.8; margin: 0 0 5vh; }
+  .bl-barre { height: 5vh; border-radius: 3vh; background: rgba(255,255,255,0.15); overflow: hidden; }
+  .bl-barre i { display: block; height: 100%; width: 0; border-radius: 3vh; background: linear-gradient(90deg, #ff6b6b, #ffd166, #6bcb77); transition: width 0.9s ease; }
+  .bl-pct { font-size: 9vh; font-weight: 900; margin-top: 2vh; } .bl-msg { font-size: 3.6vh; opacity: 0.75; }
+  /* 11. graffitis */
+  .bl-graf { position: absolute; overflow: visible; }
+  .bl-graf path { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 420; stroke-dashoffset: 420; animation: bl-trace 1.6s ease-in-out both; }
+  .bl-signe { position: absolute; left: 14vw; top: 36vh; transform: rotate(-8deg); }
+  .bl-signe span { display: block; font-family: "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive; font-size: 11vh; font-weight: 700; color: #e63946; text-shadow: 0 0.5vh 0 #fff, 0 0 2vh rgba(255,255,255,0.8); animation: bl-pop 0.8s 6s both; }
+  /* 12. appel */
+  #blague.blq-appel { background: linear-gradient(#1b2a4a, #0b1124); text-align: center; }
+  .bl-av { position: relative; width: 30vh; height: 30vh; border-radius: 50%; background: #c0392b; margin: 11vh auto 3vh; font-size: 20vh; line-height: 30vh; }
+  .bl-av:before, .bl-av:after { content: ""; position: absolute; top: -2vh; left: -2vh; right: -2vh; bottom: -2vh; border: 0.6vh solid rgba(255,255,255,0.5); border-radius: 50%; animation: bl-onde 1.6s ease-out infinite; }
+  .bl-av:after { animation-delay: 0.8s; }
+  @keyframes bl-onde { from { transform: scale(1); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .bl-nom { font-size: 7vh; font-weight: 800; } .bl-sous { font-size: 3.8vh; opacity: 0.75; margin-top: 1vh; animation: bl-clign 1.4s steps(2) infinite; }
+  .bl-boutons { position: absolute; left: 0; right: 0; bottom: 9vh; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-justify-content: space-around; justify-content: space-around; }
+  .bl-boutons span { width: 14vh; height: 14vh; border-radius: 50%; font-size: 7vh; line-height: 14vh; } .bl-rouge { background: #ff3b30; } .bl-vert { background: #34c759; animation: bl-saute 1s ease-in-out infinite; }
+  #blague.decroche .bl-boutons { display: none; } #blague.decroche .bl-sous { animation: none; }
+  /* 13. givre */
+  #blague.blq-givre { background: radial-gradient(circle at 22% 28%, rgba(255,255,255,0.95), rgba(225,242,255,0.6) 38%, rgba(205,232,255,0.85) 72%), radial-gradient(circle at 78% 70%, rgba(255,255,255,0.8), rgba(0,0,0,0) 45%);
+    animation: bl-apparait 4s ease-out both; transition: opacity 1.4s; }
+  .bl-flocon { position: absolute; color: rgba(255,255,255,0.95); text-shadow: 0 0 1.4vh rgba(120,170,230,0.9); }
+  /* 14. cache-cache */
+  #blague.blq-cache { background: rgba(0,0,0,0.28); }
+  .bl-cache { position: absolute; width: 18vh; height: 27vh; }
+  .bl-cache-in { animation: bl-pop 0.5s both; } .bl-cache svg { display: block; width: 18vh; height: 27vh; }
+  /* 15. escargot */
+  .bl-escargot { position: absolute; bottom: 5vh; left: 100vw; text-align: center; animation: bl-rampe 30s linear both; }
+  @keyframes bl-rampe { from { transform: translateX(0); } to { transform: translateX(-140vw); } }
+  .bl-panneau { display: inline-block; font-size: 3.6vh; font-weight: 800; background: #fff; color: #2a2152; border-radius: 1.4vh; padding: 1vh 1.4vw; white-space: nowrap; box-shadow: 0 1vh 2vh rgba(0,0,0,0.3); }
+  .bl-coquille { position: relative; font-size: 24vh; line-height: 1; } .bl-coquille i { position: absolute; left: 46%; top: -2vh; font-size: 9vh; font-style: normal; }
+  /* 16. linge */
+  .bl-corde { position: absolute; left: 0; top: 6vh; width: 100%; height: 30vh; }
+  .bl-corde path { fill: none; stroke: #a1887f; stroke-width: 4; vector-effect: non-scaling-stroke; }
+  .bl-pince { position: absolute; font-size: 10vh; margin-left: -5vh; transform-origin: 50% 0; animation: bl-balance 2.4s ease-in-out infinite alternate both; }
+  @keyframes bl-balance { from { transform: rotate(-10deg); } to { transform: rotate(10deg); } }
+  /* 17. avalanche */
+  .bl-congere { position: absolute; left: -6vw; right: -6vw; bottom: 0; height: 54vh; z-index: 4; background: linear-gradient(#ffffff, #dfeeff); border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+    box-shadow: 0 -1vh 3vh rgba(255,255,255,0.6); animation: bl-congere 20s ease-out both; }
+  @keyframes bl-congere { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  /* 18. danse, 19. ballons */
+  body.bl-danse .bl-cible .col > * { animation: bl-danse 0.9s ease-in-out infinite alternate both; }
+  @keyframes bl-danse { from { transform: rotate(-3deg) translateY(0); } to { transform: rotate(3deg) translateY(-2.5vh); } }
+  body.bl-ballons .bl-cible .col > * { animation: bl-envol 6s ease-in-out both; }
+  @keyframes bl-envol { 0% { transform: none; } 30% { transform: translateY(-6vh) rotate(-2deg); } 60% { transform: translateY(-14vh) rotate(2deg); } 100% { transform: translateY(-22vh) rotate(-1deg); } }
+  /* 20. post-it */
+  .bl-postit { position: absolute; width: 22vw; }
+  .bl-postit div { min-height: 17vh; padding: 2.2vh 1.4vw; font-family: "Chalkboard SE", "Marker Felt", "Comic Sans MS", cursive; font-size: 3.6vh; line-height: 1.2; color: #333; box-shadow: 0 1vh 2vh rgba(0,0,0,0.3); animation: bl-pop 0.45s both; }
+  /* 21. loupe */
+  body.bl-loupe .bl-cible { animation: bl-loupe 16s ease-in-out both; }
+  @keyframes bl-loupe { 0% { transform: none; } 12% { transform: scale(2.2) translate(12%, 12%); } 35% { transform: scale(2.2) translate(-14%, 10%); } 60% { transform: scale(2.2) translate(8%, -12%); } 85% { transform: scale(2.2) translate(-10%, -8%); } 100% { transform: none; } }
+  .bl-verre { position: absolute; left: 50%; top: 50%; width: 64vh; height: 64vh; margin: -32vh 0 0 -32vh; border-radius: 50%; border: 3vh solid #5d4037; box-shadow: 0 0 0 100vmax rgba(0,0,0,0.38), inset 0 0 6vh rgba(255,255,255,0.4); }
+  .bl-manche { position: absolute; left: 50%; top: 50%; width: 6vh; height: 26vh; margin: 20vh 0 0 20vh; background: #5d4037; border-radius: 3vh; transform: rotate(-45deg); transform-origin: 50% 0; }
+  /* 22. lumière */
+  .bl-torche { position: absolute; left: 0; top: 0; width: 36vh; height: 36vh; border-radius: 50%; box-shadow: 0 0 0 250vmax rgba(4,6,18,0.96), inset 0 0 6vh 2vh rgba(4,6,18,0.85); animation: bl-torche 14s ease-in-out infinite alternate both; }
+  @keyframes bl-torche { 0% { transform: translate(10vw, 10vh); } 25% { transform: translate(60vw, 20vh); } 50% { transform: translate(30vw, 50vh); } 75% { transform: translate(70vw, 55vh); } 100% { transform: translate(5vw, 40vh); } }
+  /* 23. hoquet */
+  body.bl-hoquet .bl-cible { animation: bl-hic 2.6s ease-in-out infinite; }
+  @keyframes bl-hic { 0%, 80%, 100% { transform: none; } 85% { transform: translateY(-5vh) scale(1.03); } 90% { transform: translateY(1vh); } }
+  .bl-hic { position: absolute; font-size: 7vh; font-weight: 900; background: #ff6b6b; border-radius: 4vh; padding: 1vh 2vw; opacity: 0; animation: bl-hic-txt 2.6s infinite; }
+  @keyframes bl-hic-txt { 0%, 80% { opacity: 0; transform: scale(0.5); } 86% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1); } }
+  /* 24. au revoir */
+  #blague.blq-adieu { background: radial-gradient(ellipse at 50% 120%, rgba(30,40,90,0.92), rgba(5,8,25,0.96)); }
+  .bl-feu { position: absolute; font-size: 16vh; opacity: 0; animation: bl-feu 2.2s ease-out infinite both; }
+  @keyframes bl-feu { 0% { opacity: 0; transform: scale(0.2); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.8); } }
   .sv-source { font-size: 2.2vh; opacity: 0.5; }
   .dp-jour { padding: 6vh 6vw; overflow: hidden; }
   .dp-jour h1 { font-size: 7vh; font-weight: 700; margin: 0.4vh 0 0; letter-spacing: -0.01em; }
@@ -1171,6 +1318,7 @@ var CONFIG_DEFAUT = {
   collecte: [], equipe: null, anniversaires: [], evenements: [],
   urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
   vignettes: {},
+  blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 2 min (blaguesMinutes), de 7 h au soir
   enigme: null,          // énigme du jour pour enfant, ex. { prenom: "Zoé", max: 50 } (max = plus grand nombre connu)         // images personnelles pour « En cours de lecture », ex. { "Netflix": "netflix.png" }
   refonte: true          // nouveau style sombre ; refonte: false dans config.js pour revenir à l'ancien
 };
@@ -3277,6 +3425,250 @@ function sapinSVG(yeux) {
       '<circle cx="43" cy="81" r="2.4" fill="#222"/><circle cx="59" cy="81" r="2.4" fill="#222"/></g>' : "") +
     '<path d="M50 2 L53.5 10 L62 10.5 L55.5 16 L57.5 24 L50 19.5 L42.5 24 L44.5 16 L38 10.5 L46.5 10 Z" fill="#ffd34d"/></svg>';
 }
+/* ===== Blagues du lutin farceur (1er – 24 décembre) =====
+   Chaque jour à 7 h, une nouvelle blague plein écran, animée ; elle revient toutes les 2 minutes jusqu'au soir (mode calme à 22 h).
+   Pas pendant un match en direct ni pendant une lecture (film, musique) ; un toucher l'arrête. Réglage : blaguesLutin: false pour couper. */
+var blague = null, derniereBlague = 0, blagueTimers = [];
+function blTimer(f, ms) { blagueTimers.push(setTimeout(function () { try { f(); } catch (e) {} }, ms)); }
+function blAlea(a, b) { return a + Math.random() * (b - a); }
+function blLutin(texte, delai, cl, pose) {
+  return '<div class="bl-lutin' + (cl ? " " + cl : "") + '" style="-webkit-animation-delay:' + (delai || 0) + "s;animation-delay:" + (delai || 0) + 's">' +
+    '<div class="bl-bulle">' + texte + '</div><div class="bl-perso">' + lutinSVG(pose || "haut") + "</div></div>";
+}
+function blPluie(em, n, cl, monte) {
+  var h = "", i;
+  for (i = 0; i < n; i++) h += '<span class="' + (monte ? "bl-monte" : "bl-tombe") + (cl ? " " + cl : "") + '" style="left:' + blAlea(0, 95).toFixed(1) + "%;-webkit-animation-delay:" + blAlea(0, 6).toFixed(2) +
+    "s;animation-delay:" + blAlea(0, 6).toFixed(2) + "s;-webkit-animation-duration:" + blAlea(4, 8).toFixed(2) + "s;animation-duration:" + blAlea(4, 8).toFixed(2) + "s;font-size:" + blAlea(4.5, 8).toFixed(1) + 'vh">' + em[i % em.length] + "</span>";
+  return h;
+}
+function blBanniere(t, cl) { return '<div class="bl-banniere' + (cl ? " " + cl : "") + '">' + t + "</div>"; }
+// tuiles de l'accueil (pour les faire tomber, fondre, danser…)
+function blCartes(f) { var l = document.querySelectorAll(".bl-cible .col > *"); for (var i = 0; i < l.length; i++) f(l[i], i, l.length); }
+function blDelai(c, s) { c.style.webkitAnimationDelay = s + "s"; c.style.animationDelay = s + "s"; }
+function blApresDelai(cl, ms) { blTimer(function () { document.body.className += " " + cl; }, ms || 60); }
+
+var BLAGUES = [
+  { n: "vitre", h: function (z) {   // 1. vitre cassée
+    var cx = blAlea(30, 70), cy = blAlea(30, 60), s = "", i, k, a, r, d;
+    for (i = 0; i < 16; i++) {
+      a = i / 16 * Math.PI * 2 + blAlea(-0.2, 0.2); d = "M" + cx.toFixed(1) + "," + cy.toFixed(1);
+      for (k = 1; k <= 4; k++) { r = k * blAlea(8, 15); a += blAlea(-0.22, 0.22); d += " L" + (cx + Math.cos(a) * r * 1.3).toFixed(1) + "," + (cy + Math.sin(a) * r).toFixed(1); }
+      s += '<path d="' + d + '" style="-webkit-animation-delay:' + (0.5 + i * 0.03).toFixed(2) + "s;animation-delay:" + (0.5 + i * 0.03).toFixed(2) + 's"/>';
+    }
+    for (k = 1; k <= 3; k++) s += '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + (k * 4.5) + '" ry="' + (k * 6) + '" style="-webkit-animation-delay:' + (0.8 + k * 0.15) + "s;animation-delay:" + (0.8 + k * 0.15) + 's"/>';
+    z.innerHTML = '<svg class="bl-fissures" viewBox="0 0 100 100" preserveAspectRatio="none">' + s + '</svg><div class="bl-impact" style="left:' + cx.toFixed(1) + "%;top:" + cy.toFixed(1) + '%">💥</div>' +
+      blLutin("Je t'ai eu ! C'est une fausse vitre cassée 😜", 4);
+    document.body.className += " bl-secousse";
+  } },
+  { n: "meteo", h: function (z) {   // 2. météo folle
+    var l = [["🍬", "Pluie de bonbons", "toute la matinée"], ["🍡", "Rafales de guimauve", "90 km/h"], ["🥶", "−40°", "au réveil"], ["🥵", "+45°", "l'après-midi"],
+             ["🌈", "Arc-en-ciel à pois", "vers 16 h"], ["⛄", "Bonshommes de neige", "en liberté"]], h = "", i;
+    for (i = 0; i < l.length; i++) h += '<div class="bl-mf" style="-webkit-animation-delay:' + (0.5 + i * 0.6) + "s;animation-delay:" + (0.5 + i * 0.6) + 's"><span>' + l[i][0] + "</span><b>" + l[i][1] + "</b><i>" + l[i][2] + "</i></div>";
+    z.innerHTML = blPluie(["🍬", "🍭", "🍫", "🍬", "🍡"], 26) + '<div class="bl-carte"><div class="bl-titre">⚠️ Météo du Pôle Nord</div>' + h + "</div>" +
+      blLutin("C'est moi qui fais la météo aujourd'hui ! 🌦️", 5);
+  } },
+  { n: "envers", h: function (z) {   // 3. écran à l'envers
+    blApresDelai("bl-envers");
+    z.innerHTML = blLutin("Tout est à l'envers aujourd'hui ! 🙃", 2.6, "pendu");
+  } },
+  { n: "fond", h: function (z) {   // 4. écran qui fond
+    var h = '<div class="bl-nappe"></div>', i;
+    for (i = 0; i < 16; i++) h += '<span class="bl-goutte" style="left:' + (i * 6.4 + blAlea(-1, 1)).toFixed(1) + "%;height:" + blAlea(18, 62).toFixed(0) + "vh;-webkit-animation-delay:" + blAlea(0.5, 4).toFixed(2) + "s;animation-delay:" + blAlea(0.5, 4).toFixed(2) + 's"></span>';
+    z.innerHTML = h + blLutin("Oups ! J'ai mis le chauffage trop fort 🔥🍫", 6);
+    blCartes(function (c, i) { blDelai(c, (1 + i * 0.5).toFixed(2)); });
+    blApresDelai("bl-fond");
+  } },
+  { n: "traces", h: function (z) {   // 5. traces de pas
+    var h = "", i, x, y, n = 14;
+    for (i = 0; i < n; i++) {
+      x = 3 + i * 6.2; y = 62 - Math.sin(i / (n - 1) * Math.PI) * 34 + (i % 2 ? 4 : -4);
+      h += '<span class="bl-pas" style="left:' + x.toFixed(1) + "%;top:" + y.toFixed(1) + '%"><i style="-webkit-animation-delay:' + (0.5 + i * 0.45).toFixed(2) + "s;animation-delay:" + (0.5 + i * 0.45).toFixed(2) + 's">👣</i></span>';
+    }
+    z.innerHTML = h + blLutin("Ce n'est pas moi… 😇", 7.5);
+  } },
+  { n: "horloge", h: function (z) {   // 6. horloge folle
+    var nums = ["7", "3", "12", "🎄", "9", "1", "25", "5", "⭐", "11", "2", "6"], h = "", i, a;
+    for (i = 0; i < 12; i++) { a = (i / 12) * Math.PI * 2 - Math.PI / 2; h += '<span class="bl-num" style="left:' + (50 + Math.cos(a) * 38).toFixed(1) + "%;top:" + (50 + Math.sin(a) * 38).toFixed(1) + '%">' + nums[i] + "</span>"; }
+    z.innerHTML = '<div class="bl-horloge">' + h + '<i class="bl-aig h"></i><i class="bl-aig m"></i><b class="bl-axe"></b></div><div class="bl-digit">25:73</div>' +
+      blLutin("J'ai réglé l'horloge à l'heure des lutins ! ⏰", 3, "haut");
+  } },
+  { n: "papier", h: function (z) {   // 7. écran emballé
+    z.innerHTML = '<div class="bl-moitie g"><i class="bl-rv"></i><i class="bl-rh"></i></div><div class="bl-moitie d"><i class="bl-rv"></i><i class="bl-rh"></i></div>' +
+      '<div class="bl-noeud">🎀</div><div class="bl-consigne">Touche pour déballer ! 👆</div>';
+  }, toucher: function (ev, z) {
+    if (z.className.indexOf("ouvert") >= 0) return true;
+    z.className += " ouvert";
+    z.insertAdjacentHTML("beforeend", blLutin("Surprise ! Belle journée ! 🎉", 1, "centre"));
+    blTimer(finBlague, 5000);
+    return true;
+  } },
+  { n: "gravite", h: function (z) {   // 8. gravité en panne
+    z.innerHTML = blLutin("Oups ! J'ai débranché la gravité ! 🙈", 6);
+    blCartes(function (c, i) { blDelai(c, (0.8 + i * 0.35 + blAlea(0, 0.3)).toFixed(2)); });
+    blApresDelai("bl-gravite");
+  } },
+  { n: "maj", d: 32000, h: function (z) {   // 9. fausse mise à jour
+    var pas = [1, 3, 8, 15, 27, 41, 58, 72, 86, 95, 99, 99, 99, 4, 6, 9], msg = ["Chargement des blagues…", "Gonflage des ballons…", "Réveil des rennes…", "Ajout de paillettes…", "Presque fini…", "Encore un tout petit peu…", "Oups…", "On recommence !"], i;
+    z.innerHTML = '<div class="bl-maj-box"><h2>🎅 Mise à jour du Pôle Nord</h2><p>Installation de <b>Rires 3.0</b> · ne pas débrancher le lutin</p>' +
+      '<div class="bl-barre"><i id="bl-barre"></i></div><div class="bl-pct" id="bl-pct">0 %</div><div class="bl-msg" id="bl-msg">Préparation…</div></div>';
+    for (i = 0; i < pas.length; i++) (function (k) {
+      blTimer(function () { var b = el("bl-barre"), p = el("bl-pct"), m = el("bl-msg"); if (b) b.style.width = pas[k] + "%"; if (p) p.innerHTML = pas[k] + " %"; if (m) m.innerHTML = msg[Math.min(msg.length - 1, Math.floor(k / 2))]; }, 900 + k * 1300);
+    })(i);
+    blTimer(function () { var z2 = el("blague"); if (z2) z2.insertAdjacentHTML("beforeend", blLutin("Ça plante tout le temps chez nous ! 😂", 0)); }, 900 + pas.length * 1300);
+  } },
+  { n: "miroir", h: function (z) {   // 10. mode miroir
+    blApresDelai("bl-miroir");
+    z.innerHTML = blLutin("Lis-le dans un miroir : c'est l'écriture des lutins ! 😜", 2.6);
+  } },
+  { n: "graffitis", h: function (z) {   // 11. graffitis
+    var d = [
+      ["0 0 100 40", "M50 18 C40 4 18 6 6 24 C20 16 32 22 50 22 C68 22 80 16 94 24 C82 6 60 4 50 18", 8, 18, 24, "#111"],
+      ["0 0 100 40", "M20 20 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M80 20 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 M34 20 Q50 10 66 20", 58, 14, 24, "#1d6fd6"],
+      ["0 0 100 100", "M50 88 C20 66 4 48 4 30 C4 14 16 6 28 6 C38 6 46 12 50 22 C54 12 62 6 72 6 C84 6 96 14 96 30 C96 48 80 66 50 88 Z", 30, 58, 13, "#e63946"],
+      ["0 0 100 100", "M50 4 L61 38 L96 38 L68 58 L79 92 L50 72 L21 92 L32 58 L4 38 L39 38 Z", 76, 52, 13, "#f4a300"],
+      ["0 0 100 100", "M50 50 m0 -4 a4 4 0 1 1 -4 4 a8 8 0 1 1 8 8 a12 12 0 1 1 -12 -12 a16 16 0 1 1 16 16 a20 20 0 1 1 -20 -20", 4, 60, 13, "#2a9d8f"]], h = "", i;
+    for (i = 0; i < d.length; i++) h += '<svg class="bl-graf" viewBox="' + d[i][0] + '" style="left:' + d[i][2] + "%;top:" + d[i][3] + "%;width:" + d[i][4] + 'vw"><path d="' + d[i][1] + '" stroke="' + d[i][5] +
+      '" style="-webkit-animation-delay:' + (0.6 + i * 1.1) + "s;animation-delay:" + (0.6 + i * 1.1) + 's"/></svg>';
+    z.innerHTML = h + '<div class="bl-signe"><span>Le lutin était là !</span></div>' + blLutin("Joli, non ? 🖍️", 8.5);
+  } },
+  { n: "appel", h: function (z) {   // 12. appel du Père Noël
+    z.innerHTML = '<div class="bl-av">🎅</div><div class="bl-nom">Le Père Noël</div><div class="bl-sous" id="bl-sous">appel entrant…</div>' +
+      '<div class="bl-boutons"><span class="bl-rouge">📞</span><span class="bl-vert">📞</span></div>';
+    blTimer(function () {
+      var z2 = el("blague"), s = el("bl-sous"); if (!z2) return;
+      z2.className += " decroche"; if (s) s.innerHTML = "Le lutin a décroché… 📞";
+      z2.insertAdjacentHTML("beforeend", blLutin("Le Père Noël a dit : mange bien tes légumes ! 🥕", 1.5));
+    }, 7000);
+  } },
+  { n: "givre", h: function (z) {   // 13. givre
+    var h = "", i;
+    for (i = 0; i < 14; i++) h += '<span class="bl-flocon" style="left:' + blAlea(2, 92).toFixed(1) + "%;top:" + blAlea(2, 85).toFixed(1) + "%;font-size:" + blAlea(4, 11).toFixed(1) + 'vh">❄</span>';
+    z.innerHTML = h + '<div class="bl-consigne sombre">Touche pour faire fondre le givre 👆</div>' + blLutin("Brrr ! J'ai laissé la porte du Pôle Nord ouverte 🥶", 5, "haut");
+  }, toucher: function (ev, z) {
+    if (z.className.indexOf("fond") >= 0) return true;
+    z.style.webkitAnimation = "none"; z.style.animation = "none"; z.style.opacity = "0.95";
+    void z.offsetWidth; z.className += " fond"; z.style.opacity = "0";
+    blTimer(finBlague, 1600);
+    return true;
+  } },
+  { n: "cache", d: 40000, h: function (z) {   // 14. cache-cache
+    z.innerHTML = blBanniere("Trouve le lutin ! 🔎") + '<div id="bl-cache-zone"></div>';
+    var pos = [[-3, 60, 28], [86, -9, 196], [44, 84, 0], [94, 42, -78], [4, -8, 160], [70, 82, -8]], k = Math.floor(blAlea(0, 6));
+    function bouger() {
+      var p = pos[k++ % pos.length], zz = el("bl-cache-zone");
+      if (zz) zz.innerHTML = '<div class="bl-cache" style="left:' + p[0] + "%;top:" + p[1] + "%;-webkit-transform:rotate(" + p[2] + "deg);transform:rotate(" + p[2] + 'deg)"><div class="bl-cache-in">' + lutinSVG("haut") + "</div></div>";
+      blTimer(bouger, 5000);
+    }
+    bouger();
+  }, toucher: function (ev, z) {
+    var t = ev && ev.target, b = z.querySelector(".bl-banniere");
+    while (t && t !== z) { if ((" " + t.className.baseVal + " " + t.className + " ").indexOf(" bl-cache ") >= 0) break; t = t.parentNode; }
+    if (t && t !== z) {
+      if (b) b.innerHTML = "Trouvé ! Bravo ! 🎉";
+      for (var i = 0; i < blagueTimers.length; i++) clearTimeout(blagueTimers[i]);
+      blagueTimers = []; blTimer(finBlague, 2500);
+    } else if (b) { b.innerHTML = "Raté ! Cherche encore 👀"; blTimer(function () { var b2 = document.querySelector("#blague .bl-banniere"); if (b2 && b2.innerHTML.indexOf("Raté") === 0) b2.innerHTML = "Trouve le lutin ! 🔎"; }, 1500); }
+    return true;
+  } },
+  { n: "escargot", d: 32000, h: function (z) {   // 15. escargot géant
+    z.innerHTML = '<div class="bl-escargot"><div class="bl-panneau">📦 Livraison express du Pôle Nord</div><div class="bl-coquille">🐌<i>🎁</i></div></div>' +
+      blLutin("Ton cadeau arrive… par escargot express ! 🐌", 3, "haut");
+  } },
+  { n: "linge", h: function (z) {   // 16. linge étendu
+    var it = ["🧦", "🧤", "🧣", "🧦", "👕", "🧦", "🎀"], h = "", i, t, y;
+    for (i = 0; i < it.length; i++) {
+      t = (i + 1) / (it.length + 1); y = ((1 - t) * (1 - t) * 10 + 2 * (1 - t) * t * 50 + t * t * 10) / 60 * 30 + 6;
+      h += '<span class="bl-pince" style="left:' + (t * 100).toFixed(1) + "%;top:" + y.toFixed(1) + "vh;-webkit-animation-delay:" + (-i * 0.4) + "s;animation-delay:" + (-i * 0.4) + 's">' + it[i] + "</span>";
+    }
+    z.innerHTML = '<svg class="bl-corde" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0,10 Q50,50 100,10"/></svg>' + h + blLutin("Je fais sécher mes chaussettes ! 🧦", 2.5);
+  } },
+  { n: "avalanche", h: function (z) {   // 17. avalanche de neige
+    z.innerHTML = blPluie(["❄️", "❅", "❆", "❄️"], 42, "blanc") + '<div class="bl-congere"></div>' + blLutin("Qui veut faire un bonhomme de neige ? ⛄", 17);
+  } },
+  { n: "danse", h: function (z) {   // 18. les tuiles dansent
+    z.innerHTML = blPluie(["🎵", "🎶", "🎵", "✨"], 16, "", true) + blLutin("C'est la boum des lutins ! 🎶", 2);
+    blCartes(function (c) { blDelai(c, (-blAlea(0, 0.9)).toFixed(2)); });
+    blApresDelai("bl-danse");
+  } },
+  { n: "ballons", h: function (z) {   // 19. ballons
+    z.innerHTML = blPluie(["🎈", "🎈", "🎈", "🎈", "🎉"], 22, "", true) + blLutin("Attention, les tuiles s'envolent ! 🎈", 4, "haut");
+    blCartes(function (c, i) { blDelai(c, (0.5 + i * 0.35).toFixed(2)); });
+    blApresDelai("bl-ballons");
+  } },
+  { n: "postit", h: function (z) {   // 20. post-it partout
+    var p = (CONFIG.enigme && CONFIG.enigme.prenom) || "", jn = periodeNoel(new Date()), r = 25 - jn;
+    var m = ["Bisous du lutin 😘", "Mange tes légumes !", "Ho ho ho !", p ? "Coucou " + p + " !" : "Coucou !", "Brosse-toi les dents 🦷", "Le lutin était là",
+             r > 1 ? "Plus que " + r + " dodos avant Noël !" : "C'est bientôt Noël !", "Range ta chambre 😜", "Je t'ai vu… 👀", "Fais un câlin à Maman", "Ne mange pas tous les chocolats !", "Tu es super !"];
+    var c = ["#fff176", "#f8bbd0", "#c5e1a5", "#b3e5fc"], h = "", i;
+    for (i = 0; i < m.length; i++) h += '<div class="bl-postit" style="left:' + ((i % 4) * 24 + blAlea(1, 5)).toFixed(1) + "%;top:" + (Math.floor(i / 4) * 30 + blAlea(2, 8)).toFixed(1) + "%;-webkit-transform:rotate(" + blAlea(-9, 9).toFixed(1) +
+      "deg);transform:rotate(" + blAlea(-9, 9).toFixed(1) + 'deg)"><div style="background:' + c[i % 4] + ";-webkit-animation-delay:" + (0.4 + i * 0.7).toFixed(2) + "s;animation-delay:" + (0.4 + i * 0.7).toFixed(2) + 's">' + m[i] + "</div></div>";
+    z.innerHTML = h + blLutin("Je t'ai laissé des petits mots ! 📝", 10);
+  } },
+  { n: "loupe", h: function (z) {   // 21. loupe géante
+    blApresDelai("bl-loupe");
+    z.innerHTML = '<div class="bl-verre"></div><i class="bl-manche"></i>' + blLutin("Je cherche les miettes de biscuits 🔍🍪", 2, "haut");
+  } },
+  { n: "lumiere", h: function (z) {   // 22. lumière éteinte
+    z.innerHTML = '<div class="bl-torche"></div>' + blBanniere("Oups ! Le lutin a éteint la lumière 🔦") + blLutin("C'est pour économiser l'électricité ! 😁", 6);
+  } },
+  { n: "hoquet", h: function (z) {   // 23. le hoquet
+    var h = "", i;
+    for (i = 0; i < 3; i++) h += '<span class="bl-hic" style="left:' + blAlea(8, 70).toFixed(1) + "%;top:" + blAlea(10, 60).toFixed(1) + '%">Hic !</span>';
+    z.innerHTML = h + blLutin("Le lutin a le hoquet… hic ! 😵", 3);
+    blApresDelai("bl-hoquet");
+  } },
+  { n: "adieu", d: 40000, h: function (z) {   // 24. au revoir du lutin
+    var em = ["🎆", "🎇", "✨", "🎆"], h = "", i;
+    for (i = 0; i < 9; i++) h += '<span class="bl-feu" style="left:' + blAlea(4, 82).toFixed(1) + "%;top:" + blAlea(4, 50).toFixed(1) + "%;-webkit-animation-delay:" + (i * 0.45).toFixed(2) + "s;animation-delay:" + (i * 0.45).toFixed(2) + 's">' + em[i % em.length] + "</span>";
+    z.innerHTML = h + blLutin("Au revoir ! Je rentre au Pôle Nord. Joyeux Noël à toute la famille ! 🎄❤️", 1.5, "centre", "tient");
+  } }
+];
+function lancerBlague(jour) {
+  var b = BLAGUES[(Math.max(1, jour) - 1) % BLAGUES.length];
+  if (!b || blague) return;
+  arreterDiaporama();
+  if (pageActuelle !== PAGE_ACCUEIL) allerA(PAGE_ACCUEIL, true);
+  var sec = document.querySelectorAll("#pages > .ecran")[PAGE_ACCUEIL];
+  if (sec) sec.className += " bl-cible";
+  var z = document.createElement("div");
+  z.id = "blague"; z.className = "blq-" + b.n;   // « blq- » : ne pas confondre avec les éléments « bl- » à l'intérieur
+  z.onclick = function (ev) {
+    ev = ev || window.event; try { ev.stopPropagation(); } catch (e) {}
+    dernierToucher = new Date().getTime();
+    if (blague && blague.toucher && blague.toucher(ev, z)) return;
+    finBlague();
+  };
+  document.body.appendChild(z);
+  blague = b; derniereBlague = new Date().getTime();
+  document.body.className += " blague";
+  b.h(z);
+  blTimer(finBlague, b.d || 30000);
+}
+function finBlague() {
+  for (var i = 0; i < blagueTimers.length; i++) clearTimeout(blagueTimers[i]);
+  blagueTimers = [];
+  var z = el("blague"); if (z) z.parentNode.removeChild(z);
+  document.body.className = document.body.className.replace(/(^|\s)blague(?=\s|$)/g, "").replace(/\s*\bbl-[a-z]+/g, "");
+  var l = document.querySelectorAll(".bl-cible");
+  for (i = 0; i < l.length; i++) l[i].className = l[i].className.replace(/\s*bl-cible/g, "");
+  l = document.querySelectorAll("#pages .col > *");
+  for (i = 0; i < l.length; i++) { l[i].style.webkitAnimationDelay = ""; l[i].style.animationDelay = ""; }
+  blague = null;
+}
+function blagueTick() {
+  if (blague || CONFIG.blaguesLutin === false) return;
+  var n = new Date(), jn = periodeNoel(n), t = n.getTime();
+  if (!jn || jn > 24) return;
+  if (n.getHours() < 7 || document.body.className.indexOf("calme") >= 0 || n.getHours() >= (CONFIG.attenuerDebut || 22)) return;
+  if (typeof footDirect !== "undefined" && footDirect && footDirect.etat === "in" && !matchReduit) return;   // le match passe avant
+  if (ecouteEnCours()) return;                                                                                 // un film ou une musique aussi
+  if (t - dernierToucher < 60000) return;                                                                      // quelqu'un utilise l'écran
+  if (t - derniereBlague < (CONFIG.blaguesMinutes || 2) * 60000) return;
+  lancerBlague(jn);
+}
+setInterval(function () { try { blagueTick(); } catch (e) {} }, 3000);
+// test : index.html#blague=5 montre la blague du jour 5
+(function () { var m = /blague=(\d+)/.exec(location.hash); if (m) setTimeout(function () { lancerBlague(parseInt(m[1], 10)); }, 2500); })();
 // Le lutin farceur (dessin original) : bonnet rayé à grelot, oreilles pointues, sourire malicieux,
 // tunique verte à pointes, col à clochettes, collants rayés et chaussures recourbées
 function lutinSVG(bras) {
@@ -3987,6 +4379,7 @@ setInterval(function () {
     // après un toucher : 3 min de calme, ramenées à 1 min quand une lecture attend son écran
     var footPrioritaire = footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert);
     if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on") arreterDiaporama(); return; }
+    if (blague) { diapoDebut = t; return; }   // une blague du lutin est à l'écran
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
     if (footPrioritaire) { if (diapoScene === "ecoute") arreterDiaporama(); }
