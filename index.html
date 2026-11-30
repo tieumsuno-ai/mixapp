@@ -218,9 +218,25 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 // Numéro et date de la dernière version, lus directement sur GitHub
 (function(){
   var mois=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-  fetch("https://api.github.com/repos/tieumsuno-ai/mixapp/releases/latest")
+  fetch("https://api.github.com/repos/tieumsuno-ai/mixapp/releases?per_page=15")
     .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(j){
+    .then(function(list){
+      if (!list || !list.length) return;
+      // pour chaque fichier, la version la plus récente qui le contient vraiment
+      document.querySelectorAll("#telecharger a.card[href*='/download/']").forEach(function(a){
+        var name = a.getAttribute("href").split("/").pop();
+        for (var i = 0; i < list.length; i++) {
+          var rel = list[i];
+          if (rel.draft || rel.prerelease) continue;
+          var hit = (rel.assets || []).filter(function(x){ return x.name === name; })[0];
+          if (hit) { a.setAttribute("href", hit.browser_download_url); break; }
+        }
+      });
+      // version affichée : la plus récente qui a tous les installateurs
+      var need = 4, j = list[0];
+      for (var k = 0; k < list.length; k++) {
+        if (!list[k].draft && (list[k].assets || []).length >= need) { j = list[k]; break; }
+      }
       if (!j || !j.tag_name) return;
       var d = new Date(j.published_at);
       var num = j.tag_name.replace(/^v/, "");
