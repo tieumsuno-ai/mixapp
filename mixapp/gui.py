@@ -343,6 +343,7 @@ class MainWindow(QMainWindow):
             self._hl_store = {}
         self._hl_queue: list = []
         self._hl_queued: set = set()
+        self._hl_urgent: set = set()
         self._hl_lock = threading.Lock()
         self._hl_event = threading.Event()
         threading.Thread(target=self._hl_worker, daemon=True).start()
@@ -718,6 +719,8 @@ class MainWindow(QMainWindow):
         self.btn_next.clicked.connect(self.skip)
         self.btn_view.toggled.connect(self._on_view)
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
+        QShortcut(QKeySequence("Ctrl+Shift+D"), self, activated=self.run_diagnostic,
+                  context=Qt.ApplicationShortcut)
         self.deck.style_chosen.connect(self._on_pad_style)
         self.deck.action.connect(self._on_pad_action)
         self.deck.mode_changed.connect(self._on_anim_mode)
@@ -822,6 +825,19 @@ class MainWindow(QMainWindow):
 
     def _removed(self):
         return list(self.settings.get("removed", []))
+
+    def run_diagnostic(self):
+        """⌘⇧D / Ctrl+Maj+D : mesure de 15 s, résultat dans Téléchargements."""
+        if getattr(self, "_diag_running", False):
+            return
+        from . import diag
+        self._diag_running = True
+        self.status.setText("Diagnostic en cours (15 s)… continue comme d'habitude")
+
+        def done(path):
+            self._diag_running = False
+            self.status.setText(f"Diagnostic enregistré : {path}" if path else "Diagnostic : écriture impossible")
+        diag.run(self, done)
 
     def _restart_watch(self):
         if self.observer is not None:
@@ -1291,6 +1307,8 @@ class MainWindow(QMainWindow):
         self._cover_event.set()
 
     def _cover_worker(self):
+        from . import qos
+        qos.background()
         done = set()
         while True:
             self._cover_event.wait()
@@ -2041,10 +2059,13 @@ class MainWindow(QMainWindow):
                     continue
                 if k in self._hl_queued:
                     if urgent:                         # remonter en tête de file
+                        self._hl_urgent.add(k)
                         self._hl_queue = [x for x in self._hl_queue if self._hl_key(x) != k]
                         self._hl_queue.insert(0, r)
                     continue
                 self._hl_queued.add(k)
+                if urgent:
+                    self._hl_urgent.add(k)
                 (self._hl_queue.insert(0, r) if urgent else self._hl_queue.append(r))
                 added = True
         if added or urgent:
@@ -2052,7 +2073,9 @@ class MainWindow(QMainWindow):
 
     def _hl_worker(self):
         from . import highlights as HL
+        from . import qos
         from .transitions import load_track
+        qos.background()
         dirty = 0
         while True:
             self._hl_event.wait()
@@ -2067,10 +2090,12 @@ class MainWindow(QMainWindow):
                         dirty = 0
                     continue
                 r = self._hl_queue.pop(0)
+                urgent = bool(self._hl_urgent & {self._hl_key(r)})
             k = self._hl_key(r)
             if k in self._hl_store:
                 continue
             time.sleep(0.3)                          # laisser respirer l'interface entre deux morceaux
+            t_work = time.perf_counter()
             try:
                 tr = load_track(r)
                 info = HL.find(tr)
@@ -2083,7 +2108,12 @@ class MainWindow(QMainWindow):
             dirty += 1
             with self._hl_lock:
                 self._hl_queued.discard(k)
+                self._hl_urgent.discard(k)
             self.bus.hl_ready.emit()
+            if not urgent:
+                # morceaux d'une playlist affichée (pas « À suivre ») : au plus
+                # ~40 % d'un cœur, pour que le Mac reste parfaitement fluide
+                time.sleep(min(20.0, 1.5 * (time.perf_counter() - t_work)))
 
     def mix_duration(self, rows, mode, first_index_plays_from_start=True):
         """Durée estimée d'une suite de morceaux dans le mix (s)."""

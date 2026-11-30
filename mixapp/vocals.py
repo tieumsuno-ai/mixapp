@@ -38,8 +38,15 @@ def _session():
         if _sess is None:
             import onnxruntime as ort
             so = ort.SessionOptions()
-            so.intra_op_num_threads = 2          # ne pas monopoliser la machine pendant la soirée
+            so.intra_op_num_threads = 1          # calcul dans le fil appelant (priorité « arrière-plan » respectée)
             so.inter_op_num_threads = 1
+            # pas d'attente active : sinon les fils d'onnxruntime gardent le
+            # processeur occupé à vide entre deux calculs
+            for k in ("session.intra_op.allow_spinning", "session.inter_op.allow_spinning"):
+                try:
+                    so.add_session_config_entry(k, "0")
+                except Exception:
+                    pass
             _sess = ort.InferenceSession(str(MODEL), so, providers=["CPUExecutionProvider"])
     return _sess
 

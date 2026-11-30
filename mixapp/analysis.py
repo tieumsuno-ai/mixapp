@@ -363,7 +363,12 @@ def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
     Pool = ThreadPoolExecutor if kind == "thread" else ProcessPoolExecutor
     if workers is None:
         workers = max(1, min(3, (os.cpu_count() or 2) - 2))
-    with Pool(max_workers=workers) as pool:
+    if kind == "thread":
+        from . import qos
+        pool_kw = {"initializer": qos.background}
+    else:
+        pool_kw = {}
+    with Pool(max_workers=workers, **pool_kw) as pool:
         futures = [pool.submit(_worker, (r["id"], r["path"])) for r in todo]
         for done, fut in enumerate(as_completed(futures), 1):
             track_id, res, err = fut.result()

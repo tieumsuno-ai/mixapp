@@ -31,6 +31,14 @@ def _user_cache_dir() -> Path:
     return base / "MixApp"
 
 
+# Calcul numérique : un seul fil par bibliothèque. Sinon OpenBLAS / OpenMP
+# gardent des fils qui « tournent à vide » en attendant du travail, et
+# l'appli occupe plusieurs cœurs pour rien pendant la soirée.
+for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+           "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_k, "1")
+os.environ.setdefault("NUMBA_NUM_THREADS", "2")
+
 # librosa compile certaines fonctions (numba) et garde le résultat en cache.
 # Sans réglage, ce cache s'écrirait à côté du code, c'est-à-dire *dans*
 # l'application installée (MixApp.app, Program Files…) : écriture refusée ou
