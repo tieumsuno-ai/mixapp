@@ -706,6 +706,7 @@ class MainWindow(QMainWindow):
         self._search_timer.timeout.connect(self.run_search)
         self.btn_folders.clicked.connect(self.show_folders)
         self.playlist_list.currentItemChanged.connect(self._on_playlist_selected)
+        self.playlist_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.playlist_list.setContextMenuPolicy(Qt.CustomContextMenu)
         self.playlist_list.customContextMenuRequested.connect(self._playlist_menu)
         self.table.itemDoubleClicked.connect(lambda *_: self.on_double_click())
@@ -966,23 +967,33 @@ class MainWindow(QMainWindow):
         return dlg.exec() == QDialog.Accepted
 
     def remove_playlist(self, folder):
-        rows = library.playlist_tracks(self.conn, folder)
-        name = self._display_name(folder)
-        n = len(rows)
-        if not self._ask(f"Retirer « {name} » de MixApp ?",
-                         f"{n} morceau{'x' if n > 1 else ''} · leurs fichiers restent sur ton ordinateur.\n"
-                         "La playlist n'apparaîtra plus, même si le dossier est toujours là.\n"
-                         "Pour la retrouver : Dossiers de musique… › Playlists retirées.",
-                         "Retirer la playlist"):
+        self.remove_playlists([folder])
+
+    def remove_playlists(self, folders):
+        n = sum(len(library.playlist_tracks(self.conn, f)) for f in folders)
+        mx = f"{n} morceau{'x' if n > 1 else ''}"
+        if len(folders) == 1:
+            name = self._display_name(folders[0])
+            title, ok = f"Retirer « {name} » de MixApp ?", "Retirer la playlist"
+            text = (f"{mx} · leurs fichiers restent sur ton ordinateur.\n"
+                    "La playlist n'apparaîtra plus, même si le dossier est toujours là.\n")
+            done = f"« {name} » retirée de MixApp (fichiers intacts)"
+        else:
+            title, ok = f"Retirer ces {len(folders)} playlists de MixApp ?", "Retirer les playlists"
+            text = (f"{mx} en tout · leurs fichiers restent sur ton ordinateur.\n"
+                    "Ces playlists n'apparaîtront plus, même si les dossiers sont toujours là.\n")
+            done = f"{len(folders)} playlists retirées de MixApp (fichiers intacts)"
+        if not self._ask(title, text + "Pour les retrouver : Dossiers de musique… › Playlists retirées.", ok):
             return
         rem = self.settings.setdefault("removed", [])
-        if folder not in rem:
-            rem.append(folder)
-        self._forget(folder, recursive=False)
+        for folder in folders:
+            if folder not in rem:
+                rem.append(folder)
+            self._forget(folder, recursive=False)
         self._restart_watch()
-        self._after_forget([folder])
+        self._after_forget(folders)
         self.start_library_tasks()
-        self.status.setText(f"« {name} » retirée de MixApp (fichiers intacts)")
+        self.status.setText(done)
 
     def restore_playlist(self, folder):
         rem = self.settings.setdefault("removed", [])
@@ -1171,6 +1182,20 @@ class MainWindow(QMainWindow):
     def _playlist_menu(self, pos):
         it = self.playlist_list.itemAt(pos)
         if it is None:
+            return
+        sel = self.playlist_list.selectedItems()
+        if it in sel and len(sel) > 1:                  # plusieurs playlists sélectionnées
+            folders = [x.data(Qt.UserRole) for x in sel]
+            n = len(folders)
+            menu = QMenu(self)
+            a_prep = menu.addAction(f"Préparer ces {n} playlists (analyse complète)")
+            menu.addSeparator()
+            a_rem = menu.addAction(f"Retirer ces {n} playlists de MixApp…")
+            act = menu.exec(self.playlist_list.viewport().mapToGlobal(pos))
+            if act is a_prep:
+                self.prepare(folders)
+            elif act is a_rem:
+                self.remove_playlists(folders)
             return
         folder = it.data(Qt.UserRole)
         menu = QMenu(self)
@@ -2346,9 +2371,10 @@ class MainWindow(QMainWindow):
             el = time.time() - st.get("t0", time.time())
             left = (total - done) * el / done if done >= 3 else None
             extra = (f"reste ≈ {max(1, round(left / 60))} min" if left is not None else "estimation…")
-        what = "la bibliothèque" if st.get("folders") is None else (
-            f"« {self._display_name(st['folders'][0])} »" if len(st["folders"]) == 1 else "les playlists")
-        self._prep_text.setText(f"<b>Préparation de {what}</b> · {nb(done)} / {nb(total)} morceaux · {extra}")
+        what = "de la bibliothèque" if st.get("folders") is None else (
+            f"de « {self._display_name(st['folders'][0])} »" if len(st["folders"]) == 1
+            else f"des {len(st['folders'])} playlists")
+        self._prep_text.setText(f"<b>Préparation {what}</b> · {nb(done)} / {nb(total)} morceaux · {extra}")
         if done % 10 == 0:
             self.refresh_playlists(keep=True)
 
