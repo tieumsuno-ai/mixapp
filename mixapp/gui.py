@@ -336,7 +336,8 @@ class MainWindow(QMainWindow):
         from . import vocals as V
         self.vocals_ok = V.available()
         self.vocal_cache = V.VocalCache(db.data_dir() / "vocals")
-        self._vocal_lock = threading.Lock()
+        self._vocal_lock = threading.Lock()       # protège seulement le dictionnaire ci-dessous
+        self._vocal_locks: dict = {}              # un verrou par morceau : pas d'attente croisée
         try:
             self._hl_store = json.loads(self._hl_file.read_text())
         except Exception:
@@ -344,6 +345,7 @@ class MainWindow(QMainWindow):
         self._hl_queue: list = []
         self._hl_queued: set = set()
         self._hl_urgent: set = set()
+        self._hl_wake = threading.Event()
         self._hl_lock = threading.Lock()
         self._hl_event = threading.Event()
         threading.Thread(target=self._hl_worker, daemon=True).start()
@@ -2070,6 +2072,8 @@ class MainWindow(QMainWindow):
                 added = True
         if added or urgent:
             self._hl_event.set()
+        if urgent:
+            self._hl_wake.set()
 
     def _hl_worker(self):
         from . import highlights as HL
@@ -2095,6 +2099,7 @@ class MainWindow(QMainWindow):
             if k in self._hl_store:
                 continue
             time.sleep(0.3)                          # laisser respirer l'interface entre deux morceaux
+            qos.set_level("presse" if urgent else "fond")
             t_work = time.perf_counter()
             try:
                 tr = load_track(r)
@@ -2113,7 +2118,9 @@ class MainWindow(QMainWindow):
             if not urgent:
                 # morceaux d'une playlist affichée (pas « À suivre ») : au plus
                 # ~40 % d'un cœur, pour que le Mac reste parfaitement fluide
-                time.sleep(min(20.0, 1.5 * (time.perf_counter() - t_work)))
+                # (attente interrompue dès qu'un morceau « À suivre » est demandé)
+                self._hl_wake.clear()
+                self._hl_wake.wait(min(20.0, 1.5 * (time.perf_counter() - t_work)))
 
     def mix_duration(self, rows, mode, first_index_plays_from_start=True):
         """Durée estimée d'une suite de morceaux dans le mix (s)."""
@@ -2145,6 +2152,8 @@ class MainWindow(QMainWindow):
             return None
         if a is None:
             with self._vocal_lock:
+                lk = self._vocal_locks.setdefault(key, threading.Lock())
+            with lk:
                 a = self.vocal_cache.get(key)
                 if a is None:
                     a = V.activity(track.audio)

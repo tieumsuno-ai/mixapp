@@ -1,0 +1,39 @@
+name: Test soirée Mac
+
+on:
+  workflow_dispatch:
+
+jobs:
+  soiree:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Bibliothèques
+        run: python -m pip install -r requirements.txt pillow psutil
+      - name: Musique de démonstration
+        run: |
+          python tools/make_demo_tracks.py "$HOME/Music/Mes playlists"
+          mkdir -p "$HOME/Library/Application Support/MixApp"
+          printf '{"roots": ["%s"], "covers_online": false, "highlights": "on"}' "$HOME/Music/Mes playlists" > "$HOME/Library/Application Support/MixApp/settings.json"
+      - name: "Version corrigée : soirée accélérée, caches vides"
+        timeout-minutes: 10
+        env:
+          MIXAPP_FAKE_AUDIO: "1"
+          MIXAPP_FAKE_SPEED: "4"
+        run: python tools/flow_probe.py 80
+      - name: "Version 0.4.66 (fond « arrière-plan ») : même test, caches vides"
+        timeout-minutes: 10
+        env:
+          MIXAPP_FAKE_AUDIO: "1"
+          MIXAPP_FAKE_SPEED: "4"
+        run: |
+          rm -rf "$HOME/Library/Application Support/MixApp/vocals" "$HOME/Library/Application Support/MixApp/highlights2.json"
+          cp tools/flow_probe.py /tmp/flow_probe.py
+          git checkout 2484743 -- mixapp
+          sed -i '' "s#parent.parent))#parent.parent)) if False else sys.path.insert(0, '$PWD')#" /tmp/flow_probe.py
+          python /tmp/flow_probe.py 80
