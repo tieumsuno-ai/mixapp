@@ -38,7 +38,7 @@ def _session():
         if _sess is None:
             import onnxruntime as ort
             so = ort.SessionOptions()
-            so.intra_op_num_threads = 2          # ne pas monopoliser la machine pendant la soirée
+            so.intra_op_num_threads = 1          # un seul cœur : la machine reste libre pendant la soirée
             so.inter_op_num_threads = 1
             # pas d'attente active : sinon les fils d'onnxruntime gardent le
             # processeur occupé à vide entre deux calculs

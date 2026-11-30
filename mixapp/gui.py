@@ -721,8 +721,14 @@ class MainWindow(QMainWindow):
         self.btn_next.clicked.connect(self.skip)
         self.btn_view.toggled.connect(self._on_view)
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
-        QShortcut(QKeySequence("Ctrl+Shift+D"), self, activated=self.run_diagnostic,
-                  context=Qt.ApplicationShortcut)
+        self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
+        self._sc_diag.activated.connect(lambda: self.run_diagnostic())
+        self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
+        self._sc_diag2.activated.connect(lambda: self.run_diagnostic())
+        self._cpu_hist, self._last_auto_diag = [], 0.0
+        self._cpu_timer = QTimer(self)
+        self._cpu_timer.timeout.connect(self._watch_cpu)
+        self._cpu_timer.start(5000)
         self.deck.style_chosen.connect(self._on_pad_style)
         self.deck.action.connect(self._on_pad_action)
         self.deck.mode_changed.connect(self._on_anim_mode)
@@ -828,17 +834,41 @@ class MainWindow(QMainWindow):
     def _removed(self):
         return list(self.settings.get("removed", []))
 
-    def run_diagnostic(self):
+    def _upcoming_rows(self):
+        try:
+            return [r for _, r in self.engine.upcoming(3)]
+        except Exception:
+            return []
+
+    def _watch_cpu(self):
+        """Si l'appli consomme beaucoup pendant une minute, un diagnostic est
+        enregistré tout seul (au plus une fois par demi-heure)."""
+        now, c = time.time(), os.times()
+        cpu = c.user + c.system
+        hist = self._cpu_hist
+        hist.append((now, cpu))
+        while hist and now - hist[0][0] > 60:
+            hist.pop(0)
+        if len(hist) < 10 or getattr(self, "_diag_running", False):
+            return
+        rate = (hist[-1][1] - hist[0][1]) / max(1e-6, hist[-1][0] - hist[0][0]) * 100
+        if rate > 70 and now - self._last_auto_diag > 1800:
+            self._last_auto_diag = now
+            self.run_diagnostic(auto=True)
+
+    def run_diagnostic(self, auto=False):
         """⌘⇧D / Ctrl+Maj+D : mesure de 15 s, résultat dans Téléchargements."""
         if getattr(self, "_diag_running", False):
             return
         from . import diag
         self._diag_running = True
-        self.status.setText("Diagnostic en cours (15 s)… continue comme d'habitude")
+        if not auto:
+            self.status.setText("Diagnostic en cours (15 s)… continue comme d'habitude")
 
         def done(path):
             self._diag_running = False
-            self.status.setText(f"Diagnostic enregistré : {path}" if path else "Diagnostic : écriture impossible")
+            if not auto:
+                self.status.setText(f"Diagnostic enregistré : {path}" if path else "Diagnostic : écriture impossible")
         diag.run(self, done)
 
     def _restart_watch(self):
@@ -1496,7 +1526,9 @@ class MainWindow(QMainWindow):
             rows = ordering.dj_order(rows, rows[0]["id"])
         self._fill_table(rows, keep_selection)
         self._update_playlist_header()
-        self.want_hl(rows)                 # calcule les passages en fond (pour les durées)
+        # (plus de calcul « temps forts » pour toute la playlist affichée : trop
+        # lourd sur une grosse bibliothèque ; seuls les morceaux « À suivre »
+        # sont calculés, juste à temps)
 
     # ------------------------------------------------------------ doublons
 
@@ -2181,8 +2213,8 @@ class MainWindow(QMainWindow):
         self._update_playlist_header()
         self.status.setText("Temps forts : dès le prochain enchaînement, sans couper les paroles"
                             if mode else "Temps forts désactivés : morceaux en entier")
-        if mode:
-            self.want_hl(self.shown_rows)
+        if mode and self.engine is not None:
+            self.want_hl(self._upcoming_rows(), urgent=True)
 
     def _on_seek(self, frac):
         eng = self.engine

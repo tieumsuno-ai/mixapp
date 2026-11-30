@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sqlite3
 import os
+import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 
 import librosa
@@ -340,10 +341,14 @@ def analyze_file(path: str) -> dict:
 
 def _worker(args):
     track_id, path = args
+    t0 = time.perf_counter()
     try:
         return track_id, analyze_file(path), None
     except Exception as e:  # fichier corrompu, format exotique…
         return track_id, None, f"{path}: {e}"
+    finally:
+        # souffler entre deux morceaux : l'analyse prend au plus ~2/3 d'un cœur
+        time.sleep(min(5.0, 0.5 * (time.perf_counter() - t0)))
 
 
 def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
@@ -362,7 +367,7 @@ def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
     kind = os.environ.get("MIXAPP_POOL", "thread")
     Pool = ThreadPoolExecutor if kind == "thread" else ProcessPoolExecutor
     if workers is None:
-        workers = max(1, min(3, (os.cpu_count() or 2) - 2))
+        workers = 1                       # un seul cœur : analyse plus lente, Mac fluide
     if kind == "thread":
         from . import qos
         pool_kw = {"initializer": qos.background}
@@ -374,6 +379,12 @@ def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
             track_id, res, err = fut.result()
             if err:
                 errors.append(err)
+                try:                    # ne pas réessayer en boucle : seulement si le fichier change
+                    conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?",
+                                 (mtimes[track_id], track_id))
+                    conn.commit()
+                except sqlite3.Error:
+                    pass
             else:
                 try:
                     conn.execute(

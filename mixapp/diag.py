@@ -127,6 +127,14 @@ def run(window, on_done=None):
                 f"auto_léger={getattr(deck, 'auto_light', '?')}")
         add(f"Analyse en cours={getattr(window, '_analysis_running', '?')} · "
             f"pochettes en ligne={window.settings.get('covers_online', True)}")
+        try:
+            n, ok, todo = window.conn.execute(
+                "SELECT count(*), count(bpm), sum(analyzed_mtime IS NULL OR analyzed_mtime != mtime) "
+                "FROM tracks").fetchone()
+            add(f"Bibliothèque : {n} morceaux · {ok} analysés · {todo or 0} à analyser · "
+                f"{len(window.settings.get('roots', []))} dossier(s) · temps forts={window.settings.get('highlights')}")
+        except Exception:
+            pass
         add("")
         add(f"PROCESSEUR : {cpu:.0f} % d'un cœur en moyenne sur {dt:.0f} s")
         add("")
@@ -150,11 +158,24 @@ def run(window, on_done=None):
         add("HORLOGES QT (déclenchements par seconde)")
         for k, n in paints.timers.most_common(12):
             add(f"  {n / dt:6.1f} /s  {k}")
-        out = _out_path()
-        try:
-            out.write_text("\n".join(L), encoding="utf-8")
-        except OSError:
-            out = None
+        text = "\n".join(L)
+        out = None
+        try:                                   # toujours dans le dossier de l'appli
+            from . import db
+            d = db.data_dir() / "diagnostics"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / time.strftime("diagnostic-%Y%m%d-%H%M%S.txt")).write_text(text, encoding="utf-8")
+            for old in sorted(d.glob("diagnostic-*.txt"))[:-5]:
+                old.unlink()
+            out = d
+        except Exception:
+            pass
+        try:                                   # et dans Téléchargements si macOS le permet
+            p = _out_path()
+            p.write_text(text, encoding="utf-8")
+            out = p
+        except Exception:
+            pass
         if on_done:
             on_done(out)
 
