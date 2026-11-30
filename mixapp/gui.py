@@ -304,6 +304,7 @@ class Bus(QObject):
     cover_ready = Signal(int, object)     # id du morceau, octets de l'image (ou None)
     info_ready = Signal(str, object)      # clé du morceau, infos (année, anecdote…)
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
+    prep = Signal(int, int, str)          # préparation : faits, total, état
 
 
 # ------------------------------------------------------------------ fenêtre principale
@@ -721,6 +722,7 @@ class MainWindow(QMainWindow):
         self.btn_next.clicked.connect(self.skip)
         self.btn_view.toggled.connect(self._on_view)
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
+        self._build_prep_banner()
         self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
         self._sc_diag.activated.connect(lambda: self.run_diagnostic())
         self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
@@ -1044,6 +1046,10 @@ class MainWindow(QMainWindow):
         outer.addWidget(area, 1)
         bottom = QHBoxLayout()
         add = QPushButton("Ajouter un dossier…")
+        prep_all = QPushButton("Tout préparer")
+        prep_all.setToolTip("Analyse complète de toute la bibliothèque, une fois pour toutes")
+        prep_all.setAutoDefault(False)
+        prep_all.clicked.connect(lambda: (self.prepare(None), dlg.accept()))
         clean = QPushButton()
         close = QPushButton("Fermer")
         close.setObjectName("primary")
@@ -1051,6 +1057,7 @@ class MainWindow(QMainWindow):
             b.setAutoDefault(False)
         close.setDefault(True)
         bottom.addWidget(add)
+        bottom.addWidget(prep_all)
         bottom.addStretch(1)
         bottom.addWidget(clean)
         bottom.addWidget(close)
@@ -1168,6 +1175,7 @@ class MainWindow(QMainWindow):
         folder = it.data(Qt.UserRole)
         menu = QMenu(self)
         a_play = menu.addAction("Lire cette playlist")
+        a_prep = menu.addAction("Préparer cette playlist (analyse complète)")
         a_show = menu.addAction("Afficher dans le Finder" if sys.platform == "darwin"
                                 else "Afficher dans l'Explorateur")
         menu.addSeparator()
@@ -1184,6 +1192,8 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
         elif act is a_rem:
             self.remove_playlist(folder)
+        elif act is a_prep:
+            self.prepare([folder])
 
     def eventFilter(self, obj, ev):
         # Espace / → dans les listes : ce sont les touches du lecteur (sinon la
@@ -1500,9 +1510,11 @@ class MainWindow(QMainWindow):
         self.playlist_list.blockSignals(True)
         self.playlist_list.clear()
         for pl in library.playlists(self.conn):
-            it = QListWidgetItem(f"{self._display_name(pl['folder'])}")
+            ready = self._folder_ready(pl["folder"])
+            it = QListWidgetItem(f"{self._display_name(pl['folder'])}" + ("   ✓" if ready else ""))
             it.setToolTip(f"{pl['count']} morceaux · {_fmt(pl['duration'])} · "
-                          f"{pl['analyzed']}/{pl['count']} analysés")
+                          f"{pl['analyzed']}/{pl['count']} analysés"
+                          + (" · prête pour la soirée" if ready else " · clic droit › Préparer"))
             it.setData(Qt.UserRole, pl["folder"])
             self.playlist_list.addItem(it)
             if keep and pl["folder"] == cur:
@@ -1866,6 +1878,7 @@ class MainWindow(QMainWindow):
         super().resizeEvent(e)
         self._set_compact(self._want_compact())
         self._place_version()
+        self._place_prep()
 
     def _place_version(self):
         lab = getattr(self, "version_label", None)
@@ -2133,15 +2146,7 @@ class MainWindow(QMainWindow):
             time.sleep(0.3)                          # laisser respirer l'interface entre deux morceaux
             qos.set_level("presse" if urgent else "fond")
             t_work = time.perf_counter()
-            try:
-                tr = load_track(r)
-                info = HL.find(tr)
-                vocal = None
-                if self.vocals_ok:
-                    vocal = HL.vocal_bars(self.vocal_map(tr), tr)
-                self._hl_store[k] = {"on": HL.window(tr, "on", info, vocal), "vocal": vocal is not None}
-            except Exception:
-                self._hl_store[k] = {}
+            self._compute_hl(r)
             dirty += 1
             with self._hl_lock:
                 self._hl_queued.discard(k)
@@ -2153,6 +2158,199 @@ class MainWindow(QMainWindow):
                 # (attente interrompue dès qu'un morceau « À suivre » est demandé)
                 self._hl_wake.clear()
                 self._hl_wake.wait(min(20.0, 1.5 * (time.perf_counter() - t_work)))
+
+    def _compute_hl(self, r):
+        """Passage « temps forts » d'un morceau (avec la carte du chant), gardé."""
+        from . import highlights as HL
+        from .transitions import load_track
+        k = self._hl_key(r)
+        try:
+            tr = load_track(r)
+            info = HL.find(tr)
+            vocal = None
+            if self.vocals_ok:
+                vocal = HL.vocal_bars(self.vocal_map(tr), tr)
+            self._hl_store[k] = {"on": HL.window(tr, "on", info, vocal), "vocal": vocal is not None}
+        except Exception:
+            self._hl_store[k] = {}
+
+    # ------------------------------------------------------------ préparation (une fois pour toutes)
+
+    def _row_ready(self, r):
+        if r["analyzed_mtime"] is None or r["analyzed_mtime"] != r["mtime"]:
+            return False
+        return r["bpm"] is None or self._hl_key(dict(r)) in self._hl_store
+
+    def _folder_ready(self, folder):
+        rows = self.conn.execute("SELECT path, mtime, bpm, analyzed_mtime FROM tracks WHERE folder=?",
+                                 (folder,)).fetchall()
+        return bool(rows) and all(self._row_ready(r) for r in rows)
+
+    def _is_playing(self):
+        e = self.engine
+        try:
+            return e is not None and not e.paused and e.cur is not None
+        except Exception:
+            return False
+
+    def prepare(self, folders=None):
+        """Analyse complète (tempo, tonalité, chant, temps forts) d'une ou de
+        plusieurs playlists, ou de toute la bibliothèque : à pleine vitesse, mais
+        en pause dès que la musique joue. Ce qui est fait est gardé pour toujours."""
+        if self._prep.get("running"):
+            if folders:
+                self._prep["folders"] = None if self._prep["folders"] is None else \
+                    sorted(set(self._prep["folders"]) | set(folders))
+            self._prep_banner.show()
+            return
+        if folders is None:
+            rows = self.conn.execute("SELECT * FROM tracks").fetchall()
+        else:
+            rows = [r for f in folders for r in library.playlist_tracks(self.conn, f)]
+        todo = [dict(r) for r in rows if not self._row_ready(r)]
+        if not todo:
+            self.status.setText("Déjà prêt : tout est analysé")
+            self.refresh_playlists(keep=True)
+            return
+        self._prep = {"running": True, "paused": False, "folders": folders, "t0": time.time(),
+                      "done": 0, "total": len(todo), "busy_s": 0.0}
+        self._prep_banner.show()
+        self._place_prep()
+        self._on_prep(0, len(todo), "")
+        threading.Thread(target=self._prep_run, args=(todo,), daemon=True, name="preparation").start()
+
+    def _prep_run(self, todo):
+        from concurrent.futures import ThreadPoolExecutor
+        from . import analysis, qos
+        workers = max(1, min(6, (os.cpu_count() or 2) - 2))
+        conn = db.connect(self.db_path)
+        lock = threading.Lock()
+        st = self._prep
+
+        def wait_turn():
+            while st["running"] and (st["paused"] or self._is_playing()):
+                self.bus.prep.emit(st["done"], st["total"],
+                                   "pause" if st["paused"] else "musique")
+                time.sleep(1.0)
+            return st["running"]
+
+        def one(r):
+            qos.set_level("presse")
+            if not wait_turn():
+                return
+            t0 = time.perf_counter()
+            if r["analyzed_mtime"] is None or r["analyzed_mtime"] != r["mtime"]:
+                try:
+                    res = analysis.analyze_file(r["path"])
+                    r.update(res)
+                    with lock:
+                        conn.execute(
+                            "UPDATE tracks SET bpm=?, first_beat=?, key_name=?, camelot=?, mix_in=?, "
+                            "intro_end=?, outro_start=?, energy=?, analyzed_mtime=? WHERE id=?",
+                            (res["bpm"], res["first_beat"], res["key_name"], res["camelot"],
+                             res["mix_in"], res["intro_end"], res["outro_start"], res["energy"],
+                             r["mtime"], r["id"]))
+                        conn.commit()
+                except Exception:
+                    with lock:
+                        conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (r["mtime"], r["id"]))
+                        conn.commit()
+                    r["bpm"] = None
+            if r.get("bpm") and self._hl_key(r) not in self._hl_store and wait_turn():
+                self._compute_hl(r)
+            with lock:
+                st["done"] += 1
+                st["busy_s"] += time.perf_counter() - t0
+            self.bus.prep.emit(st["done"], st["total"], "")
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(one, todo))
+        try:
+            self._hl_file.write_text(json.dumps(self._hl_store))
+        except Exception:
+            pass
+        conn.close()
+        st["running"] = False
+        self.bus.prep.emit(st["done"], st["total"], "fini")
+
+    def _build_prep_banner(self):
+        ban = QFrame(self)
+        ban.setObjectName("prep")
+        h = QHBoxLayout(ban)
+        h.setContentsMargins(16, 10, 12, 10)
+        h.setSpacing(14)
+        v = QVBoxLayout()
+        v.setSpacing(5)
+        self._prep_text = QLabel("")
+        self._prep_bar = QProgressBar()
+        self._prep_bar.setTextVisible(False)
+        self._prep_bar.setFixedHeight(6)
+        self._prep_note = QLabel("Tempo, tonalité, chant et temps forts : calculés une seule fois, puis gardés.")
+        self._prep_note.setObjectName("pnote")
+        v.addWidget(self._prep_text)
+        v.addWidget(self._prep_bar)
+        v.addWidget(self._prep_note)
+        h.addLayout(v, 1)
+        self._prep_pause = QPushButton("Pause")
+        hide = QPushButton("Masquer")
+        for b in (self._prep_pause, hide):
+            b.setAutoDefault(False)
+            h.addWidget(b)
+        self._prep_pause.clicked.connect(self._toggle_prep_pause)
+        hide.clicked.connect(ban.hide)
+        self._ss(ban, """QFrame#prep { background: #1f2229; border: 1px solid #6c8cff; border-radius: 12px; }
+            QFrame#prep QLabel { background: transparent; }
+            QLabel#pnote { color: #8a90a0; font-size: 12px; }
+            QProgressBar { background: #353a46; border: none; border-radius: 3px; }
+            QProgressBar::chunk { background: #6c8cff; border-radius: 3px; }""")
+        ban.hide()
+        self._prep_banner = ban
+        self._prep = {}
+        self.bus.prep.connect(self._on_prep)
+
+    def _place_prep(self):
+        b = getattr(self, "_prep_banner", None)
+        if b is None:
+            return
+        wdt = min(760, self.width() - 80)
+        b.resize(wdt, b.sizeHint().height())
+        b.move((self.width() - wdt) // 2 + 60, 62)
+        b.raise_()
+
+    def _toggle_prep_pause(self):
+        st = self._prep
+        if st.get("running"):
+            st["paused"] = not st["paused"]
+            self._prep_pause.setText("Reprendre" if st["paused"] else "Pause")
+            self._on_prep(st["done"], st["total"], "pause" if st["paused"] else "")
+
+    def _on_prep(self, done, total, state):
+        st = self._prep
+        self._prep_bar.setRange(0, max(1, total))
+        self._prep_bar.setValue(done)
+        nb = lambda n: f"{n:,}".replace(",", "\u202f")
+        if state == "fini":
+            self._prep_text.setText(f"<b>Préparation terminée</b> · {nb(done)} "
+                                    + ("morceaux prêts" if done > 1 else "morceau prêt") + " pour la soirée")
+            self._prep_pause.hide()
+            self.refresh_playlists(keep=True)
+            self.status.setText("Préparation terminée : plus aucun calcul lourd pendant la soirée")
+            QTimer.singleShot(8000, self._prep_banner.hide)
+            return
+        self._prep_pause.show()
+        if state == "musique":
+            extra = "en pause pendant la musique, reprend à l'arrêt"
+        elif state == "pause":
+            extra = "en pause"
+        else:
+            el = time.time() - st.get("t0", time.time())
+            left = (total - done) * el / done if done >= 3 else None
+            extra = (f"reste ≈ {max(1, round(left / 60))} min" if left is not None else "estimation…")
+        what = "la bibliothèque" if st.get("folders") is None else (
+            f"« {self._display_name(st['folders'][0])} »" if len(st["folders"]) == 1 else "les playlists")
+        self._prep_text.setText(f"<b>Préparation de {what}</b> · {nb(done)} / {nb(total)} morceaux · {extra}")
+        if done % 10 == 0:
+            self.refresh_playlists(keep=True)
 
     def mix_duration(self, rows, mode, first_index_plays_from_start=True):
         """Durée estimée d'une suite de morceaux dans le mix (s)."""
