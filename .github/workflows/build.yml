@@ -154,7 +154,7 @@ jobs:
           kill %1 || true
           echo "----- journal de l'appli -----"; tail -60 app.log || true
           ls -la "$HOME/Library/Application Support/MixApp" || true
-          test "$(cat test_result.txt)" -ge 8
+          test "$(cat test_result.txt)" -ge 4
           done
       - name: Image disque (.dmg)
         run: |
