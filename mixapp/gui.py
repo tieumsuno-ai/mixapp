@@ -974,14 +974,26 @@ class MainWindow(QMainWindow):
                 roots[:] = [r for r in roots if Path(d) not in Path(r).parents]
                 roots.append(d)
                 added.append(d)
+        # ajouter à nouveau un dossier = remettre les playlists retirées qu'il contient
+        rem = self.settings.get("removed", [])
+        back = [f for f in rem for d in dirs
+                if Path(f) == Path(d).resolve() or Path(d).resolve() in Path(f).parents]
+        if back:
+            self.settings["removed"] = [f for f in rem if f not in back]
         save_settings(self.settings)
-        if self.observer is not None and added:
+        if self.observer is not None and (added or back):
             try:
                 self.observer.stop()
             except Exception:
                 pass
             self.observer = None
-        self.status.setText(f"Ajout de {len(added)} dossier(s)…" if added else "Dossier déjà dans la bibliothèque")
+        if added:
+            self.status.setText(f"Ajout de {len(added)} dossier(s)…")
+        elif back:
+            self.status.setText(f"{len(back)} playlist{'s' if len(back) > 1 else ''} remise"
+                                f"{'s' if len(back) > 1 else ''} : nouvelle analyse en cours…")
+        else:
+            self.status.setText("Dossier déjà dans la bibliothèque")
         self.start_library_tasks()
 
     # ------------------------------------------------------------ dossiers et playlists retirées
