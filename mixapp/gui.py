@@ -2356,9 +2356,13 @@ class MainWindow(QMainWindow):
 
     def _compute_hl(self, r):
         """Passage « temps forts » d'un morceau (avec la carte du chant), gardé."""
+        from . import analysis
         from . import highlights as HL
         from .transitions import load_track
         k = self._hl_key(r)
+        if (r.get("duration") or 0) > analysis.MAX_ANALYSIS_S:
+            self._hl_store[k] = {}               # plus de 10 minutes : joué tel quel
+            return
         try:
             tr = load_track(r)
             info = HL.find(tr)
@@ -2443,6 +2447,13 @@ class MainWindow(QMainWindow):
             if not wait_turn():
                 return
             t0 = time.perf_counter()
+            if (r.get("duration") or 0) > analysis.MAX_ANALYSIS_S:
+                with lock:                       # plus de 10 minutes : pas d'analyse
+                    conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (r["mtime"], r["id"]))
+                    conn.commit()
+                    st["done"] += 1
+                self.bus.prep.emit(st["done"], st["total"], "")
+                return
             if r["analyzed_mtime"] is None or r["analyzed_mtime"] != r["mtime"]:
                 try:
                     res = analysis.analyze_file(r["path"])
@@ -2584,6 +2595,8 @@ class MainWindow(QMainWindow):
         """Carte du chant d'un morceau (calculée une fois, puis gardée sur disque)."""
         from . import vocals as V
         r = track.row.get("_base") or track.row
+        if (r.get("duration") or 0) > 600:        # plus de 10 minutes : pas de détection du chant
+            return None
         key = self._hl_key(r)
         a = self.vocal_cache.get(key)
         if a is None and not compute:
@@ -2746,6 +2759,10 @@ class MainWindow(QMainWindow):
                                      "mtime=:mtime WHERE path=:path", vals)
                         vals["id"] = row["id"]
                     db.fts_upsert(conn, vals)
+                    conn.commit()
+                    row = conn.execute("SELECT * FROM tracks WHERE path=?", (str(f),)).fetchone()
+                if row["analyzed_mtime"] != row["mtime"] and (row["duration"] or 0) > analysis.MAX_ANALYSIS_S:
+                    conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (row["mtime"], row["id"]))
                     conn.commit()
                     row = conn.execute("SELECT * FROM tracks WHERE path=?", (str(f),)).fetchone()
                 if row["analyzed_mtime"] != row["mtime"]:

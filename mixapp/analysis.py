@@ -351,11 +351,21 @@ def _worker(args):
         time.sleep(min(5.0, 0.5 * (time.perf_counter() - t0)))
 
 
+MAX_ANALYSIS_S = 600          # au-delà de 10 minutes, pas d'analyse (lecture simple, fondu)
+
+
 def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
                     force: bool = False, progress=None, should_stop=None) -> list[str]:
     """Analyse en parallèle tous les morceaux nouveaux ou modifiés."""
     where = "" if force else "WHERE analyzed_mtime IS NULL OR analyzed_mtime != mtime"
-    todo = conn.execute(f"SELECT id, path, mtime FROM tracks {where}").fetchall()
+    todo = conn.execute(f"SELECT id, path, mtime, duration FROM tracks {where}").fetchall()
+    # morceaux de plus de 10 minutes (mixes, concerts…) : jamais analysés
+    long_ = [r for r in todo if (r["duration"] or 0) > MAX_ANALYSIS_S]
+    for r in long_:
+        conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (r["mtime"], r["id"]))
+    if long_:
+        conn.commit()
+    todo = [r for r in todo if (r["duration"] or 0) <= MAX_ANALYSIS_S]
     mtimes = {r["id"]: r["mtime"] for r in todo}
     errors = []
     if not todo:
