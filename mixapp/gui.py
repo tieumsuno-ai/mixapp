@@ -1460,7 +1460,8 @@ class MainWindow(QMainWindow):
                     paths = [r[0] for r in conn.execute("SELECT path FROM tracks")]
                     self.logos = covers.logo_hashes(paths)
                     analysis.analyze_library(
-                        conn, progress=lambda d, t: self.bus.analysis_progress.emit(d, t))
+                        conn, progress=lambda d, t: self.bus.analysis_progress.emit(d, t),
+                        should_stop=lambda: bool(self._prep.get("running")))
                     conn.close()
                     self.bus.library_changed.emit()
                     if not self._analysis_again:
@@ -1473,6 +1474,8 @@ class MainWindow(QMainWindow):
         threading.Thread(target=work, daemon=True).start()
 
     def _on_analysis_progress(self, done, total):
+        if self._prep.get("running"):
+            return                          # la préparation affiche sa propre progression
         if total == 0:
             n = self.conn.execute("SELECT COUNT(*) FROM tracks").fetchone()[0]
             self.status.setText(f"{n} morceaux · bibliothèque à jour")
@@ -2416,7 +2419,7 @@ class MainWindow(QMainWindow):
         from concurrent.futures import ThreadPoolExecutor
         from . import analysis, qos
         workers = max(1, min(6, (os.cpu_count() or 2) - 2))
-        conn = db.connect(self.db_path)
+        conn = db.connect(self.db_path, shared=True)
         lock = threading.Lock()
         st = self._prep
 
@@ -2428,6 +2431,15 @@ class MainWindow(QMainWindow):
             return st["running"]
 
         def one(r):
+            try:
+                one_track(r)
+            except Exception as e:
+                self.bus.log.emit(f"⚠ préparation de {Path(r['path']).name} : {e}")
+                with lock:
+                    st["done"] += 1
+                self.bus.prep.emit(st["done"], st["total"], "")
+
+        def one_track(r):
             qos.set_level("presse")
             if not wait_turn():
                 return
@@ -2529,6 +2541,7 @@ class MainWindow(QMainWindow):
             self.refresh_playlists(keep=True)
             self.status.setText("Préparation terminée : plus aucun calcul lourd pendant la soirée")
             QTimer.singleShot(8000, self._prep_banner.hide)
+            self.start_library_tasks()
             return
         self._prep_pause.show()
         if state == "musique":
@@ -2538,11 +2551,13 @@ class MainWindow(QMainWindow):
         else:
             el = time.time() - st.get("t0", time.time())
             left = (total - done) * el / done if done >= 3 else None
-            extra = (f"reste ≈ {max(1, round(left / 60))} min" if left is not None else "estimation…")
+            extra = (f"reste ≈ {max(1, round(left / 60))} min" if left is not None
+                     else "premiers morceaux en cours, estimation du temps…")
         what = "de la bibliothèque" if st.get("folders") is None else (
             f"de « {self._display_name(st['folders'][0])} »" if len(st["folders"]) == 1
             else f"des {len(st['folders'])} playlists")
         self._prep_text.setText(f"<b>Préparation {what}</b> · {nb(done)} / {nb(total)} morceaux · {extra}")
+        self.status.setText(f"Préparation : {nb(done)} / {nb(total)} morceaux · {extra}")
         if done % 10 == 0:
             self.refresh_playlists(keep=True)
 

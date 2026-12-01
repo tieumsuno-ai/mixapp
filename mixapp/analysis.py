@@ -352,7 +352,7 @@ def _worker(args):
 
 
 def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
-                    force: bool = False, progress=None) -> list[str]:
+                    force: bool = False, progress=None, should_stop=None) -> list[str]:
     """Analyse en parallèle tous les morceaux nouveaux ou modifiés."""
     where = "" if force else "WHERE analyzed_mtime IS NULL OR analyzed_mtime != mtime"
     todo = conn.execute(f"SELECT id, path, mtime FROM tracks {where}").fetchall()
@@ -376,6 +376,11 @@ def analyze_library(conn: sqlite3.Connection, workers: int | None = None,
     with Pool(max_workers=workers, **pool_kw) as pool:
         futures = [pool.submit(_worker, (r["id"], r["path"])) for r in todo]
         for done, fut in enumerate(as_completed(futures), 1):
+            if should_stop is not None and should_stop():
+                # la « préparation » prend le relais (plus vite, sur plusieurs cœurs)
+                for f in futures:
+                    f.cancel()
+                break
             track_id, res, err = fut.result()
             if err:
                 errors.append(err)

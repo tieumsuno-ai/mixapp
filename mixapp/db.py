@@ -62,11 +62,12 @@ def data_dir() -> Path:
     return d
 
 
-def connect(path: str | Path | None = None) -> sqlite3.Connection:
+def connect(path: str | Path | None = None, shared: bool = False) -> sqlite3.Connection:
+    """`shared` : connexion utilisée par plusieurs fils (toujours sous un verrou)."""
     db_path = Path(path) if path else data_dir() / "library.db"
     # timeout : si la base est momentanément occupée par un autre fil (analyse
     # en arrière-plan pendant une recherche…), on attend au lieu d'échouer.
-    conn = sqlite3.connect(db_path, timeout=30)
+    conn = sqlite3.connect(db_path, timeout=30, check_same_thread=not shared)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
