@@ -4341,13 +4341,32 @@ function vignetteMaison(g, ty) {
 // « en cours depuis … » quand on ne connaît ni durée ni position : compté depuis que l'écran voit cette lecture
 var ecDepuis = { cle: "", t0: 0 };
 // image personnelle pour une appli sans image (réglage vignettes dans config.js, fichier à côté de la page sur le NAS)
-// ex. vignettes: { "Netflix": "netflix.png", "YouTube": "youtube.png", "iPlay TV": "iplaytv.png" } — reconnu par le nom de l'appli ou le titre
+// ex. vignettes: { "Netflix": ["netflix.png", "netflix2.png"], "YouTube": "youtube.png" } (une liste = une image au hasard chaque heure) — reconnu par le nom de l'appli ou le titre
+// une image au hasard par heure : les images sont mélangées par série (chacune passe une fois), jamais la même deux heures de suite
+function imageHeure(n) {
+  if (n < 2) return 0;
+  if (n === 2) return Math.floor(new Date().getTime() / 3600000) % 2;   // deux images : on alterne chaque heure
+  function permu(bloc) {
+    var r = enHasard(bloc * 2654435761 % 2147483647 + 1), l = [], i, j, x;
+    for (i = 0; i < n; i++) l.push(i);
+    r(); r();
+    for (i = n - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = l[i]; l[i] = l[j]; l[j] = x; }
+    return l;
+  }
+  var h = Math.floor(new Date().getTime() / 3600000), b = Math.floor(h / n), p = permu(b), q = permu(b - 1), x;
+  if (p[0] === q[n - 1]) { x = p[0]; p[0] = p[1]; p[1] = x; }
+  return p[h % n];
+}
 function imagePerso(g) {
   // comparaison sans majuscules, espaces ni ponctuation : « iPlay TV » = « iPlayTV » = « IPLAY-TV »
   function net(x) { return String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
   var v = CONFIG.vignettes, t = net(g && g.titre), a = net(g && g.appli);
   if (!v || !(t || a)) return "";
-  for (var k in v) if (v.hasOwnProperty(k) && net(k) && (net(k) === a || net(k) === t)) return v[k];
+  for (var k in v) if (v.hasOwnProperty(k) && net(k) && (net(k) === a || net(k) === t)) {
+    // plusieurs images possibles : ["netflix.png", "netflix2.png"] → une au hasard, qui reste une heure (jamais la même deux heures de suite)
+    if (v[k] && typeof v[k] === "object" && v[k].length) return v[k][imageHeure(v[k].length)];
+    return v[k];
+  }
   return "";
 }
 function imageScene(g) { return imagePerso(g) || imageEcoute(g); }   // l'image choisie dans config.js passe en premier
