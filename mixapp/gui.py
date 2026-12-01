@@ -968,16 +968,16 @@ class MainWindow(QMainWindow):
         added = []
         for d in dirs:
             d = str(Path(d).resolve())
-            inside = any(Path(d) == Path(r) or Path(r) in Path(d).parents for r in roots)
+            inside = any(library.under(d, r) for r in roots)
             if not inside:
                 # un dossier parent remplace ses sous-dossiers déjà ajoutés
-                roots[:] = [r for r in roots if Path(d) not in Path(r).parents]
+                roots[:] = [r for r in roots if not library.under(r, d, strict=True)]
                 roots.append(d)
                 added.append(d)
         # ajouter à nouveau un dossier = remettre les playlists retirées qu'il contient
         rem = self.settings.get("removed", [])
         back = [f for f in rem for d in dirs
-                if Path(f) == Path(d).resolve() or Path(d).resolve() in Path(f).parents]
+                if library.under(f, Path(d).resolve())]
         if back:
             self.settings["removed"] = [f for f in rem if f not in back]
         save_settings(self.settings)
@@ -1076,13 +1076,13 @@ class MainWindow(QMainWindow):
             pass
         hidden = self.settings.get("hidden", {})
         for f in list(hidden):
-            if Path(f) == Path(folder) or (recursive and Path(folder) in Path(f).parents):
+            if library.nfc(f) == library.nfc(folder) or (recursive and library.under(f, folder, strict=True)):
                 hidden.pop(f, None)
         return gone
 
     def _after_forget(self, folders):
         if self.current_folder and any(
-                Path(self.current_folder) == Path(f) or Path(f) in Path(self.current_folder).parents
+                library.under(self.current_folder, f)
                 for f in folders):
             self.current_folder = None
             self._fill_table([], False)
@@ -1178,7 +1178,7 @@ class MainWindow(QMainWindow):
         if root in roots:
             roots.remove(root)
         self.settings["removed"] = [f for f in self.settings.get("removed", [])
-                                    if not (Path(root) == Path(f) or Path(root) in Path(f).parents)]
+                                    if not library.under(f, root)]
         self._forget(root, recursive=True)
         self._restart_watch()
         self._after_forget([root])
@@ -1188,7 +1188,7 @@ class MainWindow(QMainWindow):
     def _root_stats(self, root):
         rows = self.conn.execute("SELECT folder FROM tracks").fetchall()
         r = Path(root)
-        folders = [Path(x[0]) for x in rows if Path(x[0]) == r or r in Path(x[0]).parents]
+        folders = [library.nfc(x[0]) for x in rows if library.under(x[0], r)]
         return len(set(folders)), len(folders)
 
     def show_folders(self):
@@ -1701,10 +1701,9 @@ class MainWindow(QMainWindow):
         cur = self.current_folder
         self.playlist_list.blockSignals(True)
         self.playlist_list.clear()
-        roots = [Path(r) for r in self.settings.get("roots", [])]
+        external = {library.nfc(f) for f in self.settings.get("external", [])}
         for pl in library.playlists(self.conn):
-            pf = Path(pl["folder"])
-            if roots and not any(pf == r or r in pf.parents for r in roots):
+            if library.nfc(pl["folder"]) in external:
                 continue                    # morceaux glissés d'ailleurs : pas une playlist
             ready = self._folder_ready(pl["folder"])
             it = QListWidgetItem(f"{self._display_name(pl['folder'])}" + ("   ✓" if ready else ""))
@@ -2732,6 +2731,11 @@ class MainWindow(QMainWindow):
                     tags = library.read_tags(f)
                     vals = dict(path=str(f), folder=str(f.parent), filename=f.name, mtime=st.st_mtime, **tags)
                     if row is None:
+                        if not any(library.under(f.parent, r) for r in self.settings.get("roots", [])):
+                            ext = self.settings.setdefault("external", [])
+                            if str(f.parent) not in ext:
+                                ext.append(str(f.parent))
+                                save_settings(self.settings)
                         cur = conn.execute(
                             "INSERT INTO tracks(path, folder, filename, title, artist, album, genre, "
                             "year, track_no, duration, mtime) VALUES (:path, :folder, :filename, :title, "

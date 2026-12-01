@@ -135,6 +135,16 @@ def run(window, on_done=None):
                 f"{len(window.settings.get('roots', []))} dossier(s) · temps forts={window.settings.get('highlights')}")
         except Exception:
             pass
+        try:
+            add(f"Dossiers de musique : {window.settings.get('roots')}")
+            add(f"Playlists retirées : {len(window.settings.get('removed', []))} · "
+                f"dossiers glissés hors bibliothèque : {window.settings.get('external', [])}")
+            fol = [r[0] for r in window.conn.execute("SELECT DISTINCT folder FROM tracks LIMIT 5")]
+            add(f"Exemples de dossiers en base : {fol}")
+            add(f"Playlists affichées : {window.playlist_list.count()} · "
+                f"préparation en cours={bool(getattr(window, '_prep', {}).get('running'))}")
+        except Exception:
+            pass
         add("")
         add(f"PROCESSEUR : {cpu:.0f} % d'un cœur en moyenne sur {dt:.0f} s")
         add("")
