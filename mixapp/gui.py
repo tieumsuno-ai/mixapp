@@ -1702,10 +1702,19 @@ class MainWindow(QMainWindow):
         self.playlist_list.blockSignals(True)
         self.playlist_list.clear()
         external = {library.nfc(f) for f in self.settings.get("external", [])}
-        for pl in library.playlists(self.conn):
+        try:
+            pls = library.playlists(self.conn)
+        except Exception:
+            sys.excepthook(*sys.exc_info())
+            pls = []
+        for pl in pls:
             if library.nfc(pl["folder"]) in external:
                 continue                    # morceaux glissés d'ailleurs : pas une playlist
-            ready = self._folder_ready(pl["folder"])
+            try:
+                ready = self._folder_ready(pl["folder"])
+            except Exception:
+                sys.excepthook(*sys.exc_info())
+                ready = False
             it = QListWidgetItem(f"{self._display_name(pl['folder'])}" + ("   ✓" if ready else ""))
             it.setToolTip(f"{pl['count']} morceaux · {_fmt(pl['duration'])} · "
                           f"{pl['analyzed']}/{pl['count']} analysés"
@@ -3180,7 +3189,38 @@ class _TooltipDelay(QProxyStyle):
         return super().styleHint(hint, option, widget, data)
 
 
+def _install_error_log():
+    """Toute erreur inattendue est notée (dossier de l'appli + Téléchargements),
+    pour pouvoir la corriger sans deviner."""
+    import traceback
+
+    def write(text):
+        stamp = time.strftime("%d/%m/%Y %H:%M:%S")
+        try:
+            from . import __version__
+        except Exception:
+            __version__ = "?"
+        block = f"\n=== {stamp} · MixApp {__version__} ===\n{text}"
+        for d in (db.data_dir(), Path.home() / "Downloads"):
+            try:
+                f = d / ("erreurs.log" if d == db.data_dir() else "MixApp-erreurs.txt")
+                old = f.read_text("utf-8")[-200_000:] if f.exists() else ""
+                f.write_text(old + block, encoding="utf-8")
+            except Exception:
+                pass
+
+    def hook(t, v, tb):
+        write("".join(traceback.format_exception(t, v, tb)))
+        sys.__excepthook__(t, v, tb)
+
+    sys.excepthook = hook
+    threading.excepthook = lambda a: write(f"[fil {a.thread.name if a.thread else '?'}]\n"
+                                           + "".join(traceback.format_exception(a.exc_type, a.exc_value,
+                                                                                a.exc_traceback)))
+
+
 def main(argv=None):
+    _install_error_log()
     # le fil audio récupère la main plus vite quand l'analyse tourne en fond (anti-craquements)
     sys.setswitchinterval(0.001)
     app = QApplication(sys.argv if argv is None else argv)
