@@ -562,7 +562,7 @@
     -webkit-animation: bl2-entre 0.95s cubic-bezier(0.2, 1.5, 0.45, 1) both; animation: bl2-entre 0.95s cubic-bezier(0.2, 1.5, 0.45, 1) both; }
   .bl2-rot { height: 100%; }
   .bl2-lutin img { display: block; height: 100%; width: auto; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%;
-    -webkit-animation: bl2-respire 2.4s ease-in-out infinite; animation: bl2-respire 2.4s ease-in-out infinite; }
+    -webkit-animation: bl2-respire 2.4s ease-in-out 4; animation: bl2-respire 2.4s ease-in-out 4; }   /* quelques respirations seulement (batterie) */
   .bl2.haut .bl2-voile { top: 0; bottom: auto; background: -webkit-linear-gradient(bottom, rgba(6,8,16,0), rgba(6,8,16,0.88) 62%); background: linear-gradient(to top, rgba(6,8,16,0), rgba(6,8,16,0.88) 62%); }
   .bl2.haut .bl2-titre { top: 6vh; bottom: auto; }
   .bl2.haut .bl2-lutin { height: 68vh; }
@@ -1362,7 +1362,7 @@ var CONFIG_DEFAUT = {
   collecte: [], equipe: null, anniversaires: [], evenements: [],
   urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
   vignettes: {},
-  blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 2 min (blaguesMinutes), de 7 h au soir
+  blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 10 min (blaguesMinutes), de 7 h au soir
   enigme: null,          // énigme du jour pour enfant, ex. { prenom: "Zoé", max: 50 } (max = plus grand nombre connu)         // images personnelles pour « En cours de lecture », ex. { "Netflix": "netflix.png" }
   refonte: true          // nouveau style sombre ; refonte: false dans config.js pour revenir à l'ancien
 };
@@ -3470,7 +3470,7 @@ function sapinSVG(yeux) {
     '<path d="M50 2 L53.5 10 L62 10.5 L55.5 16 L57.5 24 L50 19.5 L42.5 24 L44.5 16 L38 10.5 L46.5 10 Z" fill="#ffd34d"/></svg>';
 }
 /* ===== Blagues du lutin farceur (1er – 24 décembre) =====
-   Chaque jour à 7 h, une nouvelle blague plein écran, animée ; elle revient toutes les 2 minutes jusqu'au soir (mode calme à 22 h).
+   Chaque jour à 7 h, une nouvelle blague plein écran, animée ; elle revient toutes les 10 minutes jusqu'au soir (mode calme à 22 h).
    Pas pendant un match en direct ni pendant une lecture (film, musique) ; un toucher l'arrête. Réglage : blaguesLutin: false pour couper. */
 var blague = null, derniereBlague = 0, blagueTimers = [];
 function blTimer(f, ms) { blagueTimers.push(setTimeout(function () { try { f(); } catch (e) {} }, ms)); }
@@ -3735,7 +3735,7 @@ function blagueTick() {
   // la blague passe aussi par-dessus la lecture en cours (film, musique) ; l'écran « En écoute » revient juste après
   if (t - dernierToucher < 60000) return;                                                                      // quelqu'un utilise l'écran
   if (diapoScene === "enigme" && el("diaporama").className === "on") return;                                 // l'énigme de Zoé est à l'écran
-  if (t - derniereBlague < (CONFIG.blaguesMinutes || 2) * 60000) return;
+  if (t - derniereBlague < (CONFIG.blaguesMinutes || 10) * 60000) return;
   lancerBlague(jn);
 }
 setInterval(function () { try { blagueTick(); } catch (e) {} }, 3000);
