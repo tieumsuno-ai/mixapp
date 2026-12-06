@@ -62,6 +62,28 @@ def maj_page():
         log("Mise à jour de la page impossible :", repr(e))
 
 
+# images du lutin farceur (blagues de décembre) : copiées une fois à côté de la page, puis à chaque redémarrage
+LUTIN = ["coucou", "danse", "grimace", "boude", "coupable"]
+lutin_fait = False
+
+
+def maj_lutin():
+    global lutin_fait
+    if lutin_fait:
+        return
+    try:
+        os.makedirs(os.path.join(WEB, "lutin"), exist_ok=True)
+        for n in LUTIN:
+            with urllib.request.urlopen(DEPOT + "lutin/%s.png" % n, timeout=30) as r:
+                d = r.read()
+            if d[:8] == b"\x89PNG\r\n\x1a\n":
+                ecrire("lutin/%s.png" % n, d)
+        lutin_fait = True
+        log("Images du lutin à jour")
+    except Exception as e:
+        log("Images du lutin impossibles à récupérer :", repr(e))
+
+
 # ---------- 2 bis. Actualités des mairies (flux RSS des sites officiels) ----------
 ACTUS = [x.strip() for x in os.environ.get("ACTUS", "").split(",") if x.strip()]   # « Nom=https://site/feed/ »
 ACTUS_HEURE = int(os.environ.get("ACTUS_HEURE", "6"))   # une seule lecture par jour, à partir de 6 h
@@ -1857,6 +1879,7 @@ if SONOS or TYDOM:
         log("API Sonos impossible :", repr(e))
 while True:
     maj_page()
+    maj_lutin()
     if ACTUS and actus_a_faire():
         maj_actus()
     if AGENDA_ICS:
