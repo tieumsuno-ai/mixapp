@@ -3732,7 +3732,7 @@ function blagueTick() {
   prechargerLutin();
   if (n.getHours() < 7 || document.body.className.indexOf("calme") >= 0 || n.getHours() >= (CONFIG.attenuerDebut || 22)) return;
   if (typeof footDirect !== "undefined" && footDirect && footDirect.etat === "in" && !matchReduit) return;   // le match passe avant
-  if (ecouteEnCours()) return;                                                                                 // un film ou une musique aussi
+  // la blague passe aussi par-dessus la lecture en cours (film, musique) ; l'écran « En écoute » revient juste après
   if (t - dernierToucher < 60000) return;                                                                      // quelqu'un utilise l'écran
   if (diapoScene === "enigme" && el("diaporama").className === "on") return;                                 // l'énigme de Zoé est à l'écran
   if (t - derniereBlague < (CONFIG.blaguesMinutes || 2) * 60000) return;
