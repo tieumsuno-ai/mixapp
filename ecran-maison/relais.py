@@ -1059,6 +1059,67 @@ def secondes(t):
         return 0
 
 
+# Radio : Sonos ne donne que le logo de la station. On cherche la pochette de la chanson (« Artiste - Titre »)
+# dans le catalogue public d'iTunes, puis de Deezer en secours. Une seule recherche par chanson, en arrière-plan, gardée en mémoire.
+POCHETTES = {}            # clé -> url ("" si rien trouvé)
+pochettes_en_cours = set()
+
+
+def _norm(x):
+    x = unicodedata.normalize("NFKD", x or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", re.sub(r"\(.*?\)|\[.*?\]|feat\..*|ft\..*", " ", x)).strip()
+
+
+def _correspond(artiste, titre, a2, t2):
+    a, t, a2, t2 = _norm(artiste), _norm(titre), _norm(a2), _norm(t2)
+    if not a or not t or not a2 or not t2:
+        return False
+    mots_a = [m for m in a.split() if len(m) > 2] or a.split()
+    artiste_ok = a in a2 or a2 in a or any(m in a2.split() for m in mots_a)
+    titre_ok = t in t2 or t2 in t or t.split()[0] == t2.split()[0]
+    return artiste_ok and titre_ok
+
+
+def _chercher_pochette(cle, artiste, titre):
+    url = ""
+    try:
+        q = urllib.parse.urlencode({"term": artiste + " " + titre, "entity": "song", "limit": 8, "country": "FR"})
+        with urllib.request.urlopen("https://itunes.apple.com/search?" + q, timeout=10) as r:
+            for x in json.loads(r.read().decode("utf-8", "replace")).get("results", []):
+                if x.get("artworkUrl100") and _correspond(artiste, titre, x.get("artistName"), x.get("trackName")):
+                    url = x["artworkUrl100"].replace("100x100bb", "600x600bb")
+                    break
+    except Exception as e:
+        log("Pochette iTunes impossible :", repr(e))
+    if not url:
+        try:
+            q = urllib.parse.urlencode({"q": 'artist:"%s" track:"%s"' % (artiste, titre), "limit": 8})
+            with urllib.request.urlopen("https://api.deezer.com/search?" + q, timeout=10) as r:
+                for x in json.loads(r.read().decode("utf-8", "replace")).get("data", []):
+                    alb = x.get("album") or {}
+                    if alb.get("cover_xl") and _correspond(artiste, titre, (x.get("artist") or {}).get("name"), x.get("title")):
+                        url = alb["cover_xl"]
+                        break
+        except Exception as e:
+            log("Pochette Deezer impossible :", repr(e))
+    if len(POCHETTES) > 500:
+        POCHETTES.clear()
+    POCHETTES[cle] = url
+    pochettes_en_cours.discard(cle)
+
+
+def pochette_chanson(artiste, titre):
+    if not artiste or not titre or len(titre) > 120:
+        return ""
+    cle = _norm(artiste) + "|" + _norm(titre)
+    if cle in POCHETTES:
+        return POCHETTES[cle]
+    if cle not in pochettes_en_cours:
+        pochettes_en_cours.add(cle)
+        threading.Thread(target=_chercher_pochette, args=(cle, artiste, titre), daemon=True).start()
+    return ""
+
+
 def etat_groupe(g):
     ip = g["ip"]
     e = {"id": g["id"], "nom": g["nom"], "etat": "?", "titre": "", "artiste": "", "album": "",
@@ -1081,6 +1142,10 @@ def etat_groupe(g):
         uri = (champ(pi, "TrackURI") or "").lower()       # d'où vient le son : sert à l'écran « En écoute »
         e["source"] = ("airplay" if "airplay" in uri else "tv" if "htastream" in uri else "spotify" if "spotify" in uri else
                        "radio" if ("sonosapi-stream" in uri or "mp3radio" in uri or "x-sonosapi-hls" in uri) else "")
+        if e["source"] == "radio" and flux and " - " in flux:       # radio : pochette de la chanson en cours
+            pc = pochette_chanson(e["artiste"], e["titre"])
+            if pc:
+                e["logo_radio"], e["pochette"] = e["pochette"], pc
         e["volume"] = int(champ(soap(ip, GRC, "GetGroupVolume", {"InstanceID": 0}), "CurrentVolume") or 0)
         if APPLETV:
             atv_position(e)
