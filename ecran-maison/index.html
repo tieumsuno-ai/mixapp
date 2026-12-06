@@ -546,6 +546,45 @@
   @keyframes bl-monte { from { transform: translateY(0) rotate(-10deg); } to { transform: translateY(-125vh) rotate(15deg); } }
   body.blague .bl-cible { transition: transform 2.2s ease-in-out; }
   body.blague #pages .bl-cible, body.blague #pages .bl-cible * { -webkit-animation-play-state: running !important; animation-play-state: running !important; }   /* une blague passe avant le gel des animations */
+  /* Lutin « film d'animation » des blagues */
+  .bl2 { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 6; pointer-events: none; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Inter Display", Inter, Arial, sans-serif; }
+  .bl2-voile { position: absolute; left: 0; right: 0; bottom: 0; height: 72%; background: -webkit-linear-gradient(top, rgba(6,8,16,0), rgba(6,8,16,0.9) 62%); background: linear-gradient(rgba(6,8,16,0), rgba(6,8,16,0.9) 62%);
+    -webkit-animation: bl2-fondu 0.6s both; animation: bl2-fondu 0.6s both; }
+  .bl2-titre { position: absolute; left: 5vw; right: 45vw; bottom: 8vh; z-index: 3; }
+  .bl2-mega { font-size: 19vh; font-weight: 900; letter-spacing: -0.055em; line-height: 0.88; color: #fff; text-shadow: 0 1vh 4vh rgba(0,0,0,0.5); overflow: hidden;
+    -webkit-animation: bl2-slam 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both; animation: bl2-slam 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+  .bl2-sous { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-top: 2.6vh;
+    font-size: 4.2vh; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: #fff; text-shadow: 0 0.4vh 1.6vh rgba(0,0,0,0.6);
+    -webkit-animation: bl2-monte 0.6s ease-out both; animation: bl2-monte 0.6s ease-out both; }
+  .bl2-bonnet { -webkit-flex-shrink: 0; flex-shrink: 0; width: 7vh; height: 7vh; margin-right: 1.4vw; }
+  .bl2-lutin { position: absolute; right: -6vw; bottom: -5vh; height: 82vh; z-index: 2;
+    -webkit-filter: drop-shadow(0 4vh 5vh rgba(0,0,0,0.55)); filter: drop-shadow(0 4vh 5vh rgba(0,0,0,0.55));
+    -webkit-animation: bl2-entre 0.95s cubic-bezier(0.2, 1.5, 0.45, 1) both; animation: bl2-entre 0.95s cubic-bezier(0.2, 1.5, 0.45, 1) both; }
+  .bl2-rot { height: 100%; }
+  .bl2-lutin img { display: block; height: 100%; width: auto; -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%;
+    -webkit-animation: bl2-respire 2.4s ease-in-out infinite; animation: bl2-respire 2.4s ease-in-out infinite; }
+  .bl2.haut .bl2-voile { top: 0; bottom: auto; background: -webkit-linear-gradient(bottom, rgba(6,8,16,0), rgba(6,8,16,0.88) 62%); background: linear-gradient(to top, rgba(6,8,16,0), rgba(6,8,16,0.88) 62%); }
+  .bl2.haut .bl2-titre { top: 6vh; bottom: auto; }
+  .bl2.haut .bl2-lutin { height: 68vh; }
+  .bl2.pendu .bl2-lutin { top: -8vh; bottom: auto; height: 70vh; }
+  .bl2.pendu .bl2-rot { -webkit-transform: rotate(180deg); transform: rotate(180deg); }
+  .bl2.centre .bl2-titre { left: 5vw; right: 5vw; top: 6vh; bottom: auto; text-align: center; }
+  .bl2.centre .bl2-sous { -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  .bl2.centre .bl2-voile { top: 0; bottom: auto; height: 55%; background: -webkit-linear-gradient(bottom, rgba(6,8,16,0), rgba(6,8,16,0.85) 60%); background: linear-gradient(to top, rgba(6,8,16,0), rgba(6,8,16,0.85) 60%); }
+  .bl2.centre .bl2-lutin { left: 0; right: 0; height: 62vh; text-align: center; }
+  .bl2.centre .bl2-lutin img { display: inline-block; }
+  .bl2.sans-mot .bl2-voile { height: 40%; }
+  .bl2.sans-mot .bl2-sous { font-size: 4.8vh; }
+  @-webkit-keyframes bl2-fondu { from { opacity: 0; } to { opacity: 1; } } @keyframes bl2-fondu { from { opacity: 0; } to { opacity: 1; } }
+  @-webkit-keyframes bl2-slam { 0% { opacity: 0; -webkit-transform: scale(2.2); } 60% { opacity: 1; -webkit-transform: scale(0.95); } 100% { opacity: 1; -webkit-transform: none; } }
+  @keyframes bl2-slam { 0% { opacity: 0; transform: scale(2.2); } 60% { opacity: 1; transform: scale(0.95); } 100% { opacity: 1; transform: none; } }
+  @-webkit-keyframes bl2-monte { from { opacity: 0; -webkit-transform: translateY(5vh); } to { opacity: 1; -webkit-transform: none; } }
+  @keyframes bl2-monte { from { opacity: 0; transform: translateY(5vh); } to { opacity: 1; transform: none; } }
+  @-webkit-keyframes bl2-entre { from { -webkit-transform: translateY(90vh) rotate(10deg); } to { -webkit-transform: none; } }
+  @keyframes bl2-entre { from { transform: translateY(90vh) rotate(10deg); } to { transform: none; } }
+  @-webkit-keyframes bl2-respire { 0%, 100% { -webkit-transform: none; } 50% { -webkit-transform: scale(1.02, 0.985) rotate(-1.2deg); } }
+  @keyframes bl2-respire { 0%, 100% { transform: none; } 50% { transform: scale(1.02, 0.985) rotate(-1.2deg); } }
+  .bl-cache img { display: block; height: 27vh; width: auto; }
   /* 1. vitre cassée */
   #blague.blq-vitre { background: rgba(0,0,0,0.12); }
   .bl-fissures { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
@@ -3436,9 +3475,35 @@ function sapinSVG(yeux) {
 var blague = null, derniereBlague = 0, blagueTimers = [];
 function blTimer(f, ms) { blagueTimers.push(setTimeout(function () { try { f(); } catch (e) {} }, ms)); }
 function blAlea(a, b) { return a + Math.random() * (b - a); }
+// lutin « film d'animation » (images détourées) : mot géant + petite phrase + pose du lutin, propres à chaque blague
+var LUTIN_URL = "https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/lutin/";
+var LUTIN_MOTS = {
+  vitre: ["CRAC.", "coucou"], meteo: ["", "danse"], envers: ["À L'ENVERS.", "grimace"], fond: ["ÇA FOND.", "coupable"], traces: ["QUI ? MOI ?", "coupable"],
+  horloge: ["", "danse"], papier: ["SURPRISE !", "coucou"], gravite: ["OUPS.", "coupable"], maj: ["ÇA PLANTE.", "grimace"], miroir: ["TIUL.", "grimace"],
+  graffitis: ["CHEF-D'ŒUVRE.", "boude"], appel: ["ALLÔ ?", "coucou"], givre: ["BRRR.", "boude"], escargot: ["EXPRESS.", "boude"], linge: ["LESSIVE.", "danse"],
+  avalanche: ["NEIGE !", "danse"], danse: ["LA BOUM.", "danse"], ballons: ["ENVOLÉ.", "coucou"], postit: ["PSST.", "coucou"], loupe: ["ENQUÊTE.", "boude"],
+  lumiere: ["NOIR.", "grimace"], hoquet: ["HIC !", "grimace"], adieu: ["JOYEUX NOËL.", "coucou"]
+};
+var BONNET = '<svg class="bl2-bonnet" viewBox="0 0 64 64"><path d="M10 50 L40 8 Q48 4 50 14 L54 40 Z" fill="#ff2d55"/><rect x="6" y="46" width="52" height="11" rx="5.5" fill="#fff"/><circle cx="52" cy="12" r="6.5" fill="#fff"/></svg>';
+function lutinImg(p) { return '<img src="lutin/' + p + '.png" onerror="if(this.src.indexOf(\'github\')<0)this.src=LUTIN_URL+\'' + p + '.png\'">'; }
+function prechargerLutin() { if (prechargerLutin.ok) return; prechargerLutin.ok = 1; var l = ["coucou", "danse", "grimace", "boude", "coupable"]; for (var i = 0; i < l.length; i++) { var im = new Image(); im.src = "lutin/" + l[i] + ".png"; } }
+function blD(d) { return "-webkit-animation-delay:" + d.toFixed(2) + "s;animation-delay:" + d.toFixed(2) + "s"; }
 function blLutin(texte, delai, cl, pose) {
-  return '<div class="bl-lutin' + (cl ? " " + cl : "") + '" style="-webkit-animation-delay:' + (delai || 0) + "s;animation-delay:" + (delai || 0) + 's">' +
-    '<div class="bl-bulle">' + texte + '</div><div class="bl-perso">' + lutinSVG(pose || "haut") + "</div></div>";
+  var m = LUTIN_MOTS[(blague && blague.n) || ""] || ["", "coucou"], d = delai || 0, mot = m[0], p = pose === "tient" ? "coucou" : m[1];
+  texte = String(texte).replace(/[\uD800-\uDFFF]/g, "").replace(/[\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?/g, "").replace(/\uFE0F/g, "").replace(/\s+$/, "");
+  blTimer(ajusterMots, (d + 0.05) * 1000);
+  return '<div class="bl2' + (cl ? " " + cl : "") + (mot ? "" : " sans-mot") + '"><div class="bl2-voile" style="' + blD(d) + '"></div>' +
+    '<div class="bl2-titre">' + (mot ? '<div class="bl2-mega" style="' + blD(d + 0.25) + '">' + mot + "</div>" : "") +
+    '<div class="bl2-sous" style="' + blD(d + (mot ? 0.8 : 0.4)) + '">' + BONNET + "<span>" + texte + "</span></div></div>" +
+    '<div class="bl2-lutin" style="' + blD(d) + '"><div class="bl2-rot">' + lutinImg(p) + "</div></div></div>";
+}
+// le mot géant tient en largeur (sur deux lignes au plus)
+function ajusterMots() {
+  var l = document.querySelectorAll("#blague .bl2-mega");
+  for (var i = 0; i < l.length; i++) {
+    var e = l[i], fs = parseFloat(window.getComputedStyle(e).fontSize), n = 0;
+    while (n++ < 40 && fs > 30 && (e.scrollWidth > e.clientWidth + 2 || e.offsetHeight > fs * 1.9)) { fs *= 0.93; e.style.fontSize = fs + "px"; }
+  }
 }
 function blPluie(em, n, cl, monte) {
   var h = "", i;
@@ -3561,7 +3626,7 @@ var BLAGUES = [
     var pos = [[-3, 60, 28], [86, -9, 196], [44, 84, 0], [94, 42, -78], [4, -8, 160], [70, 82, -8]], k = Math.floor(blAlea(0, 6));
     function bouger() {
       var p = pos[k++ % pos.length], zz = el("bl-cache-zone");
-      if (zz) zz.innerHTML = '<div class="bl-cache" style="left:' + p[0] + "%;top:" + p[1] + "%;-webkit-transform:rotate(" + p[2] + "deg);transform:rotate(" + p[2] + 'deg)"><div class="bl-cache-in">' + lutinSVG("haut") + "</div></div>";
+      if (zz) zz.innerHTML = '<div class="bl-cache" style="left:' + p[0] + "%;top:" + p[1] + "%;-webkit-transform:rotate(" + p[2] + "deg);transform:rotate(" + p[2] + 'deg)"><div class="bl-cache-in">' + lutinImg("grimace") + "</div></div>";
       blTimer(bouger, 5000);
     }
     bouger();
@@ -3664,6 +3729,7 @@ function blagueTick() {
   if (blague || CONFIG.blaguesLutin === false) return;
   var n = new Date(), jn = periodeNoel(n), t = n.getTime();
   if (!jn || jn > 24) return;
+  prechargerLutin();
   if (n.getHours() < 7 || document.body.className.indexOf("calme") >= 0 || n.getHours() >= (CONFIG.attenuerDebut || 22)) return;
   if (typeof footDirect !== "undefined" && footDirect && footDirect.etat === "in" && !matchReduit) return;   // le match passe avant
   if (ecouteEnCours()) return;                                                                                 // un film ou une musique aussi
