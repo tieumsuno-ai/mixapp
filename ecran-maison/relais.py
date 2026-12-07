@@ -1120,6 +1120,26 @@ def pochette_chanson(artiste, titre):
     return ""
 
 
+STATIONS = {}             # adresse du flux -> nom de la station (fiche Sonos de la radio en cours)
+
+
+def nom_station(ip, uri):
+    if uri in STATIONS:
+        return STATIONS[uri]
+    nom = ""
+    try:
+        mi = soap(ip, AV, "GetMediaInfo", {"InstanceID": 0})
+        nom = champ(champ(mi, "CurrentURIMetaData"), "title").strip()
+        if re.match(r"^[\s\d_.:/-]*$", nom):
+            nom = ""
+    except Exception:
+        pass
+    if len(STATIONS) > 100:
+        STATIONS.clear()
+    STATIONS[uri] = nom
+    return nom
+
+
 def etat_groupe(g):
     ip = g["ip"]
     e = {"id": g["id"], "nom": g["nom"], "etat": "?", "titre": "", "artiste": "", "album": "",
@@ -1142,6 +1162,16 @@ def etat_groupe(g):
         uri = (champ(pi, "TrackURI") or "").lower()       # d'où vient le son : sert à l'écran « En écoute »
         e["source"] = ("airplay" if "airplay" in uri else "tv" if "htastream" in uri else "spotify" if "spotify" in uri else
                        "radio" if ("sonosapi-stream" in uri or "mp3radio" in uri or "x-sonosapi-hls" in uri) else "")
+        if e["source"] == "radio":
+            # certains services radio donnent un numéro interne (« 770023 ») au lieu d'un titre : on prend le nom de la station
+            def numero(x):
+                return bool(re.match(r"^[\s\d_.:/-]*$", x or ""))
+            if numero(e["titre"]) or numero(e["artiste"]):
+                nom = nom_station(ip, uri)
+                if numero(e["titre"]):
+                    e["titre"] = nom or "Radio"
+                if numero(e["artiste"]) or e["artiste"] == e["titre"]:
+                    e["artiste"] = ""
         if e["source"] == "radio" and flux and " - " in flux:       # radio : pochette de la chanson en cours
             pc = pochette_chanson(e["artiste"], e["titre"])
             if pc:
