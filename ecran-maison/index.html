@@ -1277,6 +1277,20 @@
   body.flat .sonos button.lecture { width: 6vh; height: 6vh; color: #000; }
   body.flat .sonos .vol button { width: 5.4vh; height: 5.4vh; }
   body.flat .sonos .barre { background: #2a2a2a; } body.flat .sonos .barre i { background: #c6ff3d; }
+  body.flat .fl-cache { fill: #000; } body.flat .carte .fl-cache, body.flat .jour .fl-cache, body.flat .pastille .fl-cache { fill: #141414; }
+  body.flat .cj-picto .fl-ic { width: 62%; height: 62%; vertical-align: middle; margin-top: -0.6vh; }
+  body.flat .cj-picto { animation: none !important; }
+  body.flat .sv-num .fl-ic { width: 1em; height: 1em; display: inline-block; vertical-align: middle; }
+  /* dernières couleurs de l'ancien style (graphiques, jauges, lumières) ramenées aux 3 couleurs */
+  body.flat svg [stroke="#ffd36b"] { stroke: #c6ff3d; }
+  body.flat svg [fill="#ffd36b"] { fill: #c6ff3d; }
+  body.flat svg [fill="rgba(255,211,107,0.25)"] { fill: rgba(198,255,61,0.25); }
+  body.flat svg [fill="rgba(255,211,107,0.9)"] { fill: #c6ff3d; }
+  body.flat svg stop[stop-color="#ffd36b"] { stop-color: #c6ff3d; }
+  body.flat svg [fill="#7fb8ff"], body.flat svg [fill="#8fc6ff"] { fill: #a98bff; }
+  body.flat .pluie-h .b.on, body.flat #maison .vol .jauge i, body.flat .mz-equip .vol .jauge i { background: #a98bff; }
+  body.flat .collecte .soir, body.flat .agenda .encours, body.flat .c-jour.auj .etiquette { color: #c6ff3d; }
+  body.flat #maison .lum.on, body.flat .lumieres .bt.on, body.flat .mz-equip .lum.on { background: rgba(198,255,61,0.16); border-color: #c6ff3d; }
 </style>
 </head>
 <body>
@@ -1499,7 +1513,41 @@ function rayons(cx, cy, r1, r2, ep) {
   }
   return '<g>' + s + aRot(cx, cy, 40) + '</g>';
 }
+/* ---------- Pictos au trait (style « flat ») : blanc, vert fluo, violet clair ---------- */
+function estFlat() { return document.body && / flat/.test(" " + document.body.className); }
+var FL_NUAGE = "M20 50h26a10 10 0 0 0 1-20a14 14 0 0 0-27-3a11.5 11.5 0 0 0 0 23z";
+function flTrait(d, c, extra) { return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"' + (extra || "") + '/>'; }
+function flSoleil(cx, cy, r, r1, r2) {
+  var s = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#c6ff3d" stroke-width="3.6"/>', i, a;
+  for (i = 0; i < 8; i++) { a = i * Math.PI / 4;
+    s += '<line x1="' + (cx + r1 * Math.cos(a)).toFixed(1) + '" y1="' + (cy + r1 * Math.sin(a)).toFixed(1) + '" x2="' + (cx + r2 * Math.cos(a)).toFixed(1) + '" y2="' + (cy + r2 * Math.sin(a)).toFixed(1) + '" stroke="#c6ff3d" stroke-width="3.6" stroke-linecap="round"/>'; }
+  return s;
+}
+function flNuage(dy) { return '<path class="fl-cache" d="' + FL_NUAGE + '" transform="translate(0,' + (dy || 0) + ')" stroke="#fff" stroke-width="3.6" stroke-linejoin="round"/>'; }
+function svgIconeFlat(type) {
+  var g = "", i;
+  if (type === "soleil") g = flSoleil(32, 32, 10, 16, 22);
+  else if (type === "lune") g = flTrait("M40 12a20 20 0 1 0 12 30a16 16 0 0 1-12-30z", "#fff");
+  else if (type === "eclaircie") g = flSoleil(23, 22, 7, 11, 15) + flNuage(4);
+  else if (type === "eclaircie-nuit") g = flTrait("M27 9a12 12 0 1 0 9 18a10 10 0 0 1-9-18z", "#fff") + flNuage(4);
+  else if (type === "nuage") g = flNuage(0);
+  else if (type === "brouillard") g = flNuage(-8) + flTrait("M14 50h36M20 58h24", "#a98bff");
+  else if (type === "pluie") { g = flNuage(-8); for (i = 0; i < 3; i++) g += flTrait("M" + (24 + i * 9) + " 48l-3 9", "#a98bff"); }
+  else if (type === "neige") { g = flNuage(-8); for (i = 0; i < 3; i++) g += '<circle cx="' + (23 + i * 9) + '" cy="' + (i === 1 ? 57 : 52) + '" r="2.6" fill="#a98bff"/>'; }
+  else if (type === "orage") g = flNuage(-8) + flTrait("M34 44l-6 9h7l-4 8", "#c6ff3d");
+  else g = flNuage(0);
+  return '<svg class="fl-ic" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' + g + '</svg>';
+}
+/* pictos de « Ce jour-là » et du « Saviez-vous » */
+var FL_PICTOS = {
+  "📺": flTrait("M10 20h44v28H10zM24 10l8 9 8-9M22 56h20", "#c6ff3d"),
+  "🎬": flTrait("M10 26h44v28H10zM10 26l4-12 40 0-4 12M22 14l-4 12M34 14l-4 12M46 14l-4 12", "#c6ff3d"),
+  "🎵": flTrait("M26 46V14l24-5v32", "#c6ff3d") + '<circle cx="20" cy="46" r="7" fill="none" stroke="#c6ff3d" stroke-width="3.6"/><circle cx="44" cy="41" r="7" fill="none" stroke="#c6ff3d" stroke-width="3.6"/>',
+  "rire": flTrait("M32 8a24 24 0 1 0 0.1 0zM20 26q4-5 8 0M36 26q4-5 8 0M19 36h26a13 13 0 0 1-26 0z", "#c6ff3d")
+};
+function pictoFlat(e) { var t = FL_PICTOS[e]; return t ? '<svg class="fl-ic" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">' + t + '</svg>' : e; }
 function svgIcone(type) {
+  if (estFlat()) return svgIconeFlat(type);
   var g = "", A = CONFIG.animerIcones;
   var pulse = A ? '<animate attributeName="r" values="11;12.2;11" dur="4s" repeatCount="indefinite"/>' : '';
   var soleil = rayons(32, 32, 16, 22, 3.2) + '<circle cx="32" cy="32" r="11" fill="#ffd36b">' + pulse + '</circle>';
@@ -4220,7 +4268,7 @@ function sceneJour(now) {
     var t = e.texte;
     if (personne) { var c = t.split(", "); t = c.slice(0, 2).join(", "); }   // « Enrico Fermi, physicien italien » : nom et métier suffisent
     var pc = pictoJour(t, defaut), il = e.annee > 0 ? an - e.annee : 0;
-    return '<div class="cj-carte"><span class="cj-picto" style="background:' + pc[2] + '">' + pc[1] + '</span><div class="cj-txt"><div class="cj-an">' + e.annee +
+    return '<div class="cj-carte"><span class="cj-picto" style="background:' + pc[2] + '">' + (estFlat() ? pictoFlat(pc[1]) : pc[1]) + '</span><div class="cj-txt"><div class="cj-an">' + e.annee +
       (il > 0 ? "<small>il y a " + il + " ans</small>" : "") + '</div><div class="cj-t">' + echap(t) + "</div></div></div>";
   }
   var jn = (j.journees || []).concat(j.france || []);
@@ -4459,7 +4507,7 @@ function sceneSavez(now) {
   for (i = 0; i < n; i++) ordre.push(i);
   for (i = n - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
   var a = l[ordre[Math.floor(now.getTime() / 60000) % n]];
-  var h = '<div class="sv-carte seule' + (a.length > 140 ? " longue" : "") + '"><span class="sv-num">' + (Math.floor(now.getTime() / 60000) % 2 ? "😂" : "🤪") + "</span><p>" + echap(a) + "</p></div>";
+  var h = '<div class="sv-carte seule' + (a.length > 140 ? " longue" : "") + '"><span class="sv-num">' + (estFlat() ? pictoFlat("rire") : (Math.floor(now.getTime() / 60000) % 2 ? "😂" : "🤪")) + "</span><p>" + echap(a) + "</p></div>";
   return '<div class="dp-scene dp-savez"><div class="dp-etiquette">Anecdotes</div><h1>Le saviez-vous ?</h1>' + h + "</div>";
 }
 // « En écoute » : film (AirPlay depuis l'Apple TV ou l'iPhone : Disney+, Netflix…), musique ou radio sur Sonos
