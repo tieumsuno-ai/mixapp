@@ -1294,6 +1294,14 @@
   body.flat #maison .lum.on, body.flat .lumieres .bt.on, body.flat .mz-equip .lum.on { background: rgba(198,255,61,0.16); border-color: #c6ff3d; }
   /* pages « Ce jour-là », « Saviez-vous », « Énigme » : pas d'animation d'entrée (gelée la nuit, elle laissait la page invisible) */
   #pages .page-scene, #pages .page-scene * { -webkit-animation: none !important; animation: none !important; }
+  /* « remplir l'écran » : le texte n'est plus coupé, c'est le zoom qui règle la taille */
+  body.flat .dp-jour .cj-t, body.flat .dp-savez .sv-carte p { display: block; -webkit-line-clamp: none; overflow: visible; }
+  body.flat .dp-jour, body.flat .dp-savez { overflow: hidden; }
+  body.flat .dp-savez h1 { font-size: 5.5vh; margin-bottom: 2vh; }
+  body.flat .dp-savez { padding: 5vh 5vw; }
+  body.flat .dp-savez .sv-carte { padding: 3vh 3vw; }
+  body.flat .dp-jour.grand { padding: 3.5vh 4vw; }
+  body.flat .dp-jour.grand h1 { font-size: 6vh; }
 </style>
 </head>
 <body>
@@ -3171,11 +3179,28 @@ var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActu
 var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage], NB_PAGES = 10;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
+// remplit l'écran : grossit d'abord le texte principal (anecdote, événements), puis zoome toute la scène jusqu'à occuper l'écran
+function remplir(z) {
+  if (!z || !estFlat()) return;
+  var sc = z.querySelector(".dp-scene");
+  if (!sc || !sc.clientHeight || / dp-ecoute/.test(" " + sc.className)) return;
+  function tient() { return sc.scrollHeight <= sc.clientHeight + 1 && sc.scrollWidth <= sc.clientWidth + 1; }
+  function cherche(f, bas, haut) {
+    f(bas); if (!tient()) { f(1); return; }
+    for (var n = 0; n < 9; n++) { var m = (bas + haut) / 2; f(m); if (tient()) bas = m; else haut = m; }
+    f(bas * 0.98);
+  }
+  var t = sc.querySelectorAll(".cj-t, .cj-an, .sv-carte p, .sv-num"), base = [], i;
+  for (i = 0; i < t.length; i++) base.push(parseFloat(window.getComputedStyle(t[i]).fontSize));
+  if (t.length) cherche(function (k) { for (var q = 0; q < t.length; q++) t[q].style.fontSize = (base[q] * k).toFixed(1) + "px"; }, 1, 3);
+  cherche(function (k) { sc.style.zoom = k === 1 ? "" : k.toFixed(3); }, 1, 2);
+}
 function pageScene(id, cle, rendu, vide) {
   var z = el(id);
   if (z.getAttribute("data-cle") === cle) return;
   z.setAttribute("data-cle", cle);
   try { z.innerHTML = rendu(); } catch (e) { z.innerHTML = '<div class="annexe"><h2>' + vide + "</h2></div>"; }
+  try { remplir(z); } catch (e2) {}
 }
 function rendreJourPage() {
   var n = new Date(), ok = etatCeJour && etatCeJour.date === n.getFullYear() + "-" + deux(n.getMonth() + 1) + "-" + deux(n.getDate());
@@ -3209,12 +3234,41 @@ function allerA(n, sansAnim) {
   rendrePage();
   if (n === PAGE_MAISON) chargerMaison();
 }
+// pages Agenda, Foot et Cantine : même principe, le contenu grossit jusqu'à remplir ses cases
+function remplirPage(n) {
+  if (!estFlat()) return;
+  var id = n === 0 ? "page-agenda" : n === 5 ? "page-foot" : n === 6 ? "page-cantine" : "";
+  var e = id && el(id);
+  if (!e || !e.clientHeight) return;
+  var cle = e.textContent.length + ":" + e.textContent.slice(0, 80);
+  if (e.getAttribute("data-rempli") === cle) return;
+  e.setAttribute("data-rempli", cle);
+  // on grossit le contenu des cases (pas le titre du jour), sans dépasser la case ni le bas de l'écran
+  var cartes = e.querySelectorAll(n === 0 ? ".a-jour" : n === 5 ? ".f-table" : ".c-jour"), enf = [], i, j, c;
+  for (i = 0; i < cartes.length; i++) for (j = 0; j < cartes[i].children.length; j++) {
+    c = cartes[i].children[j];
+    if (!/(^| )etiquette( |$)/.test(c.className)) enf.push(c);
+  }
+  var basEcran = e.getBoundingClientRect().bottom - window.innerHeight * 0.035;
+  function pose(k) { for (var q = 0; q < enf.length; q++) enf[q].style.zoom = k === 1 ? "" : k.toFixed(3); }
+  function tient() {
+    if (e.scrollHeight > e.clientHeight + 1) return false;
+    for (var q = 0; q < cartes.length; q++)
+      if (cartes[q].scrollHeight > cartes[q].clientHeight + 1 || cartes[q].scrollWidth > cartes[q].clientWidth + 1 || cartes[q].getBoundingClientRect().bottom > basEcran) return false;
+    return true;
+  }
+  var bas = 1, haut = 2.6, m;
+  pose(1); if (!tient()) return;
+  for (i = 0; i < 8; i++) { m = (bas + haut) / 2; pose(m); if (tient()) bas = m; else haut = m; }
+  pose(bas * 0.97);
+}
 function rendrePage() {
   var f = RENDUS_PAGES[pageActuelle];
   if (!f) return;
   var anim = CONFIG.animerIcones;
   CONFIG.animerIcones = false;          // icônes fixes sur les pages annexes : plus léger pour l'iPad
   try { f(); } catch (e) {}
+  try { remplirPage(pageActuelle); } catch (e2) {}
   CONFIG.animerIcones = anim;
 }
 setInterval(function () {
@@ -4675,7 +4729,7 @@ function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
   if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; }
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
