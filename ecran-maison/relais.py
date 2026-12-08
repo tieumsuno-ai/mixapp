@@ -64,6 +64,7 @@ def maj_page():
 
 # images du lutin farceur (blagues de décembre) : copiées une fois à côté de la page, puis à chaque redémarrage
 LUTIN = ["coucou", "danse", "grimace", "boude", "coupable"]
+POLICES = ["outfit-200", "outfit-300", "outfit-800"]
 lutin_fait = False
 
 
@@ -78,8 +79,14 @@ def maj_lutin():
                 d = r.read()
             if d[:8] == b"\x89PNG\r\n\x1a\n":
                 ecrire("lutin/%s.png" % n, d)
+        os.makedirs(os.path.join(WEB, "polices"), exist_ok=True)
+        for n in POLICES:
+            with urllib.request.urlopen(DEPOT + "polices/%s.woff2" % n, timeout=30) as r:
+                d = r.read()
+            if d[:4] == b"wOF2":
+                ecrire("polices/%s.woff2" % n, d)
         lutin_fait = True
-        log("Images du lutin à jour")
+        log("Images du lutin et polices à jour")
     except Exception as e:
         log("Images du lutin impossibles à récupérer :", repr(e))
 

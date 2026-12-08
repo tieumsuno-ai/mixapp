@@ -1215,6 +1215,68 @@
   body.refonte .mz-equip .eq .n, body.refonte #maison .eq .n { font-weight: 600; font-size: 2.6vh; }
   body.refonte .mz-equip .lum.on, body.refonte #maison .lum.on { background: rgba(255,217,138,0.2); box-shadow: inset 0 0 0 2px rgba(255,217,138,0.5); }
   body.refonte .c-plat .p, body.refonte .c-plat div + div { font-weight: 500; }
+
+  /* ---------- Style « flat » (par défaut ; flat: false dans config.js pour revenir à l'ancien) ----------
+     fond noir, tuiles plates gris très foncé, police Outfit (gras + fin), texte en 3 couleurs : blanc, vert fluo, violet clair */
+  @font-face { font-family: Outfit; font-weight: 200; src: url(polices/outfit-200.woff2) format("woff2"), url(https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/polices/outfit-200.woff2) format("woff2"); }
+  @font-face { font-family: Outfit; font-weight: 300; src: url(polices/outfit-300.woff2) format("woff2"), url(https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/polices/outfit-300.woff2) format("woff2"); }
+  @font-face { font-family: Outfit; font-weight: 800; src: url(polices/outfit-800.woff2) format("woff2"), url(https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/polices/outfit-800.woff2) format("woff2"); }
+  body.flat { background: #000; font-family: Outfit, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body.flat * { font-family: Outfit, Roboto, "Helvetica Neue", Arial, sans-serif !important; text-shadow: none !important; }
+  body.flat #ciel, body.flat #etoiles, body.flat #voile, body.flat #ambiance { display: none !important; }
+  body.flat #diaporama { background: #000 !important; }
+  body.flat .dp-scene, body.flat .dp-savez, body.flat .dp-enigme, body.flat .dp-jour, body.flat .dp-ecoute { background: #000 !important; }
+  body.flat .dp-ecoute .ec-fond { display: none !important; }
+  body.flat .carte, body.flat .cj-carte, body.flat .sv-carte, body.flat .a-jour, body.flat .c-jour, body.flat .pastille, body.flat .en-groupe, body.flat .en-bulle,
+  body.flat .jour, body.flat .dp-horloge .f { background: #141414 !important; border: 0 !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  body.flat .etiquette, body.flat .dp-etiquette, body.flat .en-tag, body.flat .ec-quoi { color: #a98bff !important; opacity: 1 !important; font-weight: 800 !important; }
+  body.flat .heure, body.flat .dp-horloge .h { font-weight: 800 !important; letter-spacing: -0.05em; }
+  body.flat .heure .deuxpoints, body.flat .dp-horloge .h span { opacity: 1 !important; color: #a98bff; }
+  body.flat .date, body.flat .dp-horloge .d { font-weight: 200 !important; }
+  body.flat .temp, body.flat .dp-meteo .t, body.flat .jour .max { color: #c6ff3d !important; font-weight: 800 !important; }
+  body.flat .desc { font-weight: 800 !important; color: #a98bff !important; }
+  body.flat .sousdate, body.flat .astre, body.flat .lune { opacity: 1 !important; color: #fff; }
+  /* jaunes et orangés de l'ancien style → vert fluo */
+  body.flat .collecte .crow.first .cquand, body.flat .agenda .aquand, body.flat .a-evt b, body.flat .fete .sous, body.flat .dp-horloge .a,
+  body.flat .a-jour.auj .etiquette, body.flat .cj-an, body.flat .en-rep b, body.flat .ec-fin b, body.flat .en-defi { color: #c6ff3d !important; opacity: 1 !important; }
+  body.flat .dp-horloge .a.ajd { background: #141414 !important; animation: none; }
+  body.flat .a-jour.auj, body.flat .c-jour.auj { box-shadow: inset 0 0 0 2px #c6ff3d !important; }
+  body.flat .avantmatch > span { background: #141414 !important; }
+  body.flat .avantmatch.bientot > span { background: #141414 !important; box-shadow: inset 0 0 0 2px #c6ff3d; }
+  body.flat .avantmatch #avantmatch-t, body.flat .carte.foot .compte { color: #c6ff3d; }
+  body.flat .sonos button, body.flat .ec-bts button { background: #222 !important; color: #fff; }
+  body.flat .sonos button.lecture, body.flat .ec-bts button.lecture { background: #c6ff3d !important; }
+  body.flat .ec-barre { background: #222 !important; } body.flat .ec-barre div { background: #c6ff3d !important; }
+  body.flat .en-voir { background: #c6ff3d !important; color: #000 !important; box-shadow: none !important; }
+  body.flat .en-nombre { background: #141414 !important; color: #c6ff3d !important; }
+  body.flat .en-signe { color: #a98bff !important; }
+  body.flat .en-bulle { color: #fff !important; } body.flat .en-bulle:before { display: none; }
+  body.flat #points i { background: #333; } body.flat #points i.actif { background: #c6ff3d; }
+  body.flat b, body.flat strong, body.flat h1, body.flat h2 { font-weight: 800; }
+  body.flat .dp-jour h1, body.flat .dp-savez h1, body.flat .annexe h2 { color: #fff; }
+  body.flat .alerte, body.flat .dp-jour .journee, body.flat .cj-picto, body.flat .en-defi, body.flat .dp-ecoute .ec-maison { background: #141414 !important; box-shadow: none !important; }
+  body.flat .alerte, body.flat .dp-jour .journee { color: #c6ff3d !important; }
+  body.flat .dp-ecoute .ec-maison .ec-ic svg { fill: #c6ff3d !important; }
+  body.flat .dp-ecoute .ec-maison .ec-service { color: #fff; font-weight: 800; }
+  /* plus grand, plus lisible (accueil) */
+  body.flat .etiquette { font-size: 2.2vh !important; letter-spacing: 0.18em; }
+  body.flat .collecte .cquand, body.flat .collecte .bac { font-size: 2.5vh !important; }
+  body.flat .agenda .arow { font-size: 2.5vh; }
+  body.flat .sousdate { font-size: 2.5vh; }
+  body.flat .astre { font-size: 2.2vh; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; }
+  body.flat .desc { font-size: 5vh; }
+  /* accueil : tout tient dans la colonne gauche */
+  body.flat .heure { font-size: 17.5vh; }
+  body.flat .gauche > .carte { margin-top: 1.1vh; }
+  body.flat .avantmatch #avantmatch-t { font-size: 5.4vh; }
+  body.flat .date { margin-top: 1vh; }
+  body.flat .collecte .crow { padding: 0.2vh 0; }
+  body.flat .sonos .pochette { width: 12vh; height: 12vh; }
+  body.flat .sonos button { width: 5.4vh; height: 5.4vh; }
+  body.flat .sonos button.lecture { width: 6vh; height: 6vh; color: #000; }
+  body.flat .sonos .vol button { width: 5.4vh; height: 5.4vh; }
+  body.flat .sonos .barre { background: #2a2a2a; } body.flat .sonos .barre i { background: #c6ff3d; }
 </style>
 </head>
 <body>
@@ -1370,6 +1432,7 @@ var CONFIG_DEFAUT = {
   vignettes: {},
   blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 10 min (blaguesMinutes), de 7 h au soir
   enigme: null,          // énigme du jour pour enfant, ex. { prenom: "Zoé", max: 50 } (max = plus grand nombre connu)         // images personnelles pour « En cours de lecture », ex. { "Netflix": "netflix.png" }
+  flat: true,            // style « flat » noir (flat: false pour revenir au style précédent)
   refonte: true          // nouveau style sombre ; refonte: false dans config.js pour revenir à l'ancien
 };
 var CONFIG = {};
@@ -1621,6 +1684,7 @@ function majCiel(m) {
 }
 // refonte visuelle : refonte: true dans config.js, ou #refonte dans l'adresse pour un aperçu
 (function () { try { if ((typeof CONFIG !== "undefined" && CONFIG.refonte) || /refonte/.test(location.hash)) document.body.className += " refonte"; } catch (e) {} })();
+(function () { try { if ((typeof CONFIG === "undefined" || CONFIG.flat !== false) && !/ancien/.test(location.hash)) document.body.className += " flat"; } catch (e) {} })();
 function creerEtoiles() {
   var h = "", graine = 7;
   function alea() { graine = (graine * 9301 + 49297) % 233280; return graine / 233280; }
