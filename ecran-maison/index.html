@@ -4054,8 +4054,8 @@ function taperLutin(e) {
    On touche l'écran : le diaporama s'arrête et reprend 3 min après le dernier contact.
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
-// météo détaillée, agenda, maison, classement foot et cantine : retirés du diaporama, toujours accessibles en glissant
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "jour", "savez", "webcams", "enigme"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+// tous les écrans passent dans le diaporama (et restent accessibles en glissant)
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
