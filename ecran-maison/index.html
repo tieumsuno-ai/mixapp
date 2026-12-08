@@ -331,9 +331,11 @@
   .dp-horloge .f { display: inline-block; margin-top: 4.5vh; font-size: 4.4vh; padding: 1.6vh 3.2vw; border-radius: 100px; background: rgba(255,255,255,0.13); }
   .dp-horloge .f em { font-style: normal; opacity: 0.65; font-size: 2.4vh; letter-spacing: 0.3em; text-transform: uppercase; margin-right: 1.5vw; vertical-align: 0.5vh; }
   .dp-horloge .a { font-size: 3.4vh; font-weight: 400; margin-top: 3vh; color: #ffd98a; }
-  .dp-horloge .a.jour { display: inline-block; font-size: 5vh; font-weight: 700; padding: 1.6vh 3vw; border-radius: 100px; background: rgba(255,200,90,0.2);
+  .dp-horloge .a.ajd { display: inline-block; font-size: 5vh; font-weight: 700; padding: 1.6vh 3vw; border-radius: 100px; background: rgba(255,200,90,0.2);
     animation: dp-pulse 2.4s ease-in-out infinite; }
   .dp-horloge .a small { font-size: 60%; font-weight: 400; opacity: 0.8; }
+  .dp-horloge .a-ligne { width: 100%; -webkit-flex-basis: 100%; flex-basis: 100%; text-align: center; }   /* l'anniversaire sur sa propre ligne, jamais écrasé */
+  .dp-horloge .a.ajd { width: auto; white-space: normal; max-width: 92vw; box-sizing: border-box; }   /* « ajd » : la classe « jour » est déjà prise ailleurs (largeur nulle) */
   @keyframes dp-pulse { 50% { transform: scale(1.04); } }
   /* « En écoute » : ce qui passe sur Sonos (film en AirPlay, musique, radio) */
   .dp-ecoute { padding: 0; animation: none; }
@@ -919,14 +921,18 @@
   #match .autres-matchs em { font-style: normal; opacity: 0.7; margin-left: 0.8vw; font-size: 2.1vh; }
   #match .note-fff { margin-top: 3vh; font-size: 1.8vh; opacity: 0.55; letter-spacing: 0.06em; }
   /* bandeau d'avant-match sur l'accueil (2 h avant le coup d'envoi) */
-  .avantmatch { display: none; margin-top: 0.8vh; font-size: 2.15vh; line-height: 1.2; }
+  .avantmatch { display: none; margin-top: 1vh; font-size: 2.9vh; line-height: 1.2; }
   .avantmatch.on { display: block; }
   .avantmatch > span { display: inline-block; max-width: 100%; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis; vertical-align: top;
     padding: 0.5vh 1.2vw 0.5vh 0.6vw; border-radius: 100px; background: rgba(255,255,255,0.16); white-space: nowrap;
     animation: lu-arrive 0.8s ease-out; }
   .avantmatch.bientot > span { background: rgba(218,41,28,0.55); }
-  .avantmatch .ecu { width: 2.6vh; height: 2.6vh; vertical-align: -0.6vh; margin: 0 0.4vw; }
-  .avantmatch b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .avantmatch .ecu { width: 3.4vh; height: 3.4vh; vertical-align: -0.8vh; margin: 0 0.4vw; }
+  .avantmatch b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .avantmatch #avantmatch-t { font-size: 6vh; line-height: 1; letter-spacing: -0.02em; }   /* compte à rebours en grand */
+  .avantmatch .am-compte { display: block; width: -webkit-fit-content; width: fit-content; font-size: 3.2vh; font-weight: 600; margin-bottom: 0.8vh; }
+  .avantmatch .am-match { display: inline-block; max-width: 100%; }
+  .carte.foot .ligne.prochain .compte { font-size: 1.6em; font-weight: 800; margin-right: 0.6vw; vertical-align: -0.15em; }
   .avantmatch i { display: inline-block; width: 1vh; height: 1vh; border-radius: 50%; background: #fff; margin: 0 0.5vw 0.2vh 0.3vw; animation: clignote 1.2s infinite; }
   #match .stat .lib { width: 14vw; opacity: 0.65; font-size: 1.8vh; letter-spacing: 0.1em; text-transform: uppercase; }
   #match .fermer { position: absolute; top: 3vh; right: 3vw; width: 6vh; height: 6vh; border-radius: 50%; border: 0; outline: none; color: #fff;
@@ -1733,7 +1739,7 @@ function majHorloge() {
     var ann = annivDuJour(d);
     el("fete-titre").innerHTML = titreFete;
     el("fete").innerHTML = nomFete;
-    el("fete-sous").innerHTML = ann.length ? "&#127874; Joyeux anniversaire " + ann.join(" et ") + " !" : "";
+    el("fete-sous").innerHTML = ann.length ? "&#127874; Joyeux anniversaire " + etListe(ann) + " !" : "";
     var L = infoLune(d);
     el("lune-svg").innerHTML = svgLune(L);
     el("lune-nom").innerHTML = L.nom;
@@ -2098,8 +2104,9 @@ function majAvantMatch() {
   if (cle !== avantMatchCle) {
     avantMatchCle = cle;
     var court = function (n) { n = nomM(n); return n.length > 16 ? n.split(" ").slice(0, 2).join(" ") : n; };
-    z.innerHTML = "<span>" + (r <= 15 * 60000 ? "<i></i>" : "&#9917; ") + ecusson(m2.ldom) + echap(court(m2.dom)) + " – " + echap(court(m2.ext)) + ecusson(m2.lext, "droite") +
-      ' · dans <b id="avantmatch-t"></b> <span style="opacity:.7;font-weight:300">· ' + hm(m2.date) + "</span></span>";
+    // le compte à rebours d'abord, en grand ; puis les équipes et l'heure du coup d'envoi
+    z.innerHTML = '<span class="am-compte">' + (r <= 15 * 60000 ? "<i></i>" : "&#9917; ") + 'dans <b id="avantmatch-t"></b> <span style="opacity:.7;font-weight:300">· ' + hm(m2.date) + "</span></span>" +
+      '<span class="am-match">' + ecusson(m2.ldom) + echap(court(m2.dom)) + " – " + echap(court(m2.ext)) + ecusson(m2.lext, "droite") + "</span>";
     z.className = "avantmatch on" + (r <= 15 * 60000 ? " bientot" : "");
     // le bandeau prend la place de la ligne sous la date (et du conseil du matin)
     el("sousdate").style.display = "none";
@@ -2290,6 +2297,14 @@ function lignesButs(buts) {
   var ballon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8L8.4 10.1z" fill="#fff"/></svg>';
   return '<div class="ligne">' + ballon + (a.length ? a.join(" · ") : "—") + (b.length ? ' <span class="eux">· ' + b.join(" · ") + "</span>" : "") + "</div>";
 }
+function compteMatch(d, now, sansHeure) {
+  var nj = joursEntre(now, d), r = d.getTime() - now.getTime(), mn = Math.max(0, Math.floor(r / 60000));
+  if (r <= 0) return "En cours";
+  if (nj >= 2) return "J-" + nj;
+  if (nj === 1) return "Demain";
+  if (sansHeure) return "Aujourd'hui";
+  return mn >= 60 ? "dans " + Math.floor(mn / 60) + " h " + deux(mn % 60) : "dans " + mn + " min";
+}
 function quandMatch(d, now, sansHeure) {
   var nj = joursEntre(now, d), h = sansHeure ? "" : " " + hm(d);
   if (nj === 0) return sansHeure ? "aujourd'hui" : (d.getHours() >= 18 ? "ce soir" : "aujourd'hui") + h;
@@ -2321,24 +2336,12 @@ function diapoFoot(eq, f, now, enDirect) {
     h += '<div class="haut">' + ecusson(eq.logo, "grand") + '<div class="etiquette direct"><i></i>' + echap(eq.court) + " · en direct · " + echap(footDirect.detail || footDirect.minute) + '</div></div>' +
       '<div class="score">' + affiche(p, footDirect.sd === null || footDirect.sd === undefined ? "– : –" : footDirect.sd + " – " + footDirect.se) + "</div>" +
       lignesButs(footDirect.buts) + '<div class="ligne">' + echap(p.cNom || "") + "</div>";
-  } else if (p && joursEntre(now, p.date) === 0) {
-    h += haut + '<div class="score">' + affiche(p) + '<span class="quand">' + quandMatch(p.date, now, p.sansHeure) + "</span></div>" +
-      '<div class="ligne">Match ' + (p.sansHeure ? "aujourd'hui" : p.date.getHours() >= 18 ? "ce soir" : "aujourd'hui") + " · " + echap(p.cNom || "") + "</div>";
-    var d0 = f.dernier;
-    if (d0) h += '<div class="ligne eux">Dernier : ' + echap(nomM(d0.dom)) + " " + d0.sd + " – " + d0.se + " " + echap(nomM(d0.ext)) + "</div>";
-  } else {
-    var d = f.dernier;
-    h += haut;
-    if (d) {
-      var n2 = d.nousDom ? d.sd : d.se, e2 = d.nousDom ? d.se : d.sd;
-      if (n2 === e2 && d.tab) { n2 = d.nousDom ? d.tab[0] : d.tab[1]; e2 = d.nousDom ? d.tab[1] : d.tab[0]; }
-      var tag = (nomM(d.dom) + nomM(d.ext)).length > 14 ? "" : n2 > e2 ? '<span class="tag v">Victoire</span>' : n2 < e2 ? '<span class="tag d">Défaite</span>' : '<span class="tag n">Nul</span>';
-      h += '<div class="score">' + affiche(d, d.sd + " – " + d.se) + tag + "</div>" +
-        (d.buts && d.buts.length ? lignesButs(d.buts) : '<div class="ligne eux">' + jourM(d) + " · " + echap(d.cNom || "") + (d.tab ? " · tab " + d.tab[0] + "-" + d.tab[1] : "") + "</div>");
-    }
-    if (p) h += '<div class="ligne">Prochain : <b>' + echap(nomM(p.dom)) + " – " + echap(nomM(p.ext)) + "</b> · " + quandMatch(p.date, now, p.sansHeure) +
-      ' <span class="eux">· ' + echap(p.cCourt || "") + "</span></div>";
-    else if (d) h += '<div class="ligne eux">Prochain match pas encore programmé</div>';
+  } else if (p) {
+    // seulement le prochain match (les anciens résultats ne sont plus affichés), avec un compte à rebours bien visible
+    h += '<div class="haut">' + ecusson(eq.logo, "grand") + '<div class="etiquette">' + titre + "</div></div>" +
+      '<div class="score">' + affiche(p) + "</div>" +
+      '<div class="ligne prochain"><b class="compte">' + compteMatch(p.date, now, p.sansHeure) + "</b> " + quandMatch(p.date, now, p.sansHeure) +
+      ' <span class="eux">· ' + echap(p.cCourt || p.cNom || "") + "</span></div>";
   }
   return h;
 }
@@ -2347,7 +2350,8 @@ function equipesFoot() {
   if (etatFoot && CONFIG.equipe) l.push({ eq: equipePrincipale(), f: etatFoot });
   if (etatFrance) l.push({ eq: FOOT_FRANCE, f: etatFrance });
   for (var i = 0; i < etatFFF.length; i++) { etatFFF[i].eq.fff = true; l.push(etatFFF[i]); }
-  for (i = 0; i < l.length; i++) if (l[i].f && (l[i].f.dernier || l[i].f.prochain)) dispo.push(l[i]);
+  var tNow = new Date().getTime();
+  for (i = 0; i < l.length; i++) if (l[i].f && ((l[i].f.prochain && l[i].f.prochain.date.getTime() > tNow - 3 * 3600000) || (footDirect && footDirect.etat === "in" && footDirect.cle === l[i].eq.cle))) dispo.push(l[i]);
   return dispo;
 }
 function afficherFoot() {
@@ -3064,9 +3068,8 @@ function rendreJourPage() {
   pageScene("page-jour", etatCeJour.date, function () { return sceneJour(n); }, "Ce jour-là");
 }
 function rendreSavezPage() {
-  var n = new Date(), l = (etatCeJour && etatCeJour.anecdotes) || [];
-  if (!l.length) { pageScene("page-savez", "vide", function () { return '<div class="annexe"><h2>Le saviez-vous ?<span>les anecdotes arrivent…</span></h2></div>'; }, "Le saviez-vous ?"); return; }
-  pageScene("page-savez", l.join("|").length + ":" + Math.floor(n.getTime() / 60000) % l.length, function () { return sceneSavez(n); }, "Le saviez-vous ?");
+  var n = new Date();
+  pageScene("page-savez", "drole:" + Math.floor(n.getTime() / 60000), function () { return sceneSavez(n); }, "Le saviez-vous ?");
 }
 // l'énigme du jour en page à glisser : Zoé peut l'ouvrir quand elle veut, même pendant un film
 function rendreEnigmePage() {
@@ -4061,20 +4064,22 @@ function chargerJour() {
 function sceneDispo(nom) {
   var now = new Date();
   if (nom === "actus") return slidesActus(now).length > 0;
-  if (nom === "savez") return !!(etatCeJour && ludiques(etatCeJour.anecdotes, 1).length);
+  if (nom === "savez") return true;
   if (nom === "jour") return !!(etatCeJour && etatCeJour.date === now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) &&
-    (ludiques(etatCeJour.evenements, 1).length || ludiques(etatCeJour.naissances, 1).length));
+    (spectacle(etatCeJour.evenements, 1).length || spectacle(etatCeJour.naissances, 1).length));
   if (nom === "webcams") return !CONFIG.modeLeger && !!(etatWebcams && etatWebcams.length);
   if (nom === "meteo") return !!etatMeteo;
   if (nom === "ecoute") return enLecture(sonosGroupe) && typeEcoute(sonosGroupe) !== "";
   if (nom === "enigme") return !!CONFIG.enigme && enCreneau(now) >= 0;
   return true;
 }
+function etListe(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]; }
 function sceneHorloge(now) {
   var fete = el("fete") ? el("fete").innerHTML : "", ann = "";
   var auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), pa = prochainsAnniv(auj), dj = [];
   for (var i = 0; i < pa.length; i++) if (pa[i].n === 0) dj.push(echap(pa[i].nom) + (pa[i].age ? " <small>· " + pa[i].age + " ans</small>" : ""));
-  if (dj.length) ann = '<div class="a jour">&#127874; Joyeux anniversaire ' + dj.join(" et ") + " !</div>";
+  if (dj.length) ann = '<div class="a ajd">&#127874; Joyeux anniversaire ' + etListe(dj) + " !</div>";
+  if (ann) ann = '<div class="a-ligne">' + ann + "</div>";
   else if (pa.length && pa[0].n <= 7)
     ann = '<div class="a">&#127874; Anniversaire de ' + echap(pa[0].nom) + (pa[0].n === 1 ? " demain" : " dans " + pa[0].n + " jours") +
       (pa[0].age ? " · " + pa[0].age + " ans" : "") + "</div>";
@@ -4101,8 +4106,9 @@ function sceneActus(now) {
 var PICTOS_JOUR = [
   [/fusée|spatial|sonde|satellite|astronaute|cosmonaute|lune|mars \(planète\)|orbite|astronome/i, "🚀", "#5b6cff"],
   [/football|footballeu|olympi|coupe du monde|tour de france|tennis|cycliste|athlète|rugby|boxeu|pilote|champion|sportif|joueu/i, "🏆", "#f2a93b"],
-  [/film|cinéma|acteur|actrice|réalisat|cinéaste|oscar/i, "🎬", "#e0456b"],
-  [/chanteu|musicien|compositeu|chanson|album|opéra|concert|rock|rappeu|guitar|pianiste|chef d'orchestre/i, "🎵", "#b25bff"],
+  [/télévis|téléfilm|sitcom|feuilleton|dessin animé|animat(?:eur|rice) de télé|émission de|présentat(?:eur|rice)/i, "📺", "#ff9f1c"],
+  [/film|cinéma|acteur|actrice|réalisat|cinéaste|oscar|comédie musicale/i, "🎬", "#e0456b"],
+  [/chanteu|musicien|compositeu|chanson|album|opéra|concert|rock|rappeu|guitar|pianiste|chef d'orchestre|groupe de musique|disque|single|festival|clip/i, "🎵", "#b25bff"],
   [/écrivain|romanci|poète|auteu|roman|livre|dramaturge|journaliste/i, "📚", "#3fa7d6"],
   [/peintre|sculpteu|artiste|dessinat|photograph|architecte|musée/i, "🎨", "#ff7a59"],
   [/physicien|chimiste|scientifique|mathématicien|biologiste|médecin|inventeu|ingénieu|découvr|brevet|vaccin|prix nobel/i, "🔬", "#2ec4b6"],
@@ -4116,7 +4122,7 @@ var PICTOS_JOUR = [
   [/philosophe|penseu|théologien/i, "🤔", "#9d4edd"]
 ];
 // « Ce jour-là » et « Le saviez-vous ? » : seulement des infos ludiques (pas de guerre, catastrophe, politique, religion ni décès)
-var JOUR_SERIEUX = /guerre|bataille|combat|attentat|massacre|génocide|assassin|meurtre| tu[ée]|mort|meurt|décès|exécut|bombard|invasion|armée|militaire|soldat|nazi|shoah|holocauste|terror|guillotin|catastrophe|séisme|tremblement de terre|naufrage|accident|crash|explosion|incendie|épidémie|pandémie|victime|prisonnier|déporta|coup d'état|putsch|dictat|esclav|colonis|émeute|répression|indépendance|république|constitution|traité|électi|élu |président|gouvernement|ministre|politique|homme d'état|parti |loi |pape|cardinal|évêque|roi |reine|empereur|impératrice|révolution|religi/i;
+var JOUR_SERIEUX = /extermin|camp de|concentration|déport|ghetto|pogrom|persécut|crime|guerre|bataille|combat|attentat|massacre|génocide|assassin|meurtre| tu[ée]|mort|meurt|décès|exécut|bombard|invasion|armée|militaire|soldat|nazi|shoah|holocauste|terror|guillotin|catastrophe|séisme|tremblement de terre|naufrage|accident|crash|explosion|incendie|épidémie|pandémie|victime|prisonnier|déporta|coup d'état|putsch|dictat|esclav|colonis|émeute|répression|indépendance|république|constitution|traité|électi|élu |président|gouvernement|ministre|politique|homme d'état|parti |loi |pape|cardinal|évêque|roi |reine|empereur|impératrice|révolution|religi/i;
 function ludiques(l, n) {
   var fun = [], neutre = [], i, p, t;
   for (i = 0; i < (l || []).length; i++) {
@@ -4128,6 +4134,17 @@ function ludiques(l, n) {
   // à intérêt égal, les textes courts d'abord : ils s'affichent en entier, en très gros
   function courts(x) { var c = [], g = [], k, u; for (k = 0; k < x.length; k++) { u = typeof x[k] === "string" ? x[k] : x[k].texte; (u.length <= 100 ? c : g).push(x[k]); } return c.concat(g); }
   return courts(fun).concat(courts(neutre)).slice(0, n);
+}
+// « Ce jour-là » : seulement la télé, le cinéma et la musique
+function spectacle(l, n) {
+  var out = [], i, t, p;
+  for (i = 0; i < (l || []).length; i++) {
+    t = l[i].texte;
+    if (!t || JOUR_SERIEUX.test(t)) continue;
+    p = pictoJour(t, null);
+    if (p && (p[1] === "📺" || p[1] === "🎬" || p[1] === "🎵")) out.push(l[i]);
+  }
+  return out.slice(0, n);
 }
 function pictoJour(texte, defaut) {
   for (var i = 0; i < PICTOS_JOUR.length; i++) if (PICTOS_JOUR[i][0].test(texte)) return PICTOS_JOUR[i];
@@ -4146,7 +4163,7 @@ function sceneJour(now) {
   if (jn.length) h = '<span class="journee">🎉 ' + echap(jn[0]) + "</span>";
   else if (j.nationales && j.nationales.length) h = '<span class="journee">🎌 ' + echap(j.nationales[0]) + "</span>";
   // seulement du ludique, écrit très gros et en entier : le plus ludique des événements et la plus ludique des naissances (pas de décès)
-  var le = ludiques(j.evenements, 2), ln = ludiques(j.naissances, 2), l = [], i;
+  var le = spectacle(j.evenements, 2), ln = spectacle(j.naissances, 2), l = [], i;
   if (le[0]) l.push(carte(le[0], false, [0, "✨", "#6c8cff"]).replace('<div class="cj-an">', '<div class="cj-quoi">⏳ Dans l\'histoire</div><div class="cj-an">'));
   if (ln[0]) l.push(carte(ln[0], true, [0, "🎂", "#ff6fa8"]).replace('<div class="cj-an">', '<div class="cj-quoi">🎂 Naissance</div><div class="cj-an">'));
   if (l.length < 2 && le[1]) l.push(carte(le[1], false, [0, "✨", "#6c8cff"]));
@@ -4318,11 +4335,68 @@ function enVoir(ev) {
 }
 function enFermer(ev) { enToucher(ev); arreterDiaporama(); allerA(PAGE_ACCUEIL); }
 // « Le saviez-vous ? » : anecdotes de l'accueil de Wikipédia (choisies et vérifiées par ses contributeurs), deux à la fois
+var ANECDOTES_DROLES = [
+  "Les loutres de mer se tiennent par la patte en dormant, pour ne pas dériver chacune de son côté.",
+  "Les wombats font des crottes en forme de petits cubes.",
+  "Une pieuvre a trois cœurs… et du sang bleu.",
+  "Le cœur d'une crevette se trouve dans sa tête.",
+  "Les flamants roses sont roses à cause des petites crevettes qu'ils mangent.",
+  "Les koalas dorment jusqu'à 20 heures par jour.",
+  "Les hippopotames ne savent pas nager : ils marchent au fond de l'eau.",
+  "Les vaches qui ont un prénom donnent un peu plus de lait. Des chercheurs anglais l'ont mesuré !",
+  "Une girafe a autant de vertèbres dans le cou que nous : sept.",
+  "Les escargots ont des milliers de toutes petites dents.",
+  "Un papillon goûte sa nourriture avec ses pattes.",
+  "Les dauphins dorment avec un œil ouvert : une moitié du cerveau reste éveillée.",
+  "Les chats ne sentent pas le goût sucré.",
+  "Les grenouilles s'aident de leurs yeux pour avaler : ils s'enfoncent dans leur bouche.",
+  "Les paresseux ne descendent de leur arbre qu'environ une fois par semaine… pour faire leurs besoins.",
+  "Un éléphant est incapable de sauter.",
+  "Les crocodiles ne peuvent pas tirer la langue.",
+  "Les chouettes ne peuvent pas bouger les yeux : elles tournent la tête à la place.",
+  "Les autruches ont des yeux plus gros que leur cerveau.",
+  "Les zèbres ont tous des rayures différentes, comme nos empreintes digitales.",
+  "Chez certains manchots, le mâle offre un joli galet à sa compagne.",
+  "Les lapins heureux font des petits bonds en l'air en se tortillant : ça s'appelle un « binky ».",
+  "Les colibris sont les seuls oiseaux capables de voler en marche arrière.",
+  "Les grillons entendent avec leurs pattes avant.",
+  "Chez les rennes, les femelles ont aussi des bois. Ceux du traîneau du Père Noël sont donc peut-être des filles !",
+  "Les poissons rouges se souviennent de choses pendant des mois, pas seulement trois secondes.",
+  "Les étoiles de mer n'ont pas de cerveau.",
+  "Les chevaux ne peuvent pas vomir.",
+  "La langue d'une baleine bleue pèse à peu près autant qu'un éléphant.",
+  "Un pingouin, ça vole ; un manchot, non. En France, on les confond souvent !",
+  "Il est presque impossible d'éternuer les yeux ouverts.",
+  "Un bébé a environ 300 os ; un adulte n'en a plus que 206, car certains se soudent.",
+  "Le hoquet le plus long de l'histoire a duré 68 ans.",
+  "La tour Eiffel grandit d'une quinzaine de centimètres en été, à cause de la chaleur.",
+  "Les bananes sont très légèrement radioactives, à cause de leur potassium. Aucun danger !",
+  "Un gros nuage de pluie peut peser plus de 500 tonnes.",
+  "Un éclair est environ cinq fois plus chaud que la surface du Soleil.",
+  "Sur Vénus, une journée dure plus longtemps qu'une année.",
+  "La Lune s'éloigne de la Terre de près de 4 centimètres chaque année.",
+  "Il y a plus d'arbres sur Terre que d'étoiles dans notre galaxie.",
+  "Les pommes flottent sur l'eau, car elles contiennent beaucoup d'air.",
+  "Les carottes n'ont pas toujours été orange : autrefois, elles étaient souvent violettes ou jaunes.",
+  "Le miel ne se périme presque jamais : on en a retrouvé, encore mangeable, dans de très vieilles tombes égyptiennes.",
+  "Le croissant vient d'Autriche, pas de France.",
+  "Le mot « cravate » vient des cavaliers croates, qui portaient un foulard noué autour du cou.",
+  "Les pandas passent environ la moitié de leur journée à manger du bambou.",
+  "Les abeilles dansent pour dire aux autres où trouver des fleurs.",
+  "Dans Star Wars, Dark Vador ne dit jamais « Luke, je suis ton père » : il dit « Non, je suis ton père ».",
+  "Dans les premières versions de Retour vers le futur, la machine à voyager dans le temps était un réfrigérateur.",
+  "Le tout premier clip diffusé sur MTV, en 1981, s'appelait « Video Killed the Radio Star » : « La vidéo a tué la star de la radio ».",
+  "La chanson « Joyeux anniversaire » était protégée par des droits d'auteur jusqu'en 2016.",
+  "Napoléon n'était pas petit : il mesurait environ 1,69 m, un peu plus que la moyenne de son époque."
+];
 function sceneSavez(now) {
-  // une seule anecdote à la fois, très grande (une nouvelle chaque minute), choisie parmi les ludiques
-  var l = ludiques((etatCeJour && etatCeJour.anecdotes) || [], 20), h = "", d = Math.floor(now.getTime() / 60000) % Math.max(1, l.length);
-  if (l.length) h = '<div class="sv-carte seule' + (l[d].length > 140 ? " longue" : "") + '"><span class="sv-num">' + (d % 2 ? "🤯" : "💡") + "</span><p>" + echap(l[d]) + "</p></div>";
-  return '<div class="dp-scene dp-savez"><div class="dp-etiquette">Anecdotes</div><h1>Le saviez-vous ?</h1>' + h + '<div class="sv-source">Anecdotes de Wikipédia</div></div>';
+  // une anecdote drôle à la fois, en très grand ; une nouvelle chaque minute, dans un ordre mélangé chaque jour
+  var l = ANECDOTES_DROLES, n = l.length, jour = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000), r = enHasard(jour * 31 + 7), ordre = [], i, j, x;
+  for (i = 0; i < n; i++) ordre.push(i);
+  for (i = n - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = ordre[i]; ordre[i] = ordre[j]; ordre[j] = x; }
+  var a = l[ordre[Math.floor(now.getTime() / 60000) % n]];
+  var h = '<div class="sv-carte seule' + (a.length > 140 ? " longue" : "") + '"><span class="sv-num">' + (Math.floor(now.getTime() / 60000) % 2 ? "😂" : "🤪") + "</span><p>" + echap(a) + "</p></div>";
+  return '<div class="dp-scene dp-savez"><div class="dp-etiquette">Anecdotes</div><h1>Le saviez-vous ?</h1>' + h + "</div>";
 }
 // « En écoute » : film (AirPlay depuis l'Apple TV ou l'iPhone : Disney+, Netflix…), musique ou radio sur Sonos
 var ecouteCle = "";

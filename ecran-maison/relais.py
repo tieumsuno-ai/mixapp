@@ -515,6 +515,13 @@ def lire_anecdotes():
     return out
 
 
+SPECTACLE = re.compile(r"télévis|téléfilm|sitcom|feuilleton|dessin animé|animat(?:eur|rice) de télé|émission de|présentat(?:eur|rice)|film|cinéma|acteur|actrice|réalisat|cinéaste|oscar|"
+                       r"chanteu|musicien|compositeu|chanson|album|opéra|concert|rock|rappeu|guitar|pianiste|chef d'orchestre|groupe de musique|disque|single|festival|comédie musicale|clip", re.I)
+GRAVE = re.compile(r"guerre|bataille|combat|attentat|massacre|génocide|extermin|camp de|concentration|déport|ghetto|pogrom|persécut|assassin|meurtre|crime| tu[ée]|mort|meurt|décès|exécut|"
+                   r"bombard|invasion|armée|militaire|soldat|nazi|shoah|holocauste|terror|guillotin|catastrophe|séisme|naufrage|accident|crash|explosion|incendie|épidémie|victime|prisonnier|"
+                   r"esclav|émeute|répression|coup d'état|dictat|drogue|overdose|suicide|scandale|procès|condamn|arrêt", re.I)
+
+
 def maj_jour():
     global jour_fait
     auj = datetime.date.today()
@@ -534,8 +541,11 @@ def maj_jour():
     def candidats(cles, annee_min, long_max):
         return [e for k in s for e in s[k] if any(c in k for c in cles) and e["annee"] is not None
                 and e["annee"] >= annee_min and len(e["texte"]) <= long_max]
-    ev_c = candidats(["événement", "arts", "science", "économie", "sport"], 1000, 100)
+    ev_c = candidats(["événement", "arts", "science", "économie", "sport"], 1000, 140)
     na_c = [e for e in candidats(["naissance"], 1700, 200) if "," in e["texte"]]
+    # seulement la télé, le cinéma et la musique, et jamais un sujet grave
+    ev_c = [e for e in ev_c if SPECTACLE.search(e["texte"]) and not GRAVE.search(e["texte"])]
+    na_c = [e for e in na_c if SPECTACLE.search(e["texte"]) and not GRAVE.search(e["texte"])]
     de_c = [e for e in candidats(["décès"], 1700, 200) if "," in e["texte"]]
     vues = popularite([e["lien"] for e in ev_c + na_c + de_c])
 
@@ -554,7 +564,7 @@ def maj_jour():
     france = [t for t in nat if t.lower().startswith("france")]
     nationales = [t for t in nat if not t.lower().startswith("france")]
     data = {"date": auj.isoformat(), "titre": titre,
-            "evenements": meilleurs(ev_c, 2), "naissances": meilleurs(na_c, 2), "deces": meilleurs(de_c, 1),
+            "evenements": meilleurs(ev_c, 3), "naissances": meilleurs(na_c, 3), "deces": [],
             "journees": [j for j in journees if not j.lower().startswith("pas de")][:2],
             "france": france[:1], "nationales": nationales[:1]}
     try:
