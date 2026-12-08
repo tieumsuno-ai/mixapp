@@ -1292,6 +1292,8 @@
   body.flat .pluie-h .b.on, body.flat #maison .vol .jauge i, body.flat .mz-equip .vol .jauge i { background: #a98bff; }
   body.flat .collecte .soir, body.flat .agenda .encours, body.flat .c-jour.auj .etiquette { color: #c6ff3d; }
   body.flat #maison .lum.on, body.flat .lumieres .bt.on, body.flat .mz-equip .lum.on { background: rgba(198,255,61,0.16); border-color: #c6ff3d; }
+  /* pages « Ce jour-là », « Saviez-vous », « Énigme » : pas d'animation d'entrée (gelée la nuit, elle laissait la page invisible) */
+  #pages .page-scene, #pages .page-scene * { -webkit-animation: none !important; animation: none !important; }
 </style>
 </head>
 <body>
