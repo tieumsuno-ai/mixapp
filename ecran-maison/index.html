@@ -1752,19 +1752,23 @@ var MOISCOURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin",
 var FLUX = {
   om:    { court: "Ordures ménagères",    couleur: "#6b7480" },
   tri:   { court: "Emballages / papiers", couleur: "#f2c200" },
-  verre: { court: "Verre",                couleur: "#38b24a" }
+  verre: { court: "Verre",                couleur: "#38b24a" },
+  sapin: { court: "Sapins de Noël",       couleur: "#2f9e44", sapin: true }
 };
+function cleDate(d) { return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate(); }
 function fluxDuJour(d) {
   var out = [], j = d.getDay(), n = d.getDate(), l = CONFIG.collecte || [];
   for (var i = 0; i < l.length; i++) {
-    var c = l[i], ok = false;
-    for (var k = 0; k < c.jours.length; k++) if (c.jours[k] === j) ok = true;
+    var c = l[i], ok = false, k;
+    if (c.dates) { for (k = 0; k < c.dates.length; k++) if (c.dates[k] === cleDate(d)) ok = true; }   // collecte ponctuelle (ex. sapins)
+    else for (k = 0; k < c.jours.length; k++) if (c.jours[k] === j) ok = true;
     if (!ok || (c.premierDuMois && n > 7)) continue;
     out.push(c.flux);
   }
   return out;
 }
 function svgBac(f) {
+  if (f === FLUX.sapin.couleur) return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l5 7h-2.6l4.1 6h-3l3.5 5H5l3.5-5h-3l4.1-6H7z" fill="' + f + '"/><rect x="10.8" y="20" width="2.4" height="3" fill="#8a5a2b"/></svg>';
   return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
     '<path d="M9 2.5h6l1 2h4.2v2H3.8v-2H8l1-2z" fill="' + f + '"/>' +
     '<path d="M5.6 7.5h12.8l-1.1 12.3a2 2 0 0 1-2 1.7H8.7a2 2 0 0 1-2-1.7L5.6 7.5z" fill="' + f + '"/>' +
@@ -1774,15 +1778,15 @@ function svgBac(f) {
 }
 function prochainParFlux(now) {
   var base = new Date(now.getFullYear(), now.getMonth(), now.getDate()), res = {}, n = 0;
-  for (var i = 0; i < 40 && n < 3; i++) {
+  for (var i = 0; i < 40 && n < 4; i++) {
     if (i === 0 && now.getHours() >= 13) continue; // collecte du jour déjà passée
     var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i), f = fluxDuJour(d);
-    for (var k = 0; k < f.length; k++) if (!res[f[k]]) { res[f[k]] = { date: d, dans: i }; n++; }
+    for (var k = 0; k < f.length; k++) if (!res[f[k]] && !(f[k] === "sapin" && i > 7)) { res[f[k]] = { date: d, dans: i }; n++; }
   }
   return res;
 }
 function majCollecte(now) {
-  var r = prochainParFlux(now), ordre = ["om", "tri", "verre"], l = [], h = "", i;
+  var r = prochainParFlux(now), ordre = ["om", "tri", "verre", "sapin"], l = [], h = "", i;
   for (i = 0; i < ordre.length; i++) if (r[ordre[i]]) l.push({ k: ordre[i], date: r[ordre[i]].date, dans: r[ordre[i]].dans });
   l.sort(function (a, b) { return a.date - b.date; });
   for (i = 0; i < l.length; i++) {
