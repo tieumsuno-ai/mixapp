@@ -2051,8 +2051,11 @@ function chargerAir() {
    buteurs du dernier match, et score en direct pendant les matchs. */
 var etatFoot = null, footDirect = null, footMinuteur = null;
 var ESPN_EQUIPES = { "133714": 160 };   // TheSportsDB → ESPN
-var ESPN_COMPET = { "fra.1": "Ligue 1", "uefa.champions": "Ligue des champions", "fra.coupe_de_france": "Coupe de France" };
-var COMPET_COURT = { "fra.1": "Ligue 1", "uefa.champions": "C1", "fra.coupe_de_france": "Coupe de France" };
+var ESPN_COMPET = { "fra.1": "Ligue 1", "uefa.champions": "Ligue des champions", "fra.coupe_de_france": "Coupe de France",
+  "fifa.intercontinental_cup": "Coupe intercontinentale", "fifa.cwc": "Coupe du monde des clubs", "uefa.super_cup": "Supercoupe d'Europe",
+  "fra.super_cup": "Trophée des champions" };
+var COMPET_COURT = { "fra.1": "Ligue 1", "uefa.champions": "C1", "fra.coupe_de_france": "Coupe de France",
+  "fifa.intercontinental_cup": "Intercontinentale", "fifa.cwc": "Mondial des clubs", "uefa.super_cup": "Supercoupe", "fra.super_cup": "Trophée des champions" };
 var ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/";
 function idESPN() { return CONFIG.equipe && (CONFIG.equipe.espn || ESPN_EQUIPES[String(CONFIG.equipe.id)]); }
 // Équipes de la tuile Foot (en plus du club principal) : sélection nationale via ESPN, clubs amateurs via le relais (foot_fff.json)
