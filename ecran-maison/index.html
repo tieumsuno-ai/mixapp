@@ -3200,7 +3200,7 @@ function remplir(z) {
   var t = sc.querySelectorAll(".cj-t, .cj-an, .sv-carte p, .sv-num"), base = [], i;
   for (i = 0; i < t.length; i++) base.push(parseFloat(window.getComputedStyle(t[i]).fontSize));
   if (t.length) cherche(function (k) { for (var q = 0; q < t.length; q++) t[q].style.fontSize = (base[q] * k).toFixed(1) + "px"; }, 1, 3);
-  cherche(function (k) { sc.style.zoom = k === 1 ? "" : k.toFixed(3); }, 1, 2);
+  // plus de zoom de toute la scène : sur le Safari de l'iPad il faisait déborder l'énigme sur ses images et son bouton
 }
 function pageScene(id, cle, rendu, vide) {
   var z = el(id);
