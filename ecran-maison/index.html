@@ -300,11 +300,11 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1100%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1300%;
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 9.0909%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 7.6923%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
@@ -1387,6 +1387,29 @@
   .st-dates { font-size: 4.4vh; font-weight: 300; }
   .dp-star p { position: absolute; left: 4vw; right: 3vw; bottom: 5.5vh; margin: 0; font-size: 6.2vh; font-weight: 300; line-height: 1.17; }
   .dp-star p b { color: #c6ff3d; font-weight: 800; }
+  /* Le mot d'anglais et le pays du jour */
+  .dp-scene.dp-duo { padding: 0 !important; background: #000 !important; display: block; }
+  .du-img { position: absolute; left: 0; top: 0; width: 43%; height: 100%; overflow: hidden; background-size: cover; background-position: center; background-color: #141414; }
+  .du-img .fa { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .an-dessin { position: absolute; left: 0; right: 0; top: 50%; margin-top: -17vh; height: 34vh; line-height: 34vh; font-size: 27vh; text-align: center; }
+  .du-txt { position: absolute; left: 43%; right: 0; top: 0; bottom: 0; padding: 5vh 3vw 0 3.6vw; text-align: left; }
+  .du-tag { font-size: 2.7vh; font-weight: 800; letter-spacing: 0.1em; color: #a98bff; text-transform: uppercase; }
+  .dp-duo h1 { font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin: 2.4vh 0 0; color: #fff; }
+  .dp-anglais h1 { color: #c6ff3d; }
+  .an-pron { font-size: 4.4vh; font-weight: 300; margin-top: 2vh; }
+  .an-fr { font-size: 6.4vh; font-weight: 800; color: #a98bff; margin-top: 1.4vh; line-height: 1.1; }
+  .du-bas { position: absolute; left: 3.6vw; right: 3vw; bottom: 5.5vh; }
+  .an-ph { font-size: 4.6vh; font-weight: 300; line-height: 1.25; } .an-ph b { font-weight: 800; color: #fff; }
+  .an-son { -webkit-appearance: none; border: 0; background: #c6ff3d; color: #000; border-radius: 3vh; height: 10vh; padding: 0 2.6vw; margin-top: 2.6vh; font-size: 4.4vh; font-weight: 800; }
+  .an-sem { margin-top: 2.8vh; white-space: nowrap; }
+  .an-sem span { display: inline-block; width: 8.4vh; height: 8.4vh; line-height: 8.4vh; margin-right: 0.7vw; text-align: center; font-size: 4.8vh; border-radius: 1.8vh; background: #141414; vertical-align: top; }
+  .an-sem .auj { box-shadow: inset 0 0 0 0.5vh #c6ff3d; } .an-sem .apres { color: #555; font-weight: 800; font-size: 4vh; }
+  .mo-cap { font-size: 4.8vh; font-weight: 800; color: #a98bff; margin-top: 2vh; }
+  .mo-ph { margin: 3vh 0 0; font-size: 5.6vh; font-weight: 300; line-height: 1.18; } .mo-ph b { font-weight: 800; color: #c6ff3d; }
+  .mo-q { font-size: 4.4vh; font-weight: 800; margin-bottom: 1.8vh; } .mo-q.bravo { color: #c6ff3d; }
+  .mo-drs { display: -webkit-box; display: -webkit-flex; display: flex; }
+  .mo-dr { -webkit-appearance: none; border: 0; padding: 0; width: 15.4vw; height: 11.55vw; margin-right: 1.4vw; border-radius: 1.6vh; background-color: #222; background-size: cover; background-position: center; }
+  .mo-dr { box-shadow: 0 0 0 0.3vh #555; } .mo-dr.ok { box-shadow: 0 0 0 0.8vh #c6ff3d; } .mo-dr.non { opacity: 0.2; }
 </style>
 </head>
 <body>
@@ -1505,6 +1528,8 @@
 <section class="ecran"><div id="page-savez" class="page-scene"></div></section>
 <section class="ecran"><div id="page-enigme" class="page-scene"></div></section>
 <section class="ecran"><div id="page-star" class="page-scene"></div></section>
+<section class="ecran"><div id="page-anglais" class="page-scene"></div></section>
+<section class="ecran"><div id="page-monde" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1512,7 +1537,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -3270,7 +3295,7 @@ function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = set
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage], NB_PAGES = 11;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage, rendreAnglaisPage, rendreMondePage], NB_PAGES = 13;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
 // remplit l'écran : grossit d'abord le texte principal (anecdote, événements), puis zoome toute la scène jusqu'à occuper l'écran
@@ -3394,6 +3419,138 @@ function rendreStarPage() {
   var n = new Date(), t = starDuJour(n);
   pageScene("page-star", t ? n.toDateString() + t.nom : "vide", function () { return t ? sceneStar(n) : '<div class="annexe"><h2>La star du jour<span>portraits à ajouter dans config.js</span></h2></div>'; }, "La star du jour");
 }
+// ---------- Le mot d'anglais du jour (un thème par semaine, du lundi au dimanche) et le pays du jour ----------
+var ANGLAIS = [   // [thème, [mot, français, dessin, prononciation, phrase, traduction] × 7]
+  ["Noël", ["Santa", "le Père Noël", "🎅", "SANN-ta", "Santa has a red hat.", "Le Père Noël a un bonnet rouge."], ["star", "une étoile", "⭐", "STAR", "The star is yellow.", "L'étoile est jaune."], ["snowman", "un bonhomme de neige", "⛄", "SNO-mane", "The snowman is cold.", "Le bonhomme de neige a froid."], ["tree", "un sapin", "🎄", "TRI", "The tree is green.", "Le sapin est vert."], ["present", "un cadeau", "🎁", "PRÈ-zeunt", "This present is for you!", "Ce cadeau est pour toi !"], ["bell", "une cloche", "🔔", "BÈL", "I can hear the bell.", "J'entends la cloche."], ["candle", "une bougie", "🕯️", "KANN-deul", "The candle is hot.", "La bougie est chaude."]],
+  ["Bonjour !", ["hello", "bonjour", "👋", "hè-LO", "Hello, my name is {Z}.", "Bonjour, je m'appelle {Z}."], ["thank you", "merci", "🙏", "SANNK iou (langue entre les dents)", "Thank you very much!", "Merci beaucoup !"], ["happy", "content, contente", "😀", "HA-pi", "I am happy today.", "Je suis contente aujourd'hui."], ["friend", "un ami, une amie", "👭", "FRÈNND", "You are my friend.", "Tu es mon amie."], ["yes", "oui", "👍", "YÈSS", "Yes, I can!", "Oui, je peux !"], ["love", "l'amour", "💖", "LEUV", "I love you.", "Je t'aime."], ["good night", "bonne nuit", "😴", "goud NAÏTT", "Good night, sleep well.", "Bonne nuit, dors bien."]],
+  ["Les animaux", ["dog", "un chien", "🐶", "DOG", "My dog is happy.", "Mon chien est content."], ["cat", "un chat", "🐱", "KATT", "The cat is sleeping.", "Le chat dort."], ["bird", "un oiseau", "🐦", "BEURD", "The bird can fly.", "L'oiseau sait voler."], ["horse", "un cheval", "🐴", "HORSS", "The horse is fast.", "Le cheval est rapide."], ["rabbit", "un lapin", "🐰", "RA-bitt", "The rabbit eats a carrot.", "Le lapin mange une carotte."], ["fish", "un poisson", "🐠", "FICHE", "The fish can swim.", "Le poisson sait nager."], ["frog", "une grenouille", "🐸", "FROG", "The frog is green.", "La grenouille est verte."]],
+  ["Les couleurs", ["red", "rouge", "🍓", "RÈD", "The strawberry is red.", "La fraise est rouge."], ["blue", "bleu", "🐳", "BLOU", "The whale is blue.", "La baleine est bleue."], ["yellow", "jaune", "🌻", "YÈ-lo", "The flower is yellow.", "La fleur est jaune."], ["green", "vert", "🍀", "GRINE", "The leaf is green.", "La feuille est verte."], ["orange", "orange", "🎃", "O-rindj", "The pumpkin is orange.", "La citrouille est orange."], ["purple", "violet", "🍇", "PEUR-peul", "The grapes are purple.", "Le raisin est violet."], ["white", "blanc", "🐑", "WAÏTT", "The sheep is white.", "Le mouton est blanc."]],
+  ["La nourriture", ["apple", "une pomme", "🍎", "A-peul", "I like apples.", "J'aime les pommes."], ["bread", "du pain", "🍞", "BRÈD", "The bread is warm.", "Le pain est chaud."], ["cheese", "du fromage", "🧀", "TCHIZE", "The mouse likes cheese.", "La souris aime le fromage."], ["egg", "un œuf", "🥚", "ÈG", "I eat an egg.", "Je mange un œuf."], ["milk", "du lait", "🥛", "MILK", "I drink milk.", "Je bois du lait."], ["cake", "un gâteau", "🍰", "KÉÏK", "The cake is good.", "Le gâteau est bon."], ["ice cream", "une glace", "🍦", "AÏSS-krime", "I want an ice cream!", "Je veux une glace !"]],
+  ["La maison", ["house", "une maison", "🏠", "HAOUSS", "This is my house.", "C'est ma maison."], ["door", "une porte", "🚪", "DOR", "Open the door, please.", "Ouvre la porte, s'il te plaît."], ["bed", "un lit", "🛏️", "BÈD", "I am in my bed.", "Je suis dans mon lit."], ["key", "une clé", "🔑", "KI", "Where is the key?", "Où est la clé ?"], ["clock", "une horloge", "⏰", "KLOK", "Look at the clock.", "Regarde l'horloge."], ["lamp", "une lampe", "💡", "LAMMP", "The lamp is on.", "La lampe est allumée."], ["bath", "un bain", "🛁", "BASS (langue entre les dents)", "I have a bath.", "Je prends un bain."]],
+  ["Les vêtements", ["hat", "un chapeau", "🎩", "HATT", "I have a black hat.", "J'ai un chapeau noir."], ["shoe", "une chaussure", "👟", "CHOU", "My shoe is too small.", "Ma chaussure est trop petite."], ["dress", "une robe", "👗", "DRÈSS", "I like your dress.", "J'aime ta robe."], ["T-shirt", "un tee-shirt", "👕", "TI-cheurt", "My T-shirt is blue.", "Mon tee-shirt est bleu."], ["glasses", "des lunettes", "👓", "GLA-siz", "I wear glasses.", "Je porte des lunettes."], ["crown", "une couronne", "👑", "KRAOUNE", "The queen has a crown.", "La reine a une couronne."], ["bag", "un sac", "🎒", "BAG", "My bag is heavy.", "Mon sac est lourd."]],
+  ["Le corps", ["hand", "la main", "✋", "HANND", "Give me your hand.", "Donne-moi la main."], ["nose", "le nez", "👃", "NOZE", "Touch your nose!", "Touche ton nez !"], ["ear", "l'oreille", "👂", "IR", "I have two ears.", "J'ai deux oreilles."], ["mouth", "la bouche", "👄", "MAOUSS (langue entre les dents)", "Open your mouth.", "Ouvre la bouche."], ["foot", "le pied", "👣", "FOUTT", "My foot is cold.", "J'ai froid au pied."], ["eyes", "les yeux", "👀", "AÏZE", "Close your eyes.", "Ferme les yeux."], ["heart", "le cœur", "❤️", "HARTT", "My heart goes boom.", "Mon cœur fait boum."]],
+  ["La nature", ["sun", "le soleil", "☀️", "SEUNN", "The sun is hot.", "Le soleil est chaud."], ["moon", "la lune", "🌙", "MOUNE", "I can see the moon.", "Je vois la lune."], ["rainbow", "un arc-en-ciel", "🌈", "RÉÏNE-bo", "Look, a rainbow!", "Regarde, un arc-en-ciel !"], ["rain", "la pluie", "🌧️", "RÉÏNE", "I like the rain.", "J'aime la pluie."], ["flower", "une fleur", "🌸", "FLAOU-eur", "The flower is pink.", "La fleur est rose."], ["snow", "la neige", "❄️", "SNO", "The snow is white.", "La neige est blanche."], ["sea", "la mer", "🌊", "SI", "I swim in the sea.", "Je nage dans la mer."]],
+  ["Les transports", ["car", "une voiture", "🚗", "KAR", "The car is red.", "La voiture est rouge."], ["bike", "un vélo", "🚲", "BAÏK", "I ride my bike.", "Je fais du vélo."], ["bus", "un bus", "🚌", "BEUSS", "The bus is late.", "Le bus est en retard."], ["train", "un train", "🚂", "TRÉÏNE", "The train is long.", "Le train est long."], ["plane", "un avion", "✈️", "PLÉÏNE", "The plane is in the sky.", "L'avion est dans le ciel."], ["boat", "un bateau", "⛵", "BÔTT", "The boat is on the water.", "Le bateau est sur l'eau."], ["rocket", "une fusée", "🚀", "RO-kitt", "The rocket goes to the moon.", "La fusée va sur la lune."]],
+  ["L'école", ["book", "un livre", "📖", "BOUK", "I read a book.", "Je lis un livre."], ["pencil", "un crayon", "✏️", "PÈNN-sil", "This is my pencil.", "C'est mon crayon."], ["school", "l'école", "🏫", "SKOUL", "I go to school.", "Je vais à l'école."], ["scissors", "des ciseaux", "✂️", "SI-zeurz", "Where are the scissors?", "Où sont les ciseaux ?"], ["paint", "la peinture", "🎨", "PÉÏNNTT", "I like to paint.", "J'aime peindre."], ["teacher", "la maîtresse", "👩‍🏫", "TI-tcheur", "My teacher is nice.", "Ma maîtresse est gentille."], ["ruler", "une règle", "📏", "ROU-leur", "My ruler is broken.", "Ma règle est cassée."]],
+  ["Les jeux", ["ball", "un ballon", "⚽", "BOL", "Kick the ball!", "Tape dans le ballon !"], ["game", "un jeu", "🎲", "GUÉÏM", "It is a fun game.", "C'est un jeu amusant."], ["teddy bear", "un ours en peluche", "🧸", "TÈ-di bèr", "I love my teddy bear.", "J'adore mon ours en peluche."], ["balloon", "un ballon de fête", "🎈", "beu-LOUNE", "The balloon flies away.", "Le ballon s'envole."], ["music", "la musique", "🎵", "MIOU-zik", "I dance to the music.", "Je danse sur la musique."], ["puzzle", "un puzzle", "🧩", "PEU-zeul", "Let's do a puzzle.", "Faisons un puzzle."], ["castle", "un château", "🏰", "KA-seul", "The princess lives in a castle.", "La princesse vit dans un château."]]
+];
+var MONDE = [
+  ["fi", "Finlande", "Helsinki", "Europe", "On dit que le *Père Noël* habite là-bas, en Laponie."],
+  ["jp", "Japon", "Tokyo", "Asie", "Ses trains les plus rapides filent à *320 km/h*."],
+  ["br", "Brésil", "Brasilia", "Amérique", "On y trouve la plus grande partie de la forêt d’*Amazonie*."],
+  ["eg", "Égypte", "Le Caire", "Afrique", "Ses *pyramides* ont plus de 4 000 ans."],
+  ["au", "Australie", "Canberra", "Océanie", "Les *kangourous* sauvages y vivent par millions."],
+  ["it", "Italie", "Rome", "Europe", "Sur la carte, elle ressemble à une *botte*."],
+  ["ca", "Canada", "Ottawa", "Amérique", "C’est le pays du *sirop d’érable*."],
+  ["cn", "Chine", "Pékin", "Asie", "Les *pandas* géants sauvages ne vivent que là."],
+  ["ke", "Kenya", "Nairobi", "Afrique", "En safari, on y voit des *lions* et des éléphants."],
+  ["gb", "Royaume-Uni", "Londres", "Europe", "Là-bas, on roule *à gauche*."],
+  ["mx", "Mexique", "Mexico", "Amérique", "Les *Aztèques* y buvaient déjà du chocolat."],
+  ["in", "Inde", "New Delhi", "Asie", "C’est le pays *le plus peuplé* du monde."],
+  ["mg", "Madagascar", "Antananarivo", "Afrique", "C’est l’île des *lémuriens*."],
+  ["gr", "Grèce", "Athènes", "Europe", "Les *Jeux olympiques* sont nés là-bas."],
+  ["us", "États-Unis", "Washington", "Amérique", "Son drapeau a *50 étoiles*, une pour chaque État."],
+  ["np", "Népal", "Katmandou", "Asie", "Son drapeau est le seul qui n’est *pas un rectangle*."],
+  ["ma", "Maroc", "Rabat", "Afrique", "On y boit du *thé à la menthe*."],
+  ["nz", "Nouvelle-Zélande", "Wellington", "Océanie", "Son oiseau symbole, le *kiwi*, ne vole pas."],
+  ["es", "Espagne", "Madrid", "Europe", "Au Nouvel An, on y mange *12 raisins* à minuit."],
+  ["pe", "Pérou", "Lima", "Amérique", "La cité du *Machu Picchu* est perchée dans la montagne."],
+  ["th", "Thaïlande", "Bangkok", "Asie", "L’*éléphant* est son animal symbole."],
+  ["za", "Afrique du Sud", "Pretoria", "Afrique", "Elle a *trois capitales* au lieu d’une !"],
+  ["no", "Norvège", "Oslo", "Europe", "La mer y entre dans des vallées : les *fjords*."],
+  ["cu", "Cuba", "La Havane", "Amérique", "On y voit rouler de très vieilles *voitures américaines*."],
+  ["mn", "Mongolie", "Oulan-Bator", "Asie", "Des familles y vivent dans des *yourtes*."],
+  ["sn", "Sénégal", "Dakar", "Afrique", "Son arbre symbole est le *baobab*."],
+  ["de", "Allemagne", "Berlin", "Europe", "On y prépare des *centaines* de sortes de pains."],
+  ["ar", "Argentine", "Buenos Aires", "Amérique", "On y danse le *tango*."],
+  ["kr", "Corée du Sud", "Séoul", "Asie", "Le *taekwondo* vient de là-bas."],
+  ["et", "Éthiopie", "Addis-Abeba", "Afrique", "Le *café* vient de ce pays."],
+  ["is", "Islande", "Reykjavik", "Europe", "On y trouve des *volcans* et des glaciers."],
+  ["jm", "Jamaïque", "Kingston", "Amérique", "C’est le pays du *reggae*."],
+  ["vn", "Viêt Nam", "Hanoï", "Asie", "On y porte un chapeau *pointu* en feuilles."],
+  ["dz", "Algérie", "Alger", "Afrique", "C’est *le plus grand* pays d’Afrique."],
+  ["nl", "Pays-Bas", "Amsterdam", "Europe", "Il y a plus de *vélos* que d’habitants."],
+  ["ec", "Équateur", "Quito", "Amérique", "Des *tortues géantes* vivent sur ses îles Galápagos."],
+  ["tr", "Turquie", "Ankara", "Asie", "La ville d’Istanbul est sur *deux continents*."],
+  ["tz", "Tanzanie", "Dodoma", "Afrique", "Le *Kilimandjaro* est le plus haut sommet d’Afrique."],
+  ["be", "Belgique", "Bruxelles", "Europe", "C’est le pays des *frites* et de la bande dessinée."],
+  ["cl", "Chili", "Santiago", "Amérique", "Il est très long et très *étroit*."],
+  ["hu", "Hongrie", "Budapest", "Europe", "Le cube de *Rubik* y a été inventé."],
+  ["ci", "Côte d’Ivoire", "Yamoussoukro", "Afrique", "C’est le premier producteur de *cacao* du monde."],
+  ["pt", "Portugal", "Lisbonne", "Europe", "C’est le premier producteur de *liège* du monde."],
+  ["co", "Colombie", "Bogota", "Amérique", "On y trouve de belles pierres vertes : les *émeraudes*."],
+  ["se", "Suède", "Stockholm", "Europe", "Tout au nord, en été, il fait *jour la nuit*."],
+  ["tn", "Tunisie", "Tunis", "Afrique", "Des scènes de *Star Wars* ont été tournées dans son désert."],
+  ["ch", "Suisse", "Berne", "Europe", "On y parle *quatre langues*."],
+  ["bo", "Bolivie", "Sucre", "Amérique", "On y trouve un immense *désert de sel* tout blanc."],
+  ["dk", "Danemark", "Copenhague", "Europe", "Les petites briques *LEGO* y ont été inventées."],
+  ["cm", "Cameroun", "Yaoundé", "Afrique", "Ses footballeurs s’appellent les *Lions* indomptables."],
+  ["pl", "Pologne", "Varsovie", "Europe", "Des *bisons* sauvages vivent dans une de ses forêts."],
+  ["fr", "France", "Paris", "Europe", "La tour Eiffel date de *1889*."],
+  ["ie", "Irlande", "Dublin", "Europe", "Son symbole est le *trèfle*."],
+  ["cz", "Tchéquie", "Prague", "Europe", "La grande horloge de Prague a plus de *600 ans*."],
+  ["ru", "Russie", "Moscou", "Europe", "C’est *le plus grand* pays du monde."],
+  ["at", "Autriche", "Vienne", "Europe", "C’est le pays de *Mozart*."],
+  ["hr", "Croatie", "Zagreb", "Europe", "Elle possède plus de *mille îles*."],
+  ["ro", "Roumanie", "Bucarest", "Europe", "La légende de *Dracula* se passe là-bas."],
+  ["lu", "Luxembourg", "Luxembourg", "Europe", "Les bus et les trains y sont *gratuits*."],
+  ["ua", "Ukraine", "Kiev", "Europe", "On y voit d’immenses champs de *tournesols*."]
+];
+// drapeaux qui se ressemblent : jamais proposés ensemble
+var MONDE_PAREILS = ["nl lu hr ru", "ro co ec bo", "au nz gb", "ie ci it hu mx in", "no is", "fi se dk", "at pe pl", "sn cm et bo", "be de", "tn tr ma cn vn ch", "fr nl lu", "ar gr"];
+function jourNumero(now) { return Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000) - 20808; }   // jour 0 : lundi 21 décembre 2026
+function reste(a, b) { return ((a % b) + b) % b; }
+function anglaisDuJour(now) {
+  var j = jourNumero(now), k = reste(j, 7), lundi = new Date(now.getFullYear(), now.getMonth(), now.getDate() - k), n = ANGLAIS.length - 1;
+  var noel = lundi.getMonth() === 11 && lundi.getDate() >= 19 && lundi.getDate() <= 25;
+  var t = noel ? ANGLAIS[0] : ANGLAIS[1 + reste(Math.floor(j / 7) - 1, n)];
+  return { theme: t[0], semaine: t.slice(1), rang: k, mot: t[k + 1] };
+}
+function fondFacettes(i) {
+  var C = [["#005a96","#b31b48","#ff1510","#fff","#fff","#7d0d08","#0a2f63"], ["#2a0f57","#ff3d9a","#6b1fb0","#ff8a4d","#14062e","#a11f86","#3d1480"], ["#0e95a0","#ffc93d","#ff8a3d","#fff","#07606b","#0b3f63","#12264d"], ["#a3123f","#ff5a6e","#d92652","#fff","#7a0b3a","#3d0626","#5c0a33"], ["#ffb01f","#ff5a2e","#ffd65c","#fff","#ff8a1f","#c43a10","#8a1f0c"], ["#1d3fbf","#22b8e6","#6fd8f5","#fff","#142a80","#0c1a55","#2a55e0"], ["#1fa58a","#b6e84a","#2cc4a4","#fff","#0c6e5c","#07443a","#14806c"]];
+  var F = ["0,0 240,0 200,260 0,110", "240,0 440,0 440,130 300,220 200,260", "0,110 130,300 0,470", "440,130 440,360 300,220", "0,640 230,540 270,768 0,768", "230,540 440,620 440,768 270,768"], c = C[reste(i, C.length)], h = "", k;
+  for (k = 0; k < 6; k++) h += '<polygon points="' + F[k] + '" fill="' + c[k + 1] + '"/>';
+  return '<svg class="fa" viewBox="0 0 440 768" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="440" height="768" fill="' + c[0] + '"/>' + h + '<circle cx="220" cy="384" r="168" fill="#000" fill-opacity="0.28"/></svg>';
+}
+function verts(t) { return echap(t).replace(/\*([^*]+)\*/g, "<b>$1</b>"); }
+function sceneAnglais(now) {
+  var a = anglaisDuJour(now), m = a.mot, Z = (CONFIG.enigme && CONFIG.enigme.prenom) || "Zoé", h = "", i;
+  for (i = 0; i < 7; i++) h += '<span class="' + (i === a.rang ? "auj" : i > a.rang ? "apres" : "") + '">' + (i > a.rang ? "?" : a.semaine[i][2]) + "</span>";
+  return '<div class="dp-scene dp-duo dp-anglais"><div class="du-img">' + fondFacettes(a.rang + 1) + '<span class="an-dessin">' + m[2] + '</span></div><div class="du-txt"><div class="du-tag">Le mot d\'anglais · ' + echap(a.theme) + "</div>" +
+    '<h1 style="font-size:' + Math.min(19, 92 / m[0].length).toFixed(1) + 'vh">' + echap(m[0]) + '</h1><div class="an-pron">🗣️ ' + echap(m[3]) + '</div><div class="an-fr">' + echap(m[1]) + "</div>" +
+    '<div class="du-bas" onclick="enToucher(event)"><div class="an-ph"><b>' + echap(m[4].replace("{Z}", Z)) + "</b><br>" + echap(m[5].replace("{Z}", Z)) + '</div><button class="an-son" onclick="direAnglais(event)">🔊 Écouter</button><div class="an-sem">' + h + "</div></div></div></div>";
+}
+// voix anglaise de l'iPad (marche sans internet) : le mot deux fois, puis la phrase
+function direAnglais(ev) {
+  enToucher(ev);
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+  var m = anglaisDuJour(new Date()).mot, Z = (CONFIG.enigme && CONFIG.enigme.prenom) || "Zoé", l = [m[0], m[0], m[4].replace("{Z}", Z)], i, u;
+  window.speechSynthesis.cancel();
+  for (i = 0; i < l.length; i++) { u = new SpeechSynthesisUtterance(l[i]); u.lang = "en-GB"; u.rate = i < 2 ? 0.7 : 0.8; window.speechSynthesis.speak(u); }
+}
+function paysDuJour(now) { return MONDE[reste(jourNumero(now) - 1, MONDE.length)]; }
+function imgMonde(f) { return "url('monde/" + f + ".png'),url('https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/monde/" + f + ".png')"; }
+function pareils(a, b) { for (var i = 0; i < MONDE_PAREILS.length; i++) { var s = " " + MONDE_PAREILS[i] + " "; if (s.indexOf(" " + a + " ") >= 0 && s.indexOf(" " + b + " ") >= 0) return true; } return a === b; }
+function sceneMonde(now) {
+  var p = paysDuJour(now), r = enHasard((jourNumero(now) + 5000) * 7919 + 13), l = enMelange(r, MONDE), c = [p[0]], h = "", i, j, ok;
+  for (i = 0; i < l.length && c.length < 3; i++) { ok = true; for (j = 0; j < c.length; j++) if (pareils(l[i][0], c[j])) ok = false; if (ok) c.push(l[i][0]); }
+  c = enMelange(r, c);
+  for (i = 0; i < 3; i++) h += '<button class="mo-dr" style="background-image:' + imgMonde("drapeaux/" + c[i]) + '" onclick="repondreMonde(this, event, ' + (c[i] === p[0]) + ')"></button>';
+  return '<div class="dp-scene dp-duo dp-monde"><div class="du-img" style="background-image:' + imgMonde(p[0]) + '"></div><div class="du-txt"><div class="du-tag">Le pays du jour · ' + echap(p[3]) + "</div>" +
+    '<h1 style="font-size:' + Math.min(13, 108 / Math.max.apply(null, p[1].split(/[ -]/).map(function (x) { return x.length; })), p[1].length > 13 ? 10 : 13).toFixed(1) + 'vh">' + echap(p[1]) + '</h1><div class="mo-cap">Capitale : ' + echap(p[2]) + "</div>" +
+    '<p class="mo-ph">' + verts(p[4]) + '</p><div class="du-bas" onclick="enToucher(event)"><div class="mo-q">Touche son drapeau</div><div class="mo-drs">' + h + "</div></div></div></div>";
+}
+function repondreMonde(bt, ev, juste) {
+  enToucher(ev);
+  var z = bt.parentNode, l = z.childNodes, i;
+  if (z.className.indexOf(" fini") >= 0) return;
+  if (!juste) { if (bt.className.indexOf(" non") < 0) bt.className += " non"; return; }
+  for (i = 0; i < l.length; i++) if (l[i] !== bt && l[i].className.indexOf(" non") < 0) l[i].className += " non";
+  bt.className += " ok"; z.className += " fini";
+  z.previousSibling.innerHTML = "Bravo ! 🎉"; z.previousSibling.className += " bravo";
+}
+function rendreAnglaisPage() { var n = new Date(); pageScene("page-anglais", n.toDateString(), function () { return sceneAnglais(n); }, "Le mot d'anglais"); }
+function rendreMondePage() { var n = new Date(); pageScene("page-monde", n.toDateString(), function () { return sceneMonde(n); }, "Le pays du jour"); }
 function rendreEnigmePage() {
   var n = new Date(), cr = enCreneau(n);
   if (!CONFIG.enigme) { pageScene("page-enigme", "off", function () { return '<div class="annexe"><h2>L\'énigme du jour<span>à activer dans config.js</span></h2></div>'; }, "L'énigme du jour"); return; }
@@ -4406,7 +4563,7 @@ function taperLutin(e) {
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
 // tous les écrans passent dans le diaporama (et restent accessibles en glissant)
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star", "anglais", "monde"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -5002,8 +5159,8 @@ function majEcoute() {
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
@@ -5026,7 +5183,7 @@ setInterval(function () {
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
     // après un toucher : 3 min de calme, ramenées à 1 min quand une lecture attend son écran
     var footPrioritaire = footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert);
-    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
+    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme" && diapoScene !== "anglais" && diapoScene !== "monde") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
     if (blague) { diapoDebut = t; return; }   // une blague du lutin est à l'écran
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
