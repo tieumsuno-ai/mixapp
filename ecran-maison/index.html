@@ -1302,6 +1302,81 @@
   body.flat .dp-savez .sv-carte { padding: 3vh 3vw; }
   body.flat .dp-jour.grand { padding: 3.5vh 4vw; }
   body.flat .dp-jour.grand h1 { font-size: 6vh; }
+
+  /* ---------- Révisions de Zoé : lecture et maths (choix à toucher) ---------- */
+  @font-face { font-family: Attache; src: url(polices/ecriture-400.woff2) format("woff2"), url(https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/polices/ecriture-400.woff2) format("woff2"); }
+  .dp-enigme.le, .dp-enigme.ma { background: #000 !important; padding: 3vh 4vw 3vh; }
+  .dp-enigme .en-tag { color: #a98bff; }
+  .le-haut { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; padding-right: 7vw; }
+  .le-haut .en-tag { margin-right: 2.4vw; }
+  .le-son { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; background: #141414; border-radius: 3vh; padding: 0.6vh 2vw; }
+  .le-son .s { font-size: 9vh; font-weight: 800; color: #c6ff3d; line-height: 1; margin-right: 1.6vw; }
+  .le-son .c { font-family: Attache, cursive !important; font-size: 7vh; color: #fff; line-height: 1.4; margin-right: 1.6vw; }
+  .le-son .ex { font-size: 6vh; margin-right: 1vw; }
+  .le-son .m { font-size: 3vh; font-weight: 300; }
+  .le-syl { margin-top: 2.4vh; font-size: 10vh; font-weight: 300; line-height: 1.15; }
+  .le-syl span { display: inline-block; margin-right: 3.4vw; }
+  .le-mots { margin-top: 1.4vh; font-size: 6.6vh; font-weight: 300; line-height: 1.5; }
+  .le-mot { white-space: nowrap; }
+  .le-mots i { font-style: normal; color: #a98bff; padding: 0 1.2vw; }
+  .le-phr { margin-top: 2vh; font-size: 7.4vh; font-weight: 800; border-left: 0.9vw solid #a98bff; padding-left: 1.6vw; }
+  .dp-enigme b { color: #c6ff3d; font-weight: inherit; }
+  .le-phr b, .le-qui b { font-weight: 800; }
+  .le-mu { color: #6a6a6a; }
+  .le-qui { margin-top: auto; background: #141414; border-radius: 3.4vh; padding: 2vh 2.4vw; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .le-qui .q { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; margin-right: 2vw; }
+  .le-qui small { display: block; font-size: 2.6vh; font-weight: 800; letter-spacing: 0.14em; color: #a98bff; text-transform: uppercase; }
+  .le-qui p { font-size: 6vh; font-weight: 800; line-height: 1.18; margin: 0.6vh 0 0; }
+  .ma-haut .en-tag { display: block; }
+  .ma-haut p { font-size: 6vh; font-weight: 800; line-height: 1.18; margin: 1vh 7vw 0 0; }
+  .en-cases { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
+  .dp-enigme.ma .en-cases { margin-bottom: 1vh; }
+  .en-c { -webkit-appearance: none; border: 0; background: #222; color: #fff; border-radius: 2.6vh; min-width: 17vh; height: 17vh; margin: 0 0.7vw; padding: 0 2vw; font-family: Outfit, sans-serif; font-size: 9.5vh; font-weight: 800; line-height: 1; }
+  .en-c.img { width: 15vh; min-width: 0; height: 15vh; padding: 0; font-size: 10vh; }
+  .en-c.txt { font-size: 6vh; height: 14vh; }
+  .en-c.solide { width: 24vh; height: 24vh; } .en-c.solide svg { width: 80%; height: 80%; }
+  .en-c.ok { background: #c6ff3d; color: #000; }
+  .en-c.ok svg path, .en-c.ok svg circle, .en-c.ok svg ellipse { stroke: #000; }
+  .en-c.non { opacity: 0.25; }
+  .dp-enigme .en-rep { display: none; font-size: 4.4vh; font-weight: 800; color: #c6ff3d; margin-top: 1vh; text-align: center; }
+  .le-qui .en-rep { text-align: left; }
+  .dp-enigme .en-rep.on { display: block; }
+  .dp-enigme.ma .en-dessin { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; }
+  .ma-calc { font-size: 15vh; font-weight: 800; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .ma-trou { display: inline-block; width: 11vh; height: 11vh; line-height: 11vh; text-align: center; border: 0.5vh dashed #a98bff; border-radius: 2vh; color: #a98bff; margin: 0 1.5vw; }
+  .ma-de { display: inline-block; width: 17vh; height: 17vh; background: #fff; border-radius: 1.6vh; padding: 1.6vh; margin: 0 0.5vw; box-sizing: border-box; vertical-align: middle; }
+  .ma-de i { float: left; width: 33.33%; height: 33.33%; position: relative; }
+  .ma-de i.on:after { content: ""; position: absolute; left: 20%; top: 20%; width: 60%; height: 60%; border-radius: 50%; background: #000; }
+  .ma-calc .ma-de { margin: 0 0.4vw; }
+  .ma-cubes { max-width: 86vw; text-align: center; line-height: 0; }
+  .ma-paquet { display: inline-block; border: 0.4vh solid #a98bff; border-radius: 2.4vh; padding: 0.8vh; margin: 0.6vh 0.8vw; }
+  .ma-cube { display: inline-block; width: 7.4vh; height: 7.4vh; background: #c6ff3d; border-radius: 0.8vh; margin: 0.4vh; }
+  .ma-cube.seul { margin: 2vh 0.6vw; }
+  .ma-base { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: end; -webkit-align-items: flex-end; align-items: flex-end; -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; margin: 1vh 0; }
+  .ma-barre { display: inline-block; width: 4.6vh; height: 42vh; margin: 0 0.6vw; border-radius: 0.6vh; background: repeating-linear-gradient(to bottom, #c6ff3d 0, #c6ff3d 3.7vh, #000 3.7vh, #000 4.2vh); }
+  .ma-unites { display: inline-block; width: 13vh; margin-left: 1.6vw; line-height: 0; }
+  .ma-unite { display: inline-block; width: 5.2vh; height: 5.2vh; margin: 0.4vh; border-radius: 0.5vh; background: #a98bff; }
+  .dp-enigme.ma .ma-base + .ma-base { margin-top: 0; }
+  .ma-route { width: 52vh; height: 52vh; }
+  .ma-jetons, .ma-oeufs { margin-top: 2vh; }
+  .ma-jetons i { display: inline-block; width: 10vh; height: 10vh; border-radius: 50%; background: #c6ff3d; margin: 0 0.6vw; }
+  .ma-jetons i.vide { background: transparent; border: 0.5vh dashed #a98bff; box-sizing: border-box; }
+  .ma-oeufs i { font-style: normal; font-size: 10vh; margin: 0 0.3vw; }
+  .ma-dix { display: inline-block; width: 44vh; line-height: 0; background: #141414; border-radius: 1.6vh; padding: 0.8vh; vertical-align: middle; }
+  .ma-dix i { display: inline-block; width: 7vh; height: 7vh; margin: 0.8vh; border-radius: 50%; background: #c6ff3d; position: relative; }
+  .ma-dix i.barre { background: #555; }
+  .ma-dix i.barre:after { content: "✕"; position: absolute; left: 0; right: 0; top: 50%; margin-top: -3.5vh; line-height: 7vh; font-size: 6.6vh; text-align: center; color: #ff5a8a; font-weight: 800; }
+  .ma-ligne span { display: inline-block; width: 18vh; height: 18vh; line-height: 18vh; text-align: center; font-size: 9vh; font-weight: 800; background: #141414; margin: 0 0.5vw; border-radius: 1.6vh; }
+  .ma-ligne span.cache { color: #a98bff; border: 0.5vh dashed #a98bff; box-sizing: border-box; line-height: 17vh; }
+  .ma-bourse { background: #141414; border-radius: 4vh; padding: 3vh 3vw; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .ma-piece { display: inline-block; width: 18vh; height: 18vh; line-height: 15.2vh; border-radius: 50%; text-align: center; font-size: 5.6vh; font-weight: 800; color: #000; background: #c9c9c9; border: 1.4vh solid #e0b84a; box-sizing: border-box; margin: 0 0.8vw; }
+  .ma-piece.deux { background: #e0b84a; border-color: #c9c9c9; }
+  .ma-billet { display: inline-block; width: 34vh; height: 18vh; line-height: 18vh; border-radius: 1.6vh; text-align: center; font-size: 8vh; font-weight: 800; color: #000; margin: 0 0.8vw; }
+  .ma-billet.b5 { background: #b9b9b9; } .ma-billet.b10 { background: #e89a8a; } .ma-billet.b20 { background: #8ab4e8; }
+  .ma-oeufs i.vide { display: inline-block; width: 6vh; height: 8vh; border: 0.5vh dashed #a98bff; border-radius: 50% 50% 45% 45%; box-sizing: border-box; margin: 0 0.8vw; vertical-align: middle; }
+  .ma-oeufs { max-width: 90vw; text-align: center; }
+  .ma-devine { font-size: 8vh; font-weight: 800; line-height: 1.2; text-align: center; background: #141414; border-radius: 3vh; padding: 3vh 3vw; }
+  .le-mots i { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -4349,165 +4424,256 @@ function sceneJour(now) {
 }
 /* ===== Énigme du jour (CP) : une le matin (7 h 30 – 16 h 30), une l'après-midi (16 h 30 – 22 h) =====
    Réglage dans config.js : enigme: { prenom: "Zoé", max: 50 } (max = plus grand nombre connu) */
-var EN_OBJETS = [
-  { e: "🍬", p: "bonbons", perd: "Elle en mange {b}." },
-  { e: "🎈", p: "ballons", perd: "{b} s'envolent dans le ciel !" },
-  { e: "🍓", p: "fraises", f: true, perd: "Elle en mange {b}." },
-  { e: "🍪", p: "gâteaux", perd: "Elle en mange {b}." },
-  { e: "🍎", p: "pommes", f: true, perd: "Elle en donne {b} à {q}." },
-  { e: "🖍️", p: "crayons", perd: "Elle en prête {b} à {q}." },
-  { e: "🧸", p: "oursons", perd: "Elle en range {b} dans le coffre." },
-  { e: "🌸", p: "fleurs", f: true, perd: "Elle en offre {b} à {q}." },
-  { e: "🐚", p: "coquillages", perd: "Elle en offre {b} à {q}." }
-];
-var EN_NOEL = [
-  { e: "🎁", p: "cadeaux", perd: "Elle en ouvre {b}." },
-  { e: "⛄", p: "bonshommes de neige", perd: "{b} fondent au soleil." },
-  { e: "🔔", p: "clochettes", f: true, perd: "Elle en accroche {b} au sapin." },
-  { e: "⭐", p: "étoiles", f: true, perd: "Elle en colle {b} sur la fenêtre." },
-  { e: "🍭", p: "sucres d'orge", perd: "Elle en mange {b}." }
-];
-var EN_GENS = ["Papa", "Maman", "Mamie", "Papy", "Tom", "Léa"];
-var EN_ANIMAUX = [{ e: "🐱", p: "chats", n: 4 }, { e: "🐶", p: "chiens", n: 4 }, { e: "🐔", p: "poules", n: 2 }, { e: "🦆", p: "canards", n: 2 }];
-var EN_SUITES = [["🍎", "🍌", "🍇"], ["⭐", "🌙", "☀️"], ["🐱", "🐶", "🐭"], ["❤️", "💙", "💛"], ["🔴", "🔵", "⚪"]];
-var EN_DEFIS = ["retenue", "manquant", "etapes", "moitie", "dizaine_moins", "monnaie"];
-var EN_TYPES = ["ajout", "retrait", "complement", "dizaines", "comparer", "suite", "ajout", "double", "nombres", "retrait", "pattes", "comparer"];
+// ---------- Révisions du jour pour Zoé (CP) : lecture « Fil et Lulu » et maths du cahier de leçons ----------
+// Chaque créneau (7 h 30 et 16 h 30) tire au hasard, selon la date, une révision de lecture ou de maths.
+// Zoé répond en touchant une des cases : verte si c'est juste, grisée sinon (elle peut réessayer).
 function enHasard(g) { var s = g % 2147483647; if (s <= 0) s += 2147483646; return function () { s = s * 16807 % 2147483647; return (s - 1) / 2147483646; }; }
 function enEntre(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
 function enChoix(r, l) { return l[Math.floor(r() * l.length)]; }
+function enMelange(r, l) { var t = l.slice(0), i, j, x; for (i = t.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
 function debutCreneau(now) { return new Date(now.getFullYear(), now.getMonth(), now.getDate(), enCreneau(now) === 1 ? 16 : 7, 30).getTime(); }
 function enCreneau(now) { var m = now.getHours() * 60 + now.getMinutes(); return m < 450 ? -1 : m < 990 ? 0 : m < 1320 ? 1 : -1; }
-// objets à dessiner : un par un jusqu'à 12, au-delà en paquets de 10 + unités (dizaines / unités, comme en classe)
-function enObjets(n, e, cl, paquets) {
-  var h = "", i;
-  if (n > 12 || paquets) { for (i = 0; i < Math.floor(n / 10); i++) h += '<span class="en-paquet" onclick="enCompter(this, event)"><i>' + e + '</i>10</span>'; n = n % 10; }
-  for (i = 0; i < n; i++) h += '<span class="en-o' + (cl ? " " + cl : "") + '" onclick="enCompter(this, event)">' + e + "</span>";
+
+// --- Lecture : sons déjà étudiés (dans l'ordre du manuel). Entre crochets : lettres muettes (grisées).
+var LE_SONS = [
+  { s: "l", c: "l L", e: "🛏️", m: "le li[t]", syl: ["la", "le", "li", "lo", "lu", "ly", "lé", "lè", "il", "ol", "al", "lalu", "loli", "lilo"],
+    mots: ["Lulu", "le li[t]", "il", "il y a", "le lila[s]", "l'île", "il li[t]"], ph: ["Lulu li[t] sur le li[t].", "Il y a le lila[s] sur l'île."] },
+  { s: "r", c: "r R", e: "🛣️", m: "la rue", syl: ["ra", "re", "ri", "ro", "ru", "ré", "rè", "or", "ir", "ral", "rulé", "roli", "liro"],
+    mots: ["la rue", "l'or", "le rire", "rare", "il râle", "il ri[t]", "l'allure"], ph: ["Lulu ri[t].", "Lulu râle sur la rue."] },
+  { s: "ou", c: "ou", e: "🐺", m: "le loup", syl: ["lou", "rou", "jou", "fou", "vou", "pou", "tou", "chou", "sou", "rouli", "lirou"],
+    mots: ["le loup", "la roue", "il roule", "la poule", "le chou", "il joue", "la joue"], ph: ["Le loup roule sur la route.", "La poule joue sur la roue."] },
+  { s: "j", c: "j J", e: "🏺", m: "la jarre", syl: ["ja", "jo", "ju", "ji", "jé", "jè", "jou", "jeu", "jaro", "rouja"],
+    mots: ["la jarre", "joli", "il jure", "il joue", "la joue", "le jeu", "le jus"], ph: ["Il y a la jolie jarre.", "Le loup furieu[x] jure."] },
+  { s: "eu", c: "eu Eu", e: "🔥", m: "le feu", syl: ["leu", "reu", "jeu", "feu", "peu", "veu", "teu", "cheu", "eur", "eul"],
+    mots: ["le feu", "le jeu", "la fleur", "la peur", "il pleure", "furieu[x]", "le fourreur"], ph: ["Le loup a peur du feu.", "Lulu pleure sur la fleur."] },
+  { s: "f", c: "f F", e: "🧚", m: "la fée", syl: ["fa", "fi", "fo", "fu", "fé", "fou", "feu", "fla", "fru", "flou", "of", "rouf"],
+    mots: ["la fée", "le fil", "Fil", "la fusée", "affolé", "la rafale", "le four"], ph: ["La rafale affole Lulu.", "La fée file sur la fusée."] },
+  { s: "è", c: "è ê", e: "🏹", m: "la flèche", syl: ["lè", "rè", "fè", "vè", "pè", "tè", "chè", "sè", "jè", "rêve"],
+    mots: ["la flèche", "il lève", "la chèvre", "la rivière", "la tête", "il rêve", "la fête"], ph: ["La chèvre rêve.", "Il y a la fête sur la rivière."] },
+  { s: "v", c: "v V", e: "🚲", m: "le vélo", syl: ["va", "vu", "vou", "vé", "vo", "vi", "vro", "vor", "év", "av", "iv"],
+    mots: ["le vélo", "la vache", "la ville", "le vol", "il arrive", "vite", "le livre"], ph: ["Fil arrive vite.", "Lulu file à vélo à la ville."] },
+  { s: "p", c: "p P", e: "🐔", m: "la poule", syl: ["pa", "pu", "pou", "pé", "po", "pi", "pro", "por", "ép", "ap", "op"],
+    mots: ["la poule", "papa", "la purée", "il pleure", "la tulipe", "la pipe", "il pèse"], ph: ["Papa lave la poule.", "La poule pleure."] },
+  { s: "t", c: "t T", e: "🐢", m: "la tortue", syl: ["ta", "tu", "tou", "té", "to", "ti", "tro", "tor", "ét", "at", "ut"],
+    mots: ["la tortue", "la tête", "la tarte", "la tasse", "il tape", "vite", "la tulipe"], ph: ["La tortue a la tête sur la tarte.", "Lulu tape la tortue."] },
+  { s: "ch", c: "ch Ch", e: "🐄", m: "la vache", syl: ["cha", "chu", "chou", "éch", "ach", "ich", "chor", "chol", "toucha"],
+    mots: ["la vache", "la tache", "il lèche", "la ruche", "la chèvre", "le cha[t]", "l'écharpe"], ph: ["La vache lèche la tache de Lulu.", "Le cha[t] a l'écharpe."] },
+  { s: "s", c: "s S", e: "🐭", m: "la souris", syl: ["sa", "so", "si", "su", "sou", "sar", "sour", "asso", "ussé", "isa"],
+    mots: ["la souri[s]", "la salade", "la tasse", "il souri[t]", "salu[t]", "la rose", "Sissi"], ph: ["Sissi salive.", "La souri[s] passe sous le sol."] }
+];
+// devinettes : « Qui suis-je ? » ou phrase à compléter (q), bonne image (b) et son nom (n), deux autres images (a)
+var LE_DEVINETTES = [
+  { t: "Qui suis-je ?", q: "J'ai la roue.<br>Je roule vite sur la rue.", b: "🚲", n: "le vélo", a: ["🐄", "🌷"] },
+  { t: "Qui suis-je ?", q: "Je suis tachetée.<br>Je lèche le sel.", b: "🐄", n: "la vache", a: ["🐔", "🐢"] },
+  { t: "Qui suis-je ?", q: "Je suis jolie.<br>Je pousse sur la terre.", b: "🌷", n: "la fleur", a: ["🚲", "🐺"] },
+  { t: "Qui suis-je ?", q: "J'ai la fourrure.<br>Je suis furieu[x]. Je hurle.", b: "🐺", n: "le loup", a: ["🐭", "🌷"] },
+  { t: "Qui suis-je ?", q: "Je suis petite.<br>Je passe sous le li[t].", b: "🐭", n: "la souris", a: ["🐄", "🚀"] },
+  { t: "Qui suis-je ?", q: "Je suis à la ferme.<br>J'ai la plume.", b: "🐔", n: "la poule", a: ["🐟", "🚲"] },
+  { t: "Qui suis-je ?", q: "Je ne file pas vite.<br>Je pose la tête sur le sol.", b: "🐢", n: "la tortue", a: ["🚀", "🐴"] },
+  { t: "Qui suis-je ?", q: "Je suis jolie.<br>J'ai l'épine.", b: "🌹", n: "la rose", a: ["🐢", "📖"] },
+  { t: "Qui suis-je ?", q: "Je vole vite.<br>Je file sur la lune.", b: "🚀", n: "la fusée", a: ["🐔", "🛏️"] },
+  { t: "Qui suis-je ?", q: "Je chasse la souri[s].", b: "🐱", n: "le chat", a: ["🐭", "🐄"] },
+  { t: "Qui suis-je ?", q: "Je trotte.<br>Lulu est sur ma selle.", b: "🐴", n: "le cheval", a: ["🐢", "🚀"] },
+  { t: "Qui suis-je ?", q: "Je suis jolie.<br>Je vole avec ma baguette.", b: "🧚", n: "la fée", a: ["🐺", "🐄"] },
+  { t: "Complète la phrase", q: "Lulu dort sur le …", b: "🛏️", n: "le lit", a: ["🚲", "🐄"] },
+  { t: "Complète la phrase", q: "Lulu li[t] le …", b: "📖", n: "le livre", a: ["🐺", "🌹"] },
+  { t: "Complète la phrase", q: "Fil file vite sur le …", b: "🚲", n: "le vélo", a: ["📖", "🐭"] },
+  { t: "Complète la phrase", q: "Le loup a peur du …", b: "🔥", n: "feu", a: ["🌷", "🛏️"] },
+  { t: "Complète la phrase", q: "Lulu sale la …", b: "🥗", n: "salade", a: ["🐢", "🚀"] },
+  { t: "Complète la phrase", q: "Sissi passe sous le …", b: "🛏️", n: "lit", a: ["🔥", "🐔"] },
+  { t: "Complète la phrase", q: "Lulu a la tasse de sirop à la …", b: "🌹", n: "rose", a: ["🐴", "🚲"] },
+  { t: "Complète la phrase", q: "Papa lave la …", b: "🐔", n: "poule", a: ["🔥", "📖"] }
+];
+// met en vert le son du jour, et en gris les lettres muettes [x]
+function leMarque(txt, son) {
+  var h = "", i = 0, n = son.length, b = txt.toLowerCase();
+  while (i < txt.length) {
+    var c = txt.charAt(i);
+    if (c === "<") { var k = txt.indexOf(">", i); h += txt.substring(i, k + 1); i = k + 1; continue; }
+    if (c === "[") { var j = txt.indexOf("]", i); h += '<span class="le-mu">' + txt.substring(i + 1, j) + "</span>"; i = j + 1; continue; }
+    // « s » et « f » : pas dans « ch » ; « ou »/« eu » ne prennent pas le « u » seul
+    if (b.substr(i, n) === son && !(son === "s" && b.charAt(i - 1) === "c")) { h += "<b>" + txt.substr(i, n) + "</b>"; i += n; continue; }
+    if (son === "è" && b.charAt(i) === "ê") { h += "<b>" + c + "</b>"; i++; continue; }
+    h += c; i++;
+  }
   return h;
 }
-function enGroupe(h) { return '<div class="en-groupe">' + h + "</div>"; }
-function enSigne(s) { return '<span class="en-signe">' + s + "</span>"; }
-function enNombre(x) { return '<span class="en-nombre">' + x + "</span>"; }
+function leMuet(txt) { return txt.replace(/\[([^\]]*)\]/g, '<span class="le-mu">$1</span>'); }
+function enCases(r, bonne, autres, cl) {
+  var l = enMelange(r, [bonne].concat(autres)), h = "", i;
+  for (i = 0; i < l.length; i++) h += '<button class="en-c' + (cl ? " " + cl : "") + '" onclick="enRepondre(this, event, ' + (l[i] === bonne) + ')">' + l[i] + "</button>";
+  return '<div class="en-cases">' + h + "</div>";
+}
+function lectureDuJour(r, jour) {
+  var so = LE_SONS[jour % LE_SONS.length], dv = LE_DEVINETTES[Math.floor(jour / 2) % LE_DEVINETTES.length];
+  var syl = enMelange(r, so.syl).slice(0, 6), mots = enMelange(r, so.mots).slice(0, 5), i, h = "";
+  for (i = 0; i < syl.length; i++) h += "<span>" + leMarque(syl[i], so.s) + "</span>";
+  var mh = []; for (i = 0; i < mots.length; i++) mh.push('<span class="le-mot">' + leMarque(mots[i], so.s) + "</span>");
+  return {
+    lecture: true, tag: "📖 Lecture",
+    son: '<div class="le-son"><span class="s">' + so.s + '</span><span class="c">' + so.c + '</span><span class="ex">' + so.e + '</span><span class="m">' + leMuet(so.m) + "</span></div>",
+    dessin: '<div class="le-syl">' + h + '</div><div class="le-mots">' + mh.join(' <i>•</i> ') + '</div><div class="le-phr">' + leMarque(enChoix(r, so.ph), so.s) + "</div>",
+    titre: dv.t, texte: leMarque(dv.q, so.s), cases: enCases(r, dv.b, dv.a, "img"), reponse: "C'est " + dv.n + " " + dv.b
+  };
+}
+
+// --- Maths : une leçon du cahier par révision (dans le désordre), avec des nombres tirés au hasard
+var MA_TYPES = ["groupe5", "presqueDouble", "table", "dizaines", "decompo5", "gaucheDroite", "complement", "plusMoins10",
+  "tableau", "monnaie", "complement10", "moins10", "double", "comparer", "doubleDizaine", "passage10", "solides"];
+function maCubes(n, paquet) {   // n cubes rangés en paquets (de 5 ou de 10) + les cubes seuls
+  var h = "", i, j, p = Math.floor(n / paquet);
+  for (i = 0; i < p; i++) { h += '<span class="ma-paquet">'; for (j = 0; j < paquet; j++) h += '<i class="ma-cube"></i>'; h += "</span>"; }
+  for (i = 0; i < n % paquet; i++) h += '<i class="ma-cube seul"></i>';
+  return '<div class="ma-cubes">' + h + "</div>";
+}
+function maDe(n) {   // face de dé de 1 à 6
+  var P = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }, h = "", i;
+  for (i = 1; i <= 9; i++) h += "<i" + (P[n].indexOf(i) >= 0 ? ' class="on"' : "") + "></i>";
+  return '<span class="ma-de">' + h + "</span>";
+}
+function maDes(n) { var h = ""; while (n > 0) { var k = Math.min(n, n > 6 ? 5 : 6); h += maDe(k); n -= k; } return h; }
+function maBarres(d, u) {   // dizaines (barres de 10) et unités (petits carrés)
+  var h = "", i; for (i = 0; i < d; i++) h += '<i class="ma-barre"></i>'; h += '<span class="ma-unites">'; for (i = 0; i < u; i++) h += '<i class="ma-unite"></i>'; return '<div class="ma-base">' + h + "</span></div>";
+}
+function maDix(plein, barre) {   // boîte de 10 (2 rangées de 5), « barre » cases barrées à la fin
+  var h = "", i; for (i = 0; i < 10; i++) h += "<i" + (i >= plein ? ' class="vide"' : i >= plein - barre ? ' class="barre"' : "") + "></i>";
+  return '<span class="ma-dix">' + h + "</span>";
+}
+function maVoisins(r, x, ecart, min) {   // deux mauvaises réponses proches
+  var l = [], c = [x + 1, x - 1, x + ecart, x - ecart, x + 2, x - 2], i;
+  c = enMelange(r, c);
+  for (i = 0; i < c.length && l.length < 2; i++) if (c[i] !== x && c[i] >= (min || 0) && l.indexOf(c[i]) < 0) l.push(c[i]);
+  return l;
+}
+function maPiece(v) { return v <= 2 ? '<span class="ma-piece' + (v === 2 ? " deux" : "") + '">' + v + " €</span>" : '<span class="ma-billet b' + v + '">' + v + " €</span>"; }
+var MA_SOLIDES = {
+  cube: '<svg viewBox="0 0 100 100"><path d="M20 35 L55 35 L55 80 L20 80 Z M20 35 L40 18 L75 18 L55 35 M55 80 L75 63 L75 18" fill="none" stroke="#c6ff3d" stroke-width="4" stroke-linejoin="round"/></svg>',
+  pave: '<svg viewBox="0 0 120 100"><path d="M10 45 L80 45 L80 80 L10 80 Z M10 45 L35 25 L105 25 L80 45 M80 80 L105 60 L105 25" fill="none" stroke="#c6ff3d" stroke-width="4" stroke-linejoin="round"/></svg>',
+  boule: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#c6ff3d" stroke-width="4"/><path d="M16 50 Q50 66 84 50" fill="none" stroke="#c6ff3d" stroke-width="3" stroke-dasharray="5 5"/></svg>',
+  cylindre: '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="22" rx="28" ry="9" fill="none" stroke="#c6ff3d" stroke-width="4"/><path d="M22 22 L22 78 A28 9 0 0 0 78 78 L78 22" fill="none" stroke="#c6ff3d" stroke-width="4"/></svg>',
+  cone: '<svg viewBox="0 0 100 100"><path d="M50 12 L22 78 M50 12 L78 78" fill="none" stroke="#c6ff3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="78" rx="28" ry="9" fill="none" stroke="#c6ff3d" stroke-width="4"/></svg>'
+};
+var MA_DEVINE_SOLIDE = [
+  { q: "Je roule partout.<br>Je n'ai pas de coin.", b: "boule", n: "la boule" },
+  { q: "J'ai 6 faces.<br>Toutes mes faces sont des carrés.", b: "cube", n: "le cube" },
+  { q: "J'ai 6 faces.<br>Mes faces sont des rectangles.", b: "pave", n: "le pavé" },
+  { q: "J'ai une pointe<br>et je ressemble à un cornet de glace.", b: "cone", n: "le cône" },
+  { q: "Je ressemble à une boîte de conserve.<br>Je roule couché.", b: "cylindre", n: "le cylindre" }
+];
+function mathsDuJour(r, jour, Z) {
+  var ty = MA_TYPES[jour % MA_TYPES.length], t, d = "", rep, a, b, x, c, cl = "";
+  if (ty === "groupe5") {
+    var p = jour % 2 ? 5 : 10; x = enEntre(r, p === 5 ? 8 : 13, p === 5 ? 19 : 34);
+    t = "Combien de cubes ? Fais des paquets de " + p + " pour compter vite."; d = maCubes(x, p);
+    c = enCases(r, x, maVoisins(r, x, p, 1)); rep = Math.floor(x / p) + " paquets de " + p + " et " + (x % p) + " cube" + (x % p > 1 ? "s" : "") + " : <b>" + x + "</b>";
+  } else if (ty === "presqueDouble") {
+    a = enEntre(r, 2, 8); t = "Le presque double ! Calcule " + a + " + " + (a + 1) + "."; d = '<div class="ma-calc">' + a + " + " + (a + 1) + " = ?</div>";
+    c = enCases(r, 2 * a + 1, maVoisins(r, 2 * a + 1, 2, 1)); rep = a + " + " + a + " = " + 2 * a + ", puis + 1 : <b>" + (2 * a + 1) + "</b>";
+  } else if (ty === "table") {
+    a = enEntre(r, 1, 6); b = enEntre(r, 1, 9 - a); t = "Combien font " + a + " + " + b + " ?"; d = '<div class="ma-calc">' + maDes(a) + " + " + maDes(b) + "</div>";
+    c = enCases(r, a + b, maVoisins(r, a + b, 2, 1)); rep = a + " + " + b + " = <b>" + (a + b) + "</b>";
+  } else if (ty === "dizaines") {
+    a = enEntre(r, 2, 7); b = enEntre(r, 1, 9); if (a === b) b = (b % 9) + 1; x = 10 * a + b;
+    t = "Quel nombre est dessiné ? Les barres valent 10, les petits carrés valent 1."; d = maBarres(a, b);
+    c = enCases(r, x, [10 * b + a, x + (r() < 0.5 ? 10 : -10)]); rep = a + " dizaines et " + b + " unités : <b>" + x + "</b>";
+  } else if (ty === "decompo5") {
+    b = enEntre(r, 1, 4); x = 5 + b;
+    if (r() < 0.5) { t = "Combien font 5 + " + b + " ?"; d = '<div class="ma-calc">' + maDe(5) + " + " + maDe(b) + "</div>"; c = enCases(r, x, maVoisins(r, x, 2, 1)); rep = "5 + " + b + " = <b>" + x + "</b>"; }
+    else { t = "Combien font " + x + " − 5 ?"; d = '<div class="ma-calc">' + x + " − 5 = ?</div>"; c = enCases(r, b, maVoisins(r, b, 2, 0)); rep = "5 + " + b + " = " + x + ", donc " + x + " − 5 = <b>" + b + "</b>"; }
+  } else if (ty === "gaucheDroite") {
+    x = r() < 0.5 ? "gauche" : "droite";
+    t = "La voiture monte. De quel côté tourne-t-elle ?";
+    d = '<svg class="ma-route" viewBox="0 0 200 200"><path d="M80 0 H120 V80 H200 V120 H120 V200 H80 V120 H0 V80 H80 Z" fill="#2a2a2a"/>' +
+      '<path d="M100 175 V100 ' + (x === "gauche" ? "H35" : "H165") + '" fill="none" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + (x === "gauche" ? "M48 86 L30 100 L48 114" : "M152 86 L170 100 L152 114") + '" fill="none" stroke="#c6ff3d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<rect x="88" y="160" width="24" height="34" rx="6" fill="#a98bff"/></svg>';
+    c = '<div class="en-cases"><button class="en-c txt" onclick="enRepondre(this, event, ' + (x === "gauche") + ')">⬅️ à gauche</button><button class="en-c txt" onclick="enRepondre(this, event, ' + (x === "droite") + ')">à droite ➡️</button></div>';
+    rep = "Elle tourne <b>à " + x + "</b>";
+  } else if (ty === "complement") {
+    b = enEntre(r, 6, 9); a = enEntre(r, 2, b - 1); x = b - a;
+    t = Z + " a " + a + " jetons. Combien lui en manque-t-il pour en avoir " + b + " ?";
+    d = '<div class="ma-calc">' + a + " + ? = " + b + '</div><div class="ma-jetons">' + new Array(a + 1).join("<i></i>") + new Array(x + 1).join('<i class="vide"></i>') + "</div>";
+    c = enCases(r, x, maVoisins(r, x, 2, 1)); rep = a + " + " + x + " = " + b + " : il en manque <b>" + x + "</b>";
+  } else if (ty === "plusMoins10") {
+    a = enEntre(r, 1, 6); b = enEntre(r, 1, 9); x = 10 * a + b;
+    if (r() < 0.5) { t = "Combien font " + x + " + 10 ?"; d = maBarres(a, b) + '<div class="ma-calc">' + x + " + 10 = ?</div>"; c = enCases(r, x + 10, [x + 1, x + 20]); rep = "J'ajoute une dizaine : <b>" + (x + 10) + "</b>"; }
+    else { t = "Combien font " + x + " − 10 ?"; d = maBarres(a, b) + '<div class="ma-calc">' + x + " − 10 = ?</div>"; c = enCases(r, x - 10, [x - 1, x + 10]); rep = "J'enlève une dizaine : <b>" + (x - 10) + "</b>"; }
+  } else if (ty === "tableau") {
+    a = enEntre(r, 1, 7); b = enEntre(r, 2, 7); x = 10 * a + b;
+    t = "Quel nombre est caché dans le tableau ?";
+    d = '<div class="ma-ligne">'; for (var k = x - 2; k <= x + 2; k++) d += "<span" + (k === x ? ' class="cache">?' : ">" + k) + "</span>"; d += "</div>";
+    c = enCases(r, x, [10 * b + a === x ? x + 10 : 10 * b + a, x + 10]); rep = "Après " + (x - 1) + " vient <b>" + x + "</b>";
+  } else if (ty === "monnaie") {
+    var vals = [enChoix(r, [5, 10]), 2, 2, 1].slice(0, enEntre(r, 3, 4)); if (r() < 0.3) vals = [enChoix(r, [10, 20]), 5, 1];
+    x = 0; for (var v = 0; v < vals.length; v++) { x += vals[v]; d += maPiece(vals[v]); }
+    t = "Combien d'euros y a-t-il dans le porte-monnaie ?"; d = '<div class="ma-bourse">' + d + "</div>";
+    c = enCases(r, x + " €", [(x + 1) + " €", (x + (x > 3 ? -2 : 2)) + " €"]); rep = vals.join(" + ") + " = <b>" + x + " €</b>";
+  } else if (ty === "complement10") {
+    a = enEntre(r, 1, 9); x = 10 - a;
+    t = Z + " a " + a + " œuf" + (a > 1 ? "s" : "") + ". Combien lui en manque-t-il pour en avoir 10 ?"; d = '<div class="ma-calc">' + a + ' + ? = 10</div><div class="ma-oeufs">' + new Array(a + 1).join("<i>🥚</i>") + new Array(x + 1).join('<i class="vide"></i>') + "</div>";
+    c = enCases(r, x, maVoisins(r, x, 2, 0)); rep = a + " + " + x + " = 10 : il en manque <b>" + x + "</b>";
+  } else if (ty === "moins10") {
+    b = enEntre(r, 1, 9); x = 10 - b; t = "Combien font 10 − " + b + " ?"; d = '<div class="ma-calc">' + maDix(10, b) + " &nbsp;10 − " + b + " = ?</div>";
+    c = enCases(r, x, maVoisins(r, x, 2, 0)); rep = x + " + " + b + " = 10, donc 10 − " + b + " = <b>" + x + "</b>";
+  } else if (ty === "double") {
+    a = enEntre(r, 2, 10); t = "Le double ! Calcule " + a + " + " + a + "."; d = '<div class="ma-calc">' + maDes(a) + " + " + maDes(a) + "</div>";
+    c = enCases(r, 2 * a, maVoisins(r, 2 * a, 2, 1)); rep = a + " + " + a + " = <b>" + 2 * a + "</b>";
+  } else if (ty === "comparer") {
+    a = enEntre(r, 12, 98); b = r() < 0.15 ? a : enEntre(r, 12, 98); if (r() < 0.5 && b !== a) b = 10 * Math.floor(a / 10) + enEntre(r, 0, 9);
+    x = a < b ? "&lt;" : a > b ? "&gt;" : "=";
+    t = "Quel signe faut-il mettre ? &lt; plus petit, &gt; plus grand, = égal"; d = '<div class="ma-calc">' + a + ' <span class="ma-trou">?</span> ' + b + "</div>";
+    c = '<div class="en-cases">' + ["&lt;", "&gt;", "="].map(function (s) { return '<button class="en-c" onclick="enRepondre(this, event, ' + (s === x) + ')">' + s + "</button>"; }).join("") + "</div>";
+    rep = a + " <b>" + x + "</b> " + b;
+  } else if (ty === "doubleDizaine") {
+    a = enEntre(r, 1, 5) * 10; t = "Le double de dizaines ! Calcule " + a + " + " + a + "."; d = maBarres(a / 10, 0) + maBarres(a / 10, 0) + '<div class="ma-calc">' + a + " + " + a + " = ?</div>";
+    c = enCases(r, 2 * a, [2 * a + 10, 2 * a - 10 > 0 ? 2 * a - 10 : a]); rep = (a / 10) + " + " + (a / 10) + " = " + (a / 5) + ", donc " + a + " + " + a + " = <b>" + 2 * a + "</b>";
+  } else if (ty === "passage10") {
+    a = enEntre(r, 6, 9); b = enEntre(r, 11 - a, 9); x = a + b;
+    t = "Passe par 10 ! Calcule " + a + " + " + b + "."; d = '<div class="ma-calc">' + a + " + " + b + " = ?</div>";
+    c = enCases(r, x, maVoisins(r, x, 10, 1)); rep = a + " + " + (10 - a) + " = 10, puis 10 + " + (b - 10 + a) + " = <b>" + x + "</b>";
+  } else {   // solides
+    var s = MA_DEVINE_SOLIDE[Math.floor(jour / MA_TYPES.length) % MA_DEVINE_SOLIDE.length], autres = [], noms = ["cube", "pave", "boule", "cylindre", "cone"];
+    noms = enMelange(r, noms); for (var w = 0; w < noms.length && autres.length < 2; w++) if (noms[w] !== s.b) autres.push(MA_SOLIDES[noms[w]]);
+    t = "Qui suis-je ? Touche le bon solide."; d = '<div class="ma-devine">' + s.q + "</div>";
+    c = enCases(r, MA_SOLIDES[s.b], autres, "img solide"); rep = "C'est <b>" + s.n + "</b>";
+  }
+  return { lecture: false, tag: "🧮 Maths", texte: t, dessin: d, cases: c, reponse: rep };
+}
 function enigmeDuJour(now) {
   var cfg = CONFIG.enigme, cr = enCreneau(now);
   if (!cfg || cr < 0) return null;
-  var Z = cfg.prenom || "Zoé", N = Math.max(10, Math.min(100, cfg.max || 20)), grand = N > 20;
-  var jour = Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000), k = jour * 2 + cr;
-  var r = enHasard(k * 7919 + 104729), ty = EN_TYPES[(k + 7) % EN_TYPES.length];   // décalage : la première (29/11 au soir) est une addition
-  if (!grand && (ty === "dizaines" || ty === "nombres")) ty = "ajout";
-  // une énigme sur trois est un « défi », un peu plus difficile (quand elle connaît les nombres jusqu'à 20 au moins)
-  var defi = N >= 20 && k % 3 === 2;
-  if (defi) ty = EN_DEFIS[Math.floor(k / 3) % EN_DEFIS.length];
-  var o = enChoix(r, now.getMonth() === 11 && r() < 0.7 ? EN_NOEL : EN_OBJETS), q = enChoix(r, EN_GENS), t, d, rep, a, b, x, y, i;
-  if (ty === "ajout") {
-    if (grand && r() < 0.5) { a = enEntre(r, 2, Math.floor(N / 10) - 1) * 10 + enEntre(r, 0, 6); b = enEntre(r, 1, 9 - a % 10); }   // sans retenue
-    else { a = enEntre(r, 2, 9); b = enEntre(r, 1, Math.min(9, 20 - a)); }
-    t = Z + " a " + a + " " + o.p + ". " + q + " lui en donne " + b + ". Combien en a-t-elle maintenant ?";
-    d = enGroupe(enObjets(a, o.e)) + enSigne("+") + enGroupe(enObjets(b, o.e, "neuf"));
-    rep = a + " + " + b + " = <b>" + (a + b) + "</b>";
-  } else if (ty === "retrait") {
-    if (grand && r() < 0.5) { a = enEntre(r, 2, Math.floor(N / 10) - 1) * 10 + enEntre(r, 3, 9); b = enEntre(r, 2, a % 10); }   // sans emprunt
-    else { a = enEntre(r, 5, Math.min(12, N)); b = enEntre(r, 2, Math.min(5, a - 1)); }
-    t = Z + " a " + a + " " + o.p + ". " + o.perd.replace("{b}", b).replace("{q}", q) + " Combien en reste-t-il ?";
-    if (a > 12) d = enGroupe(enObjets(a, o.e)) + enSigne("−") + enGroupe(enObjets(b, o.e, "parti"));
-    else { d = ""; for (i = 0; i < a; i++) d += '<span class="en-o' + (i >= a - b ? " parti" : "") + '" onclick="enCompter(this, event)">' + o.e + "</span>"; d = enGroupe(d); }
-    rep = a + " − " + b + " = <b>" + (a - b) + "</b>";
-  } else if (ty === "complement") {
-    a = enEntre(r, 3, 9);
-    t = "La boîte de " + Z + " peut contenir 10 " + o.p + ". Il y en a " + a + ". Combien en manque-t-il pour la remplir ?";
-    d = ""; for (i = 0; i < 10; i++) d += (i === 5 ? '<span class="en-saut"></span>' : "") + (i < a ? '<span class="en-o" onclick="enCompter(this, event)">' + o.e + "</span>" : '<span class="en-o vide" onclick="enCompter(this, event)"></span>');
-    d = '<div class="en-groupe en-boite">' + d + "</div>";
-    rep = a + " + <b>" + (10 - a) + "</b> = 10";
-  } else if (ty === "dizaines") {
-    x = enEntre(r, 1, Math.floor(N / 10) - 1); y = enEntre(r, 1, 9);
-    t = Z + " a " + x + " paquet" + (x > 1 ? "s" : "") + " de 10 " + o.p + " et " + y + " " + o.p + (o.f ? " toutes seules" : " tout seuls") + ". Combien de " + o.p + " en tout ?";
-    d = enGroupe(enObjets(x * 10 + y, o.e, "", true));
-    rep = x + " dizaine" + (x > 1 ? "s" : "") + " et " + y + " unité" + (y > 1 ? "s" : "") + " = <b>" + (x * 10 + y) + "</b>";
-  } else if (ty === "comparer") {
-    x = grand && r() < 0.5 ? enEntre(r, 12, N) : enEntre(r, 2, 10);
-    do { y = Math.max(1, Math.min(N, x + enEntre(r, -6, 6))); } while (y === x);
-    t = Z + " a " + x + " " + o.p + " et " + q + " en a " + y + ". Qui en a le plus ? Combien de plus ?";
-    d = '<div class="en-ligne"><span class="en-nom">' + Z + "</span>" + enGroupe(enObjets(x, o.e)) + "</div>" +
-        '<div class="en-ligne"><span class="en-nom">' + q + "</span>" + enGroupe(enObjets(y, o.e, "neuf")) + "</div>";
-    rep = "<b>" + (x > y ? Z : q) + "</b> en a <b>" + Math.abs(x - y) + "</b> de plus";
-  } else if (ty === "double") {
-    a = enEntre(r, 2, grand ? 9 : 5);
-    t = Z + " tient " + a + " " + o.p + " dans chaque main. Combien en a-t-elle en tout ?";
-    d = enGroupe("✋" + enObjets(a, o.e)) + enGroupe("🤚" + enObjets(a, o.e));
-    rep = a + " + " + a + " = <b>" + 2 * a + "</b>";
-  } else if (ty === "pattes") {
-    var an = enChoix(r, EN_ANIMAUX); a = an.n === 4 ? enEntre(r, 2, grand ? 4 : 2) : enEntre(r, 2, 5);
-    t = "Dans le jardin de " + Z + ", il y a " + a + " " + an.p + ". Combien de pattes en tout ?";
-    d = ""; for (i = 0; i < a; i++) d += '<span class="en-o gros" onclick="enCompter(this, event)">' + an.e + "</span>"; d = enGroupe(d);
-    x = []; for (i = 0; i < a; i++) x.push(an.n);
-    rep = x.join(" + ") + " = <b>" + a * an.n + "</b> pattes";
-  } else if (ty === "nombres") {
-    var pas = enChoix(r, [1, 1, 2, 10]); a = pas === 10 ? 10 : enEntre(r, 5, N - 4 * pas);
-    t = "Quel nombre vient ensuite ? Compte " + (pas === 1 ? "de 1 en 1" : pas === 2 ? "de 2 en 2" : "de 10 en 10") + " !";
-    d = ""; for (i = 0; i < 4; i++) d += enNombre(a + i * pas); d += enNombre("❓");
-    rep = "<b>" + (a + 4 * pas) + "</b>";
-  } else if (ty === "retenue") {   // addition avec passage de la dizaine : 28 + 5
-    a = enEntre(r, 1, Math.floor(N / 10) - 1) * 10 + enEntre(r, 5, 9); b = enEntre(r, 10 - a % 10 + 1, 9);
-    if (a + b > N) a -= 10;
-    t = Z + " a " + a + " " + o.p + ". " + q + " lui en donne " + b + ". Combien en a-t-elle maintenant ?";
-    d = enGroupe(enObjets(a, o.e, "", a > 9)) + enSigne("+") + enGroupe(enObjets(b, o.e, "neuf"));
-    rep = a + " + " + b + " = <b>" + (a + b) + "</b>";
-  } else if (ty === "dizaine_moins") {   // soustraction en passant la dizaine : 32 − 5
-    a = enEntre(r, 2, Math.floor(N / 10)) * 10 + enEntre(r, 0, 4); if (a > N) a = N - (N % 10) + enEntre(r, 0, Math.min(4, N % 10)); b = enEntre(r, a % 10 + 1, 9);
-    t = Z + " a " + a + " " + o.p + ". " + o.perd.replace("{b}", b).replace("{q}", q) + " Combien en reste-t-il ?";
-    d = enGroupe(enObjets(a, o.e, "", true)) + enSigne("−") + enGroupe(enObjets(b, o.e, "parti"));
-    rep = a + " − " + b + " = <b>" + (a - b) + "</b>";
-  } else if (ty === "manquant") {   // nombre manquant : 7 + ? = 12
-    x = enEntre(r, 11, Math.min(20, N)); a = enEntre(r, 3, x - 2);
-    t = Z + " a " + a + " " + o.p + ". Elle en voudrait " + x + ". Combien lui en manque-t-il ?";
-    d = enNombre(a) + enSigne("+") + enNombre("❓") + enSigne("=") + enNombre(x);
-    rep = a + " + <b>" + (x - a) + "</b> = " + x;
-  } else if (ty === "moitie") {   // partage en deux
-    a = 2 * enEntre(r, 3, Math.min(10, Math.floor(N / 2)));
-    t = Z + " partage " + a + " " + o.p + " avec " + q + ". Chacun en aura autant. Combien chacun ?";
-    d = enGroupe(enObjets(a, o.e, "", a > 12));
-    rep = "La moitié de " + a + ", c'est <b>" + (a / 2) + "</b> (" + a / 2 + " + " + a / 2 + " = " + a + ")";
-  } else if (ty === "etapes") {   // deux étapes : elle en mange, puis on lui en donne
-    a = enEntre(r, 6, 12); b = enEntre(r, 2, 4); x = enEntre(r, 2, 6);
-    t = Z + " a " + a + " " + o.p + ". " + o.perd.replace("{b}", b).replace("{q}", q) + " Puis " + q + " lui en donne " + x + ". Combien en a-t-elle ?";
-    d = ""; for (i = 0; i < a; i++) d += '<span class="en-o' + (i >= a - b ? " parti" : "") + '" onclick="enCompter(this, event)">' + o.e + "</span>";
-    d = enGroupe(d) + enSigne("+") + enGroupe(enObjets(x, o.e, "neuf"));
-    rep = a + " − " + b + " + " + x + " = <b>" + (a - b + x) + "</b>";
-  } else if (ty === "monnaie") {   // pièces de 1 € et 2 €
-    x = enEntre(r, 2, 5); y = enEntre(r, 1, 4);
-    t = "Dans sa tirelire, " + Z + " a " + x + " pièces de 2 € et " + y + " pièce" + (y > 1 ? "s" : "") + " de 1 €. Combien d'euros a-t-elle ?";
-    d = ""; for (i = 0; i < x; i++) d += '<span class="en-piece deux" onclick="enCompter(this, event)">2 €</span>';
-    for (i = 0; i < y; i++) d += '<span class="en-piece" onclick="enCompter(this, event)">1 €</span>';
-    d = enGroupe(d);
-    var pc = []; for (i = 0; i < x; i++) pc.push(2); for (i = 0; i < y; i++) pc.push(1);
-    rep = pc.join(" + ") + " = <b>" + (2 * x + y) + " €</b>";
-  } else {   // suite logique
-    var em = enChoix(r, EN_SUITES), motifs = [[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2]], m = enChoix(r, motifs);
-    t = "Regarde bien la suite, " + Z + " ! Qu'est-ce qui vient après ?";
-    d = ""; for (i = 0; i < 7; i++) d += '<span class="en-o">' + em[m[i % m.length]] + "</span>"; d += '<span class="en-o mystere">❓</span>'; d = enGroupe(d);
-    rep = "C'est <b>" + em[m[7 % m.length]] + "</b>";
-  }
-  return { cr: cr, prenom: Z, texte: t, dessin: d, reponse: rep, defi: defi };
+  var Z = cfg.prenom || "Zoé", jour = Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000), k = jour * 2 + cr;
+  var r = enHasard(k * 7919 + 104729);
+  // lecture ou maths : au hasard, mais jamais deux fois la même chose dans la journée
+  var lec = (enHasard(jour * 104729 + 7)() < 0.5) === (cr === 0);
+  var en = lec ? lectureDuJour(r, Math.floor(k / 2) * 5 + cr) : mathsDuJour(r, Math.floor(k / 2) * 7 + cr, Z);
+  en.cr = cr; en.prenom = Z;
+  return en;
 }
 function sceneEnigme(now) {
   var en = enigmeDuJour(now);
   if (!en) return "";
-  return '<div class="dp-scene dp-enigme" onclick="enToucher(event)"><button class="en-fermer" onclick="enFermer(event)">&times;</button>' +
-    '<div class="en-haut"><span class="en-hibou">🦉</span><div class="en-bulle"><div class="en-tag">🧩 L\'énigme ' + (en.cr ? "de l'après-midi" : "du matin") + (en.defi ? ' <span class="en-defi">⭐ Défi</span>' : "") + "</div><p>" + en.texte + "</p></div></div>" +
-    '<div class="en-dessin">' + en.dessin + "</div>" +
-    '<div class="en-bas"><button class="en-voir" onclick="enVoir(event)">Voir la réponse 👀</button>' +
-    '<div class="en-rep">' + en.reponse + '<span class="en-bravo">Bravo si tu as trouvé, ' + en.prenom + " ! 🎉</span></div></div></div>";
+  var moment = en.cr ? "de l'après-midi" : "du matin";
+  if (en.lecture) return '<div class="dp-scene dp-enigme le" onclick="enToucher(event)"><button class="en-fermer" onclick="enFermer(event)">&times;</button>' +
+    '<div class="le-haut"><span class="en-tag">' + en.tag + " " + moment + "</span>" + en.son + "</div>" + en.dessin +
+    '<div class="le-qui"><div class="q"><small>' + en.titre + "</small><p>" + en.texte + '</p><div class="en-rep">' + en.reponse + ' — bravo ' + en.prenom + " ! 🎉</div></div>" + en.cases + "</div></div>";
+  return '<div class="dp-scene dp-enigme ma" onclick="enToucher(event)"><button class="en-fermer" onclick="enFermer(event)">&times;</button>' +
+    '<div class="ma-haut"><span class="en-tag">' + en.tag + " " + moment + "</span><p>" + en.texte + "</p></div>" +
+    '<div class="en-dessin">' + en.dessin + "</div>" + en.cases +
+    '<div class="en-rep">' + en.reponse + ' — bravo ' + en.prenom + " ! 🎉</div></div>";
 }
-// un toucher sur l'énigme ne la ferme pas : il la garde à l'écran 3 min (Zoé touche les dessins pour compter)
+// un toucher sur l'énigme ne la ferme pas : il la garde à l'écran 3 min
 function enToucher(ev) { if (ev) { try { ev.stopPropagation(); } catch (e) {} } dernierToucher = new Date().getTime(); }
-function enCompter(n, ev) { enToucher(ev); if (n.className.indexOf("vide") >= 0) return; n.className = n.className.indexOf(" vu") >= 0 ? n.className.replace(" vu", "") : n.className + " vu"; }
-function enVoir(ev) {
+function enCompter(n, ev) { enToucher(ev); }
+function enRepondre(bt, ev, juste) {
   enToucher(ev);
-  // agit sur l'énigme touchée (elle peut exister à la fois dans le diaporama et dans sa page)
-  var sc = ev && (ev.currentTarget || ev.target);
-  while (sc && (" " + sc.className + " ").indexOf(" dp-enigme ") < 0) sc = sc.parentNode;
-  if (!sc) return;
-  var b = sc.querySelector(".en-voir"), r = sc.querySelector(".en-rep");
-  if (b) b.style.display = "none"; if (r) r.className = "en-rep on";
+  var sc = bt; while (sc && (" " + sc.className + " ").indexOf(" dp-enigme ") < 0) sc = sc.parentNode;
+  if (!sc || sc.className.indexOf(" fini") >= 0) return;
+  if (!juste) { if (bt.className.indexOf(" non") < 0) bt.className += " non"; return; }
+  var l = sc.querySelectorAll(".en-c"), i;
+  for (i = 0; i < l.length; i++) if (l[i] !== bt && l[i].className.indexOf(" non") < 0) l[i].className += " non";
+  bt.className += " ok"; sc.className += " fini";
+  var rp = sc.querySelector(".en-rep"); if (rp) rp.className = "en-rep on";
 }
 function enFermer(ev) { enToucher(ev); arreterDiaporama(); allerA(PAGE_ACCUEIL); }
 // « Le saviez-vous ? » : anecdotes de l'accueil de Wikipédia (choisies et vérifiées par ses contributeurs), deux à la fois

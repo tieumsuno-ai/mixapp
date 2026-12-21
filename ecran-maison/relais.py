@@ -64,7 +64,7 @@ def maj_page():
 
 # images du lutin farceur (blagues de décembre) : copiées une fois à côté de la page, puis à chaque redémarrage
 LUTIN = ["coucou", "danse", "grimace", "boude", "coupable"]
-POLICES = ["outfit-200", "outfit-300", "outfit-800"]
+POLICES = ["outfit-200", "outfit-300", "outfit-800", "ecriture-400"]
 lutin_fait = False
 
 
