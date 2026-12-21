@@ -300,11 +300,11 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1000%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1100%;
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 10%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 9.0909%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
@@ -1377,6 +1377,16 @@
   .ma-oeufs { max-width: 90vw; text-align: center; }
   .ma-devine { font-size: 8vh; font-weight: 800; line-height: 1.2; text-align: center; background: #141414; border-radius: 3vh; padding: 3vh 3vw; }
   .le-mots i { white-space: nowrap; }
+  /* La star du jour */
+  .dp-scene.dp-star { padding: 0 !important; background: #000 !important; display: block; }
+  .st-img { position: absolute; left: 0; top: 0; width: 43%; height: 100%; background-size: cover; background-position: center top; background-color: #141414; }
+  .st-txt { position: absolute; left: 43%; right: 0; top: 0; bottom: 0; padding: 5.5vh 3vw 5vh 4vw; text-align: left; }
+  .st-tag { font-size: 2.8vh; font-weight: 800; letter-spacing: 0.14em; color: #a98bff; text-transform: uppercase; }
+  .dp-star h1 { font-weight: 800; line-height: 1; letter-spacing: -0.03em; margin: 3vh 0 0; color: #fff; }
+  .st-role { font-size: 4.8vh; font-weight: 800; color: #a98bff; margin-top: 2.6vh; }
+  .st-dates { font-size: 4.4vh; font-weight: 300; }
+  .dp-star p { position: absolute; left: 4vw; right: 3vw; bottom: 5.5vh; margin: 0; font-size: 6.2vh; font-weight: 300; line-height: 1.17; }
+  .dp-star p b { color: #c6ff3d; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -1494,6 +1504,7 @@
 <section class="ecran"><div id="page-jour" class="page-scene"></div></section>
 <section class="ecran"><div id="page-savez" class="page-scene"></div></section>
 <section class="ecran"><div id="page-enigme" class="page-scene"></div></section>
+<section class="ecran"><div id="page-star" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1501,7 +1512,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -1529,6 +1540,7 @@ var CONFIG_DEFAUT = {
   joursPrevision: 3, rafraichirMinutes: 15, attenuerDebut: 22, attenuerFin: 7, nuitCalme: true,
   collecte: [], equipe: null, anniversaires: [], evenements: [],
   urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
+  stars: [],             // « La star du jour » : { image: "stars/xxx.jpg", nom: "Prénom Nom", role: "Acteur", dates: "1946 – 1991", phrase: "…" } (*mot* = en vert)
   vignettes: {},
   blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 10 min (blaguesMinutes), de 7 h au soir
   enigme: null,          // énigme du jour pour enfant, ex. { prenom: "Zoé", max: 50 } (max = plus grand nombre connu)         // images personnelles pour « En cours de lecture », ex. { "Netflix": "netflix.png" }
@@ -3258,7 +3270,7 @@ function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = set
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage], NB_PAGES = 10;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage], NB_PAGES = 11;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
 // remplit l'écran : grossit d'abord le texte principal (anecdote, événements), puis zoome toute la scène jusqu'à occuper l'écran
@@ -3294,6 +3306,26 @@ function rendreSavezPage() {
   pageScene("page-savez", "drole:" + Math.floor(n.getTime() / 60000), function () { return sceneSavez(n); }, "Le saviez-vous ?");
 }
 // l'énigme du jour en page à glisser : Zoé peut l'ouvrir quand elle veut, même pendant un film
+// « La star du jour » : une personnalité par jour, dans l'ordre de CONFIG.stars (portraits fournis par la famille, gardés sur le NAS)
+function starDuJour(now) {
+  var l = CONFIG.stars || [];
+  if (!l.length) return null;
+  var jour = Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000);
+  return l[jour % l.length];
+}
+function sceneStar(now) {
+  var t = starDuJour(now); if (!t) return "";
+  var m = String(t.nom || "").split(" "), long = 0, i;
+  for (i = 0; i < m.length; i++) long = Math.max(long, m[i].length);
+  return '<div class="dp-scene dp-star"><div class="st-img" style="background-image:url(\'' + encodeURI(t.image || "").replace(/'/g, "%27") + '\')"></div><div class="st-txt"><div class="st-tag">La star du jour</div>' +
+    '<h1 style="font-size:' + (long > 9 ? (110 / long).toFixed(1) : "12") + 'vh">' + echap(t.nom || "") + "</h1>" +
+    (t.role ? '<div class="st-role">' + echap(t.role) + "</div>" : "") + (t.dates ? '<div class="st-dates">' + echap(t.dates) + "</div>" : "") +
+    (t.phrase ? "<p>" + echap(t.phrase).replace(/\*([^*]+)\*/g, "<b>$1</b>") + "</p>" : "") + "</div></div>";
+}
+function rendreStarPage() {
+  var n = new Date(), t = starDuJour(n);
+  pageScene("page-star", t ? n.toDateString() + t.nom : "vide", function () { return t ? sceneStar(n) : '<div class="annexe"><h2>La star du jour<span>portraits à ajouter dans config.js</span></h2></div>'; }, "La star du jour");
+}
 function rendreEnigmePage() {
   var n = new Date(), cr = enCreneau(n);
   if (!CONFIG.enigme) { pageScene("page-enigme", "off", function () { return '<div class="annexe"><h2>L\'énigme du jour<span>à activer dans config.js</span></h2></div>'; }, "L'énigme du jour"); return; }
@@ -4306,7 +4338,7 @@ function taperLutin(e) {
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
 // tous les écrans passent dans le diaporama (et restent accessibles en glissant)
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -4322,6 +4354,7 @@ function sceneDispo(nom) {
   if (nom === "meteo") return !!etatMeteo;
   if (nom === "ecoute") return enLecture(sonosGroupe) && typeEcoute(sonosGroupe) !== "";
   if (nom === "enigme") return !!CONFIG.enigme && enCreneau(now) >= 0;
+  if (nom === "star") return !!starDuJour(now);
   return true;
 }
 function etListe(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]; }
@@ -4901,8 +4934,8 @@ function majEcoute() {
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
