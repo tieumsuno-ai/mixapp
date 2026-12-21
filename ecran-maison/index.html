@@ -1440,6 +1440,73 @@
   .fo-tuile { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
   .fo-tuile .mi { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; text-align: center; } .fo-tuile .ecu.xl { width: 9.4vh; height: 9.4vh; margin: 0; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .fo-tuile .compte { display: block; line-height: 1; } .fo-tuile .nm { font-weight: 800; margin-top: 0.3vh; line-height: 1.15; white-space: nowrap; } .fo-tuile .qd { font-size: 2.4vh; line-height: 1.2; font-weight: 300; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ===== Accueil sobre : l'heure en géant à gauche, l'essentiel à droite (lu à 3 m) ===== */
+  .page.ac { padding: 0; }
+  .ac .ac-g { position: absolute; left: 3.5vw; top: 0; bottom: 0; width: 39vw; padding: 0; display: block; }
+  .ac .ac-d { position: absolute; left: 45.9vw; right: 3.5vw; top: 0; bottom: 0; padding: 0; }
+  body.flat .ac #heure { position: absolute; left: -0.8vw; top: 4.4vh; margin: 0; font-size: 27.6vh; line-height: 0.84; letter-spacing: -0.05em; }
+  .ac .ac-date { position: absolute; left: 0; right: 0; top: 51.3vh; line-height: 1.04; font-size: 6.5vh; font-weight: 300; white-space: nowrap; }
+  .ac .ac-jour { font-size: 8vh; font-weight: 800; }
+  .ac .ac-eph { position: absolute; left: 0; right: 0; bottom: 3.6vh; }
+  .ac .ac-eph .r { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 6.6vh; }
+  .ac .ac-eph svg { width: 5vh; height: 5vh; margin-right: 1.6vw; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ac .aj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac .ac-eph .aj { -webkit-flex: 1; flex: 1; min-width: 0; font-size: 3.9vh; font-weight: 300; }
+  .ac .ac-eph .fort .aj { font-weight: 800; color: #c6ff3d; }
+  .ac .ac-meteo { position: relative; -webkit-flex: none; flex: none; height: 23vh; margin-top: 2.6vh; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .ac .grande-icone, .ac .grande-icone svg { width: 21.6vh; height: 21.6vh; display: block; margin: 0; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ac .grande-icone { margin-left: -1.4vw; }
+  body.flat .ac .temp { font-size: 20.8vh; line-height: 1; letter-spacing: -0.05em; margin: 0 0 0 0.4vw; }
+  body.flat .ac .temp.long { font-size: 15.5vh; }
+  .ac .temp sup { font-size: 1em; line-height: 0; vertical-align: baseline; top: 0; margin: 0; }
+  .ac .interieur { position: absolute; right: 0; bottom: 1vh; margin: 0; padding: 0; border: 0; background: none; text-align: right; }
+  .ac .interieur .etiquette { font-size: 2.3vh !important; letter-spacing: 0.13em; }
+  .ac .interieur .v { font-size: 6.4vh; font-weight: 800; line-height: 1.05; color: #fff; }
+  body.flat #btn-maison { top: 3vh; right: 3.5vw; width: 7.4vh; height: 7.4vh; background: #1c1c1c; border: 0; }
+  body.flat #btn-maison .badge { background: #c6ff3d; color: #000; font-weight: 800; }
+  .ac .ac-ciel { -webkit-flex: none; flex: none; font-size: 4vh; line-height: 7vh; height: 7vh; font-weight: 300; }
+  .ac .ac-ciel.vif { color: #c6ff3d; font-weight: 800; }
+  .ac .ac-liste { -webkit-flex: 1; flex: 1; min-height: 0; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; margin-bottom: 3vh; }
+  .ac .li { -webkit-flex: 1; flex: 1; min-height: 0; max-height: 17vh; border-top: 2px solid #242424; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .ac .li svg { width: 6.8vh; height: 6.8vh; margin-right: 2.1vw; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ac .li .tx { -webkit-flex: 1; flex: 1; min-width: 0; -webkit-transition: opacity 0.4s; transition: opacity 0.4s; }
+  .ac .li.cache .tx, .ac .li.cache svg { opacity: 0; }
+  .ac .li .b { font-weight: 800; line-height: 1.14; }
+  .ac .li .b i { font-style: normal; color: #c6ff3d; }
+  .ac .li .s { font-weight: 300; color: #cfcfcf; font-size: 3.7vh; line-height: 1.25; }
+  body.musique .ac .li .s { font-size: 3.2vh; }
+  body.musique .ac .ac-liste { margin-bottom: 1vh; }
+  .ac .avantmatch.on { -webkit-flex: none; flex: none; margin: 0; padding: 1vh 0; border-top: 2px solid #242424; overflow: hidden; }
+  body.flat .ac .avantmatch > span { display: block; background: none !important; box-shadow: none !important; padding: 0; border: 0; }
+  body.flat .ac .avantmatch .am-compte { width: auto; font-size: 3.6vh; margin: 0; }
+  .ac .avantmatch.on { position: relative; }
+  body.flat .ac .avantmatch > span.am-compte, body.flat .ac .avantmatch > span.am-match { padding-left: calc(6.8vh + 2.1vw); }
+  .ac .avantmatch > svg { position: absolute; left: 0; top: 50%; margin-top: -3.4vh; width: 6.8vh; height: 6.8vh; }
+  .ac .avantmatch .am-match { font-size: 3.6vh; font-weight: 800; }
+  /* écran « En écoute » : boutons bien ronds, pistes précédente et suivante */
+  .dp-ecoute .ec-bts button { width: 9vh; height: 9vh; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .dp-ecoute .ec-bts button.lecture { width: 10.5vh; height: 10.5vh; }
+  .dp-ecoute .ec-bts .hp { display: none; }
+  .dp-ecoute .ec-bts span { min-width: 8vh; margin: 0; }
+  .dp-ecoute .ec-bts.pistes button { width: 7.6vh; height: 7.6vh; margin: 0; }
+  .dp-ecoute .ec-bts.pistes button.lecture { width: 9.4vh; height: 9.4vh; margin: 0 0.8vw; }
+  .dp-ecoute .ec-bts.pistes .suiv { margin-right: auto; }
+  .dp-ecoute .ec-bts.pistes span { min-width: 6.4vh; font-size: 4.4vh; }
+  /* lecteur de musique */
+  body.flat .ac #sonos { position: relative; -webkit-flex: none !important; flex: none !important; height: 26.4vh; margin: 0 0 3.6vh; padding: 0; box-sizing: border-box; border-radius: 26px; }
+  .ac #sonos .pochette { position: absolute; left: 2.1vw; top: 2.4vh; width: 11vh; height: 11vh; margin: 0; box-shadow: none; }
+  .ac #sonos .texte { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+  .ac #sonos .titre { position: absolute; left: 13.4vw; right: 2vw; top: 2.2vh; margin: 0; font-size: 4.5vh; line-height: 1.2; font-weight: 800; }
+  .ac #sonos .artiste { position: absolute; left: 13.4vw; right: 2vw; top: 7.9vh; margin: 0; font-size: 3.2vh; line-height: 1.2; opacity: 1; }
+  .ac #sonos .etiquette { position: absolute; left: 13.4vw; right: 2vw; top: 11.7vh; font-size: 1.9vh !important; letter-spacing: 0.1em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ac #sonos .barre { display: none; }
+  .ac #sonos .commandes { position: absolute; left: 2.1vw; right: 2.1vw; bottom: 2vh; margin: 0; }
+  body.flat .ac #sonos button { width: 8.8vh; height: 8.8vh; margin: 0 1.2vw 0 0; background: #2a2a2a !important; }
+  body.flat .ac #sonos button.lecture { background: #c6ff3d !important; }
+  body.flat .ac #sonos .vol button { margin: 0; }
+  .ac #sonos .vol .hp { display: none; }
+  .ac #sonos .vol span { font-size: 4.7vh; font-weight: 800; min-width: 9vh; }
 </style>
 </head>
 <body>
@@ -1453,39 +1520,22 @@
 <section class="ecran"><div class="annexe" id="page-meteo"></div></section>
 <section class="ecran"><div id="page-webcams"></div></section>
 <section class="ecran">
-<div class="page">
+<div class="page ac">
   <div id="noel-couche"></div>
-  <div class="col gauche">
-    <div class="heure" id="heure">--:--</div>
-    <div class="date" id="date"></div>
-    <div class="sousdate" id="sousdate"></div>
-    <div class="depart" id="depart"></div>
+  <div class="col gauche ac-g">
+    <div class="heure" id="heure">--<br>--</div>
+    <div class="ac-date" id="ac-date"><div class="ac-jour" id="ac-jour"></div><div id="date"></div></div>
+    <div class="ac-eph" id="fete-carte"></div>
+  </div>
+  <div class="col droite ac-d">
+    <div class="ac-meteo">
+      <div class="grande-icone" id="icone"></div>
+      <div class="temp" id="temp"></div>
+      <div class="interieur" id="interieur"><div class="etiquette">Maison</div><div class="v" id="int-v"></div></div>
+    </div>
+    <div class="ac-ciel" id="ac-ciel">Chargement de la météo…</div>
     <div class="avantmatch" id="avantmatch"></div>
-
-    <div class="carte fete" id="fete-carte">
-      <div class="etiquette" id="fete-titre">Bonne fête</div>
-      <div class="nom" id="fete"></div>
-      <div class="sous" id="fete-sous"></div>
-    </div>
-
-    <div class="carte collecte">
-      <div class="etiquette">Collecte des déchets</div>
-      <div id="collecte"></div>
-    </div>
-
-    <div class="carte agenda" id="agenda-carte">
-      <div class="etiquette" id="agenda-titre">Agenda</div>
-      <div id="agenda"></div>
-    </div>
-
-    <div class="carte lumieres" id="lumieres">
-      <div class="etiquette">Lumières</div>
-      <div class="rang" id="lumieres-rang"></div>
-    </div>
-
-    <div class="pousse"></div>
-
-
+    <div class="ac-liste" id="ac-liste"></div>
     <div class="carte sonos" id="sonos">
       <div class="pochette" id="sonos-pochette"></div>
       <div class="texte">
@@ -1506,50 +1556,10 @@
         </div>
       </div>
     </div>
-    <div class="carte ephem">
-      <div class="rangee">
-        <div class="soleil">
-          <div id="arc"></div>
-          <div class="heures-soleil">
-            <span>&#8593; <b id="lever">--</b></span>
-            <span class="milieu" id="duree"></span>
-            <span><b id="coucher">--</b> &#8595;</span>
-          </div>
-        </div>
-        <div class="lune">
-          <span id="lune-svg"></span><span class="phase" id="lune-nom"></span><span class="pct" id="lune-pct"></span>
-        </div>
-      </div>
-    </div>
   </div>
-
-  <div class="col droite">
-    <div class="etiquette" id="lieu"></div>
-    <div class="actuel">
-      <div class="grande-icone" id="icone"></div>
-      <div class="temp" id="temp"></div>
-      <div class="interieur" id="interieur"><div class="etiquette">Intérieur</div><div class="v" id="int-v"></div><div class="c" id="int-c"></div></div>
-    </div>
-    <div class="desc" id="desc">Chargement de la météo…</div>
-    <div class="pastilles" id="details"></div>
-    <div class="pluie-h" id="pluie"></div>
-    <div class="astre" id="astre"></div>
-    <div class="prev" id="prev"></div>
-
-    <div class="carte infos">
-      <div class="etiquette" id="infos-titre"></div>
-      <div class="points" id="infos-points"></div>
-      <div class="contenu" id="infos-contenu"></div>
-    </div>
-
-    <div class="carte foot" id="foot"></div>
-
-    <div class="pousse"></div>
-
-    <div class="etat" id="etat"></div>
-  </div>
+  <!-- repris par la page Météo -->
+  <div style="display:none"><div id="lieu"></div><div id="desc"></div><div id="details"></div><div id="pluie"></div><div id="astre"></div><div id="prev"></div><div id="int-c"></div></div>
 </div>
-
 </section>
 <section class="ecran"><div class="annexe" id="page-maison"></div></section>
 <section class="ecran"><div class="annexe" id="page-foot"></div></section>
@@ -1774,18 +1784,6 @@ function meteoInfo(c) {
 /* ---------- Outils ---------- */
 function el(id) { return document.getElementById(id); }
 function deux(n) { return n < 10 ? "0" + n : "" + n; }
-function bissextile(a) { return (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0; }
-function jourDeLAnnee(d) {
-  var debut = new Date(d.getFullYear(), 0, 1);
-  return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - debut) / 86400000) + 1;
-}
-function semaineISO(d) {
-  var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  var jour = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - jour);
-  var debut = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - debut) / 86400000 + 1) / 7);
-}
 /* "2026-11-18T07:59" -> minutes depuis minuit, sans dépendre du navigateur */
 function minutesISO(s) { return parseInt(s.substr(11, 2), 10) * 60 + parseInt(s.substr(14, 2), 10); }
 function heureMin(m) { return deux(Math.floor(m / 60)) + "h" + deux(m % 60); }
@@ -1823,32 +1821,6 @@ function svgLune(L) {
 }
 
 /* ---------- Course du soleil ---------- */
-function svgArc(maintenant, lever, coucher) {
-  var x0 = 18, x1 = 282, base = 104, h = 86;
-  var t = (maintenant - lever) / (coucher - lever);
-  var jour = t >= 0 && t <= 1;
-  var tt = t < 0 ? 0 : (t > 1 ? 1 : t);
-  function pt(f) {
-    var a = Math.PI * f;
-    return [(x0 + (x1 - x0) * (1 - Math.cos(a)) / 2), (base - h * Math.sin(a))];
-  }
-  var chemin = "", fait = "";
-  for (var i = 0; i <= 40; i++) {
-    var q = pt(i / 40);
-    chemin += (i === 0 ? "M" : "L") + q[0].toFixed(1) + " " + q[1].toFixed(1) + " ";
-    if (i / 40 <= tt) fait += (i === 0 ? "M" : "L") + q[0].toFixed(1) + " " + q[1].toFixed(1) + " ";
-  }
-  var s = pt(tt);
-  if (jour) fait += "L" + s[0].toFixed(1) + " " + s[1].toFixed(1);
-  return '<svg viewBox="0 0 300 116" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">' +
-    '<line x1="4" y1="' + base + '" x2="296" y2="' + base + '" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>' +
-    '<path d="' + chemin + '" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>' +
-    (jour ? '<path d="' + fait + '" fill="none" stroke="#ffd36b" stroke-width="2.5" stroke-linecap="round"/>' +
-            '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="13" fill="rgba(255,211,107,0.25)"/>' +
-            '<circle cx="' + s[0].toFixed(1) + '" cy="' + s[1].toFixed(1) + '" r="7.5" fill="#ffd36b"/>'
-          : '') +
-    '</svg>';
-}
 
 /* ---------- Ciel (couleur du fond selon l'heure et la météo) ---------- */
 var etatSoleil = { lever: 7 * 60 + 45, coucher: 17 * 60 + 15, connu: false };
@@ -1917,15 +1889,6 @@ function fluxDuJour(d) {
   }
   return out;
 }
-function svgBac(f) {
-  if (f === FLUX.sapin.couleur) return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l5 7h-2.6l4.1 6h-3l3.5 5H5l3.5-5h-3l4.1-6H7z" fill="' + f + '"/><rect x="10.8" y="20" width="2.4" height="3" fill="#8a5a2b"/></svg>';
-  return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
-    '<path d="M9 2.5h6l1 2h4.2v2H3.8v-2H8l1-2z" fill="' + f + '"/>' +
-    '<path d="M5.6 7.5h12.8l-1.1 12.3a2 2 0 0 1-2 1.7H8.7a2 2 0 0 1-2-1.7L5.6 7.5z" fill="' + f + '"/>' +
-    '<rect x="9.4" y="10.5" width="1.5" height="8" rx="0.7" fill="rgba(0,0,0,0.22)"/>' +
-    '<rect x="13.1" y="10.5" width="1.5" height="8" rx="0.7" fill="rgba(0,0,0,0.22)"/>' +
-    '</svg>';
-}
 function prochainParFlux(now) {
   var base = new Date(now.getFullYear(), now.getMonth(), now.getDate()), res = {}, n = 0;
   for (var i = 0; i < 40 && n < 4; i++) {
@@ -1935,40 +1898,15 @@ function prochainParFlux(now) {
   }
   return res;
 }
-function majCollecte(now) {
-  var r = prochainParFlux(now), ordre = ["om", "tri", "verre", "sapin"], l = [], h = "", i;
-  for (i = 0; i < ordre.length; i++) if (r[ordre[i]]) l.push({ k: ordre[i], date: r[ordre[i]].date, dans: r[ordre[i]].dans });
-  l.sort(function (a, b) { return a.date - b.date; });
-  for (i = 0; i < l.length; i++) {
-    var e = l[i], fl = FLUX[e.k], d = e.date;
-    var quand = e.dans === 0 ? "Aujourd'hui" : e.dans === 1 ? "Demain"
-              : JOURS[d.getDay()].charAt(0).toUpperCase() + JOURS[d.getDay()].substr(1) + " " + d.getDate() +
-                (d.getMonth() !== now.getMonth() ? " " + MOISCOURT[d.getMonth()] : "");
-    h += '<div class="crow' + (e.dans <= 1 ? ' first' : '') + (e.dans === 1 ? ' demain' : '') + '">' +
-         '<span class="bac">' + svgBac(fl.couleur) + '<span>' + fl.court + '</span></span>' +
-         '<span class="cquand">' + quand + (e.dans === 1 ? '<span class="soir"> · à sortir ce soir</span>' : '') + '</span></div>';
-  }
-  el("collecte").innerHTML = h;
-  el("collecte").parentNode.style.display = h ? "" : "none";
-  demanderAlignement();
-}
-
 /* ---------- Horloge, date, fête, éphéméride ---------- */
 var dernierJour = -1, derniereMinute = -1;
 function minutesMaintenant(d) { return d.getHours() * 60 + d.getMinutes(); }
 
-function majEphemeride(d) {
-  var m = minutesMaintenant(d);
-  el("arc").innerHTML = svgArc(m, etatSoleil.lever, etatSoleil.coucher);
-  if (etatSoleil.connu) {
-    el("lever").innerHTML = heureMin(etatSoleil.lever);
-    el("coucher").innerHTML = heureMin(etatSoleil.coucher);
-    var duree = etatSoleil.coucher - etatSoleil.lever;
-    el("duree").innerHTML = Math.floor(duree / 60) + "h" + deux(duree % 60) + " de jour";
-    var L = infoLune(d), sep = '<span class="sep">·</span>';
-    el("astre").innerHTML = "&#8593; <b>" + heureMin(etatSoleil.lever) + "</b>" + sep + "&#8595; <b>" + heureMin(etatSoleil.coucher) + "</b>" + sep +
-      Math.floor(duree / 60) + "h" + deux(duree % 60) + " de jour" + sep + svgLune(L) + L.nom;
-  }
+function majEphemeride(d) {   // ligne soleil et lune de la page Météo
+  if (!etatSoleil.connu) return;
+  var duree = etatSoleil.coucher - etatSoleil.lever, L = infoLune(d), sep = '<span class="sep">·</span>';
+  el("astre").innerHTML = "&#8593; <b>" + heureMin(etatSoleil.lever) + "</b>" + sep + "&#8595; <b>" + heureMin(etatSoleil.coucher) + "</b>" + sep +
+    Math.floor(duree / 60) + "h" + deux(duree % 60) + " de jour" + sep + svgLune(L) + L.nom;
 }
 
 function majHorloge() {
@@ -1977,7 +1915,7 @@ function majHorloge() {
   if (m === derniereMinute) return;
   derniereMinute = m;
 
-  el("heure").innerHTML = deux(d.getHours()) + '<span class="deuxpoints">:</span>' + deux(d.getMinutes());
+  el("heure").innerHTML = deux(d.getHours()) + "<br>" + deux(d.getMinutes());
 
   var h = d.getHours(), A = CONFIG.attenuerDebut, B = CONFIG.attenuerFin;
   var attenue = A > B ? (h >= A || h < B) : (h >= A && h < B);
@@ -1994,26 +1932,11 @@ function majHorloge() {
   if (soir !== (document.body.className.indexOf("soiree") >= 0))
     document.body.className = document.body.className.replace(/\s*soiree/g, "") + (soir ? " soiree" : "");
 
+  demanderAccueil();
   if (d.getDate() !== dernierJour) {
     dernierJour = d.getDate();
-    el("date").innerHTML = JOURS[d.getDay()] + " " + d.getDate() + " " + MOIS[d.getMonth()];
-    var total = bissextile(d.getFullYear()) ? 366 : 365, n = jourDeLAnnee(d);
-    el("sousdate").innerHTML = "Semaine " + semaineISO(d) + " &nbsp;·&nbsp; " + n + "<sup>e</sup> jour de " +
-      d.getFullYear() + " &nbsp;·&nbsp; " + (periodeNoel(d) && d.getMonth() === 11 && d.getDate() <= 25
-        ? (d.getDate() === 25 ? "&#127876; Joyeux Noël !" : "&#127876; Noël : J-" + (25 - d.getDate()))
-        : (d.getFullYear() + 1) + " : J-" + (total - n + 1));
-    var f = FETES[d.getMonth()][d.getDate() - 1] || "";
-    var titreFete = f.charAt(0) === "!" ? "Aujourd'hui" : "Bonne fête";
-    var nomFete = f.charAt(0) === "!" ? f.substr(1) : f;
-    var ann = annivDuJour(d);
-    el("fete-titre").innerHTML = titreFete;
-    el("fete").innerHTML = nomFete;
-    el("fete-sous").innerHTML = ann.length ? "&#127874; Joyeux anniversaire " + etListe(ann) + " !" : "";
-    var L = infoLune(d);
-    el("lune-svg").innerHTML = svgLune(L);
-    el("lune-nom").innerHTML = L.nom;
-    el("lune-pct").innerHTML = "éclairée à " + L.eclat + " %";
-    majCollecte(d);
+    el("ac-jour").innerHTML = JOURS[d.getDay()].charAt(0).toUpperCase() + JOURS[d.getDay()].substr(1);
+    el("date").innerHTML = d.getDate() + (d.getDate() === 1 ? "er " : " ") + MOIS[d.getMonth()];
     construireInfos();
   }
 }
@@ -2065,11 +1988,12 @@ function chargerMeteo() {
   }, erreurMeteo);
 }
 function erreurMeteo() {
-  el("etat").innerHTML = '<span class="erreur">Météo indisponible · nouvel essai dans 2 min</span>';
+  etatCiel.erreur = true; demanderAccueil();
   setTimeout(chargerMeteo, 120000);
 }
 
 var pastillesMeteo = "";
+var etatCiel = {};   // de quoi écrire la ligne sous la température de l'accueil
 function majPastilles() {
   if (etatInterieur && etatInterieur.length) {
     var s = 0, c = null;
@@ -2080,6 +2004,7 @@ function majPastilles() {
   }
   // en cas de vigilance orange ou rouge, elle prend la place du ressenti et de l'humidité
   el("details").innerHTML = etatVigilance ? pastilleVigilance() + pastilleVent : pastillesMeteo;
+  demanderAccueil();
 }
 var pastilleVent = "";
 
@@ -2099,14 +2024,19 @@ function afficherMeteo(m) {
   couvert = info[3];
   majAmbiance(c.weather_code, c.temperature_2m, faitNuit);
 
-  // Alertes : gel et rafales
-  var al = "";
+  // Alertes : gel et rafales (al : page Météo ; alc : accueil)
+  var al = "", alc = "";
   var minDemain = d.temperature_2m_min[o + 1], minAuj = d.temperature_2m_min[o];
   if (h >= 14 && minDemain !== undefined && minDemain <= 0.5) al += '<span class="alerte">Gel cette nuit · <b>' + Math.round(minDemain) + '°</b></span>';
   else if (h < 11 && minAuj <= 0.5) al += '<span class="alerte">Gel ce matin · <b>' + Math.round(minAuj) + '°</b></span>';
   var raf = d.wind_gusts_10m_max ? d.wind_gusts_10m_max[o] : 0;
   if (raf >= 60) al += '<span class="alerte">Rafales <b>' + Math.round(raf) + ' km/h</b></span>';
 
+  if (h >= 14 && minDemain !== undefined && minDemain <= 0.5) alc = "Gel cette nuit, <b>" + Math.round(minDemain) + "°</b>";
+  else if (h < 11 && minAuj <= 0.5) alc = "Gel ce matin, <b>" + Math.round(minAuj) + "°</b>";
+  else if (raf >= 60) alc = "Rafales à <b>" + Math.round(raf) + " km/h</b>";
+  etatCiel = { alerte: alc, auj: info[0], max: Math.round(d.temperature_2m_max[o]),
+    demain: d.time[o + 1] ? meteoInfo(d.weather_code[o + 1])[0].toLowerCase() : "", maxDemain: Math.round(d.temperature_2m_max[o + 1]) };
   el("lieu").innerHTML = CONFIG.nomLieu + " &nbsp;·&nbsp; maintenant";
   el("icone").innerHTML = svgIcone(faitNuit ? info[2] : info[1]);
   el("temp").innerHTML = Math.round(c.temperature_2m) + "<sup>°</sup>";
@@ -2134,7 +2064,6 @@ function afficherMeteo(m) {
   }
   el("prev").innerHTML = html;
 
-  el("etat").innerHTML = "Mis à jour à " + deux(maintenant.getHours()) + "h" + deux(maintenant.getMinutes());
   dernierCiel = "";
   derniereMinute = -1;
   majHorloge();
@@ -2144,6 +2073,7 @@ function afficherMeteo(m) {
 /* ---------- Pluie dans les 2 prochaines heures ---------- */
 function afficherPluie(mm) {
   var z = el("pluie");
+  etatCiel.pluie = "";
   if (!mm || !mm.time) { z.innerHTML = ""; return; }
   var now = new Date().getTime(), t = [], v = [], i;
   for (i = 0; i < mm.time.length && t.length < 8; i++) {
@@ -2157,10 +2087,12 @@ function afficherPluie(mm) {
   if (v[0] >= SEUIL) {
     var fin = -1;
     for (i = 1; i < v.length; i++) if (v[i] < SEUIL) { fin = i; break; }
+    etatCiel.pluie = fin < 0 ? "Il pleut encore <b>au moins 2 h</b>" : "Il pleut jusque vers <b>" + hm(t[fin]) + "</b>";
     txt = fin < 0 ? "Il pleut, et ça va durer au moins 2 h" : "Il pleut, jusque vers " + hm(t[fin]);
   } else {
     var deb = -1;
     for (i = 1; i < v.length; i++) if (v[i] >= SEUIL) { deb = i; break; }
+    if (deb >= 0) etatCiel.pluie = "Pluie vers <b>" + hm(t[deb]) + "</b>";
     txt = deb < 0 ? "Pas de pluie dans les 2 prochaines heures"
                   : "Pluie vers " + hm(t[deb]) + ' <span class="dans">· dans ' +
                     Math.max(5, Math.round((t[deb].getTime() - now) / 300000) * 5) + " min</span>";
@@ -2359,14 +2291,13 @@ function majAvantMatch() {
       z.innerHTML = "<span><i></i>" + ecusson(dv.dom.logo) + echap(cn(dv.dom.nom)) + " <b>" + dv.sd + " – " + dv.se + "</b> " + echap(cn(dv.ext.nom)) + ecusson(dv.ext.logo, "droite") +
         ' · <span style="opacity:.8;font-weight:300">' + (estMiTemps(dv) ? "mi-temps" : "en cours ≈ " + echap(dv.minute || "")) + "</span></span>";
       z.className = "avantmatch on bientot";
-      el("sousdate").style.display = "none";
-      el("depart").className = "depart";
+      demanderAccueil();
       noelCle = "";
     }
     return;
   }
   if (!choix || (footDirect && footDirect.etat === "in")) {
-    if (z.className !== "avantmatch") { z.className = "avantmatch"; z.innerHTML = ""; avantMatchCle = ""; el("sousdate").style.display = ""; noelCle = ""; try { majNoel(true); } catch (e) {} }
+    if (z.className !== "avantmatch") { z.className = "avantmatch"; z.innerHTML = ""; avantMatchCle = ""; demanderAccueil(); noelCle = ""; try { majNoel(true); } catch (e) {} }
     return;
   }
   var r = choix.r, mn = Math.floor(r / 60000), sc = Math.floor(r % 60000 / 1000);
@@ -2377,12 +2308,10 @@ function majAvantMatch() {
     avantMatchCle = cle;
     var court = function (n) { n = nomM(n); return n.length > 16 ? n.split(" ").slice(0, 2).join(" ") : n; };
     // le compte à rebours d'abord, en grand ; puis les équipes et l'heure du coup d'envoi
-    z.innerHTML = '<span class="am-compte">' + (r <= 15 * 60000 ? "<i></i>" : "&#9917; ") + 'dans <b id="avantmatch-t"></b> <span style="opacity:.7;font-weight:300">· ' + hm(m2.date) + "</span></span>" +
+    z.innerHTML = acIcone("foot") + '<span class="am-compte">' + (r <= 15 * 60000 ? "<i></i>" : "") + 'dans <b id="avantmatch-t"></b> <span style="opacity:.7;font-weight:300">· ' + hm(m2.date) + "</span></span>" +
       '<span class="am-match">' + ecusson(m2.ldom) + echap(court(m2.dom)) + " – " + echap(court(m2.ext)) + ecusson(m2.lext, "droite") + "</span>";
     z.className = "avantmatch on" + (r <= 15 * 60000 ? " bientot" : "");
-    // le bandeau prend la place de la ligne sous la date (et du conseil du matin)
-    el("sousdate").style.display = "none";
-    el("depart").className = "depart";
+    demanderAccueil();   // le bandeau prend la place d'une ligne de la liste
     noelCle = "";
   }
   var t = el("avantmatch-t");
@@ -2562,13 +2491,6 @@ function recevoirDirect(s, p, eq) {
   choisirDirect(avant);
 }
 function nomEquipe(n) { return CONFIG.equipe && n === CONFIG.equipe.nom ? CONFIG.equipe.court : PAYS[n] || (n || "").replace(/^(AS|FC|OGC|RC|AJ|SCO|ESTAC|SL|SC|AC|SS|CF|RB|PSV) /, "").replace(/ (FC|CF|AC)$/, ""); }
-function lignesButs(buts) {
-  if (!buts || !buts.length) return "";
-  var a = [], b = [];
-  for (var i = 0; i < buts.length; i++) (buts[i].nous ? a : b).push(buts[i].nom + " " + buts[i].min);
-  var ballon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M12 7.5l3.6 2.6-1.4 4.2H9.8L8.4 10.1z" fill="#fff"/></svg>';
-  return '<div class="ligne">' + ballon + (a.length ? a.join(" · ") : "—") + (b.length ? ' <span class="eux">· ' + b.join(" · ") + "</span>" : "") + "</div>";
-}
 function compteMatch(d, now, sansHeure) {
   var nj = joursEntre(now, d), r = d.getTime() - now.getTime(), mn = Math.max(0, Math.floor(r / 60000));
   if (r <= 0) return "En cours";
@@ -2583,38 +2505,9 @@ function quandMatch(d, now, sansHeure) {
   if (nj === 1) return "demain" + h;
   return JOURS[d.getDay()].substr(0, 3) + ". " + d.getDate() + " " + MOISCOURT[d.getMonth()] + h;
 }
-/* Tuile Foot défilante : une diapo par équipe (club principal, équipe de France, clubs amateurs) */
-var footDiapo = 0, footCles = [], footRotation = null;
 function ecusson(url, cls) {
   if (!url) return "";
   return '<span class="ecu' + (cls ? " " + cls : "") + '"><img src="' + echap(url) + '" onerror="this.parentNode.style.display=\'none\'"></span>';
-}
-function diapoFoot(eq, f, now, enDirect) {
-  var nomM = eq.fff ? function (n) { return n; } : nomEquipe, h = "", titre = '<b>' + echap(eq.court) + "</b>", cl = f.classement;
-  if (cl && cl.rang) titre += " · " + (cl.rang === 1 ? (eq.cle === "fra" ? "1re" : "1er") : cl.rang + "e") + " " + (cl.ou || eq.ouClassement || "") + " · " + cl.points + " pts";
-  var jourM = function (m) { return JOURS[m.date.getDay()].substr(0, 3) + ". " + m.date.getDate() + " " + MOISCOURT[m.date.getMonth()]; };
-  var forme = "";
-  if (f.forme) for (var i = 0; i < f.forme.length; i++) {
-    var m = f.forme[i], nous = m.nousDom ? m.sd : m.se, eux = m.nousDom ? m.se : m.sd, r = nous > eux ? "V" : nous < eux ? "D" : "N";
-    if (r === "N" && m.tab) r = (m.nousDom ? m.tab[0] > m.tab[1] : m.tab[1] > m.tab[0]) ? "V" : "D";
-    forme += '<span class="' + r + '">' + r + "</span>";
-  }
-  var haut = '<div class="haut">' + ecusson(eq.logo, "grand") + '<div class="etiquette">' + titre + '</div><div class="forme">' + forme + "</div></div>";
-  function affiche(m, score) {
-    return ecusson(m.ldom) + echap(nomM(m.dom)) + (score ? " <b>" + score + "</b> " : " – ") + echap(nomM(m.ext)) + ecusson(m.lext, "droite");
-  }
-  var p = f.prochain;
-  if (enDirect) {
-    h += '<div class="haut">' + ecusson(eq.logo, "grand") + '<div class="etiquette direct"><i></i>' + echap(eq.court) + " · en direct · " + echap(footDirect.detail || footDirect.minute) + '</div></div>' +
-      '<div class="score">' + affiche(p, footDirect.sd === null || footDirect.sd === undefined ? "– : –" : footDirect.sd + " – " + footDirect.se) + "</div>" +
-      lignesButs(footDirect.buts) + '<div class="ligne">' + echap(p.cNom || "") + "</div>";
-  } else if (p) {
-    // seulement le prochain match (les anciens résultats ne sont plus affichés), avec un compte à rebours bien visible
-    var cm = compteMatch(p.date, now, p.sansHeure), nm = (nomM(p.dom) + " – " + nomM(p.ext)).replace("Paris Saint-Germain", "PSG");
-    h += '<div class="fo-tuile">' + ecusson(p.ldom, "xl") + '<div class="mi"><b class="compte" style="font-size:' + tailleTexte(cm, 6.8, 54) + '">' + cm + '</b><div class="nm" style="font-size:' + tailleTexte(nm, 3.6, 78) + '">' + echap(nm) + "</div>" +
-      '<div class="qd">' + quandMatch(p.date, now, p.sansHeure) + " · " + echap(p.cCourt || p.cNom || "") + "</div></div>" + ecusson(p.lext, "xl") + "</div>";
-  }
-  return h;
 }
 function equipesFoot() {
   var l = [], dispo = [];
@@ -2626,36 +2519,9 @@ function equipesFoot() {
   return dispo;
 }
 function afficherFoot() {
-  var z = document.getElementById("foot"), now = new Date(), i, dispo = equipesFoot();
   if (pageActuelle === PAGE_FOOT) rendreFoot();
-  if (!dispo.length) { z.className = "carte foot"; return; }
-  var cleActive = footCles[footDiapo], direct = footDirect && footDirect.etat === "in";
-  footCles = [];
-  var h = "", pts = "";
-  for (i = 0; i < dispo.length; i++) footCles.push(dispo[i].eq.cle);
-  footDiapo = direct && footCles.indexOf(footDirect.cle) >= 0 ? footCles.indexOf(footDirect.cle) : Math.max(0, footCles.indexOf(cleActive));
-  for (i = 0; i < dispo.length; i++) {
-    h += '<div class="diapo' + (i === footDiapo ? " on" : "") + '">' + diapoFoot(dispo[i].eq, dispo[i].f, now, direct && dispo[i].eq.cle === footDirect.cle) + "</div>";
-    pts += '<span class="pt' + (i === footDiapo ? " on" : "") + '"></span>';
-  }
-  z.innerHTML = '<div class="diapos">' + h + "</div>" + (dispo.length > 1 ? '<div class="points">' + pts + "</div>" : "");
-  z.className = "carte foot visible" + (dispo.length > 1 ? " plusieurs" : "");
-  demanderAlignement();
+  demanderAccueil();
 }
-// Défilement : une équipe toutes les 10 s ; on reste sur le club principal pendant un match en direct
-function tournerFoot() {
-  var z = document.getElementById("foot");
-  if (!z || footCles.length < 2) return;
-  if (footDirect && footDirect.etat === "in" && footCles[footDiapo] === footDirect.cle) return;
-  var d = z.querySelectorAll(".diapo"), p = z.querySelectorAll(".points .pt");
-  if (d.length !== footCles.length) return;
-  d[footDiapo].className = "diapo";
-  if (p[footDiapo]) p[footDiapo].className = "pt";
-  footDiapo = (footDiapo + 1) % footCles.length;
-  d[footDiapo].className = "diapo on";
-  if (p[footDiapo]) p[footDiapo].className = "pt on";
-}
-setInterval(tournerFoot, (CONFIG.secondesParEquipe || 10) * 1000);
 
 /* ---------- Température intérieure (plus tard, via Home Assistant) ---------- */
 var etatInterieur = null; // format attendu : [{ "nom": "Salon", "temp": 20.5 }, …]
@@ -2739,11 +2605,6 @@ function prochainsAnniv(auj) {
   l.sort(function (a, b) { return a.n - b.n; });
   return l;
 }
-function annivDuJour(d) {
-  var auj = new Date(d.getFullYear(), d.getMonth(), d.getDate()), l = prochainsAnniv(auj), r = [];
-  for (var i = 0; i < l.length; i++) if (l[i].n === 0) r.push(l[i].nom + (l[i].age ? " (" + l[i].age + " ans)" : ""));
-  return r;
-}
 function slideEvenement(auj) {
   var l = CONFIG.evenements || [], best = null;
   for (var i = 0; i < l.length; i++) {
@@ -2790,8 +2651,8 @@ function slideInterieur() {
            petit: c.length ? "Consigne du chauffage : " + c.slice(0, 3).join(" · ") : "" };
 }
 
-/* ---------- Encadré qui fait défiler les infos ---------- */
-var SLIDES = [], idxSlide = 0;
+/* ---------- Infos qui défilent dans la dernière ligne de l'accueil ---------- */
+var SLIDES = [];
 function construireInfos() {
   var now = new Date(), auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), s = [], x;
   function ajoute(v) { if (v) s.push(v); }
@@ -2804,27 +2665,119 @@ function construireInfos() {
   if (etatAir) ajoute(slideAir());
   if (etatJour.aujourdhui) ajoute(slideJour(auj));
   SLIDES = s;
-  if (idxSlide >= s.length) idxSlide = 0;
-  afficherSlide();
+  demanderAccueil();
 }
-function afficherSlide() {
-  if (!SLIDES.length) return;
-  var s = SLIDES[idxSlide], pts = "";
-  el("infos-titre").innerHTML = s.titre;
-  el("infos-contenu").innerHTML = (s.image ? '<div class="vignette" style="background-image:url(\'' + s.image.replace(/'/g, "%27") + '\')"></div>' : "") +
-    '<div class="' + (s.classe || "") + '"><div class="grand">' + s.grand + '</div>' + (s.petit ? '<div class="petit">' + s.petit + '</div>' : "") + "</div>";
-  for (var i = 0; i < SLIDES.length; i++) pts += '<span class="pt' + (i === idxSlide ? ' on' : '') + '"></span>';
-  el("infos-points").innerHTML = pts;
+/* ---------- Accueil : l'heure en géant, l'éphéméride, la météo et les choses à retenir ----------
+   3 lignes quand la musique joue, 4 sinon. Les plus urgentes restent ; la dernière fait défiler le reste
+   (autres rendez-vous, collectes, matchs, actualités des mairies, vacances, jours fériés…). */
+var AC_ICONES = {
+  agenda: ["M10 16h44v38H10zM10 28h44M22 9v12M42 9v12"], bac: ["M13 20h38l-4 36H17zM8 20h48M25 20v-8h14v8M27 30v16M37 30v16"],
+  foot: ["M32 8a24 24 0 1 0 .1 0zM32 23l9 7-3.5 11h-11L23 30zM32 23V9M41 30l13-4M37.5 41l8 11M26.5 41l-8 11M23 30l-13-4"],
+  gateau: ["M10 32h44v22H10zM10 42q7 6 14.7 0t14.6 0 14.7 0M32 32V18M32 12v-3"], coeur: ["M32 54S8 40 8 24a12 12 0 0 1 24-3 12 12 0 0 1 24 3C56 40 32 54 32 54z"],
+  soleil: ["M14 44a18 18 0 0 1 36 0M6 44h52M32 14v6M12 24l4 4M52 24l-4 4"], lune: ["M40 12a21 21 0 1 0 13 31a17 17 0 0 1-13-31z"],
+  parapluie: ["M8 34a24 24 0 0 1 48 0zM32 34v15a5 5 0 0 1-10 0M32 10V6"], info: ["M32 8a24 24 0 1 0 .1 0zM32 29v16M32 20v.5"],
+  actu: ["M10 14h36v38H16a6 6 0 0 1-6-6zM46 26h8v20a6 6 0 0 1-6 6M18 24h20M18 33h20M18 42h12"]
+};
+var acMinuteur = null, acListe = [], acTour = 0, acPlaces = 0;
+function acIcone(n, c) { return '<svg viewBox="0 0 64 64">' + flTrait(AC_ICONES[n][0], c || "#c6ff3d") + "</svg>"; }
+function demanderAccueil() { clearTimeout(acMinuteur); acMinuteur = setTimeout(function () { try { rendreAccueil(); } catch (e) {} }, 60); }
+// écrit le texte le plus gros possible sur une ligne, entre deux tailles (en % de la hauteur de l'écran)
+function acAjuste(e, max, min) {
+  if (!e || !e.clientWidth) return;
+  for (var t = max; t >= min; t -= 0.2) { e.style.fontSize = t.toFixed(1) + "vh"; if (e.scrollWidth <= e.clientWidth) return; }
 }
-function tourner() {
-  if (SLIDES.length < 2) return;
-  var c = el("infos-contenu");
-  c.className = "contenu cache";
-  setTimeout(function () {
-    idxSlide = (idxSlide + 1) % SLIDES.length;
-    afficherSlide();
-    c.className = "contenu";
-  }, 450);
+function acQuand(d, now, journee) {
+  var n = joursEntre(now, d);
+  if (n <= 0) return !journee && d.getHours() >= 18 ? "ce soir" : "aujourd'hui";
+  return n === 1 ? "demain" : dateLongue(d);
+}
+function lignesAccueil(now) {
+  var urgent = [], suite = [], i, auj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  function ligne(ic, b, s) { return { ic: ic, b: b, s: s || "" }; }
+  var c = conseilMatin(now);
+  if (c) urgent.push(ligne(c.t === "Parapluie" ? "parapluie" : "info", c.t, c.s));
+  // agenda : aujourd'hui et demain
+  var n = 0;
+  for (i = 0; i < etatAgenda.length && n < 5; i++) {
+    var e = etatAgenda[i], d = parseISO(e.debut), f = parseISO(e.fin), nj = joursEntre(now, d);
+    if (f <= now || nj > 1) continue;
+    var lieu = echap(String(e.lieu || "").split(",")[0]), cours = d <= now && !e.journee;
+    (n === 0 || (n === 1 && nj <= 0) ? urgent : suite).push(ligne("agenda", (e.journee || cours ? "" : hm(d).replace(/^0/, "") + " · ") + echap(e.titre), (cours ? "en ce moment" : acQuand(d, now, e.journee)) + (lieu ? " · " + lieu : "")));
+    n++;
+  }
+  // collecte : la veille et le matin même en tête, sinon plus loin
+  var r = prochainParFlux(now), noms = { om: "les ordures", tri: "le bac jaune", verre: "le verre", sapin: "le sapin" }, proches = [], ordre = ["om", "tri", "verre", "sapin"], quand = null;
+  for (i = 0; i < ordre.length; i++) if (r[ordre[i]] && r[ordre[i]].dans <= 1) quand = quand === null ? r[ordre[i]].dans : Math.min(quand, r[ordre[i]].dans);
+  for (i = 0; i < ordre.length; i++) {
+    var x = r[ordre[i]];
+    if (!x) continue;
+    if (x.dans === quand) proches.push(noms[ordre[i]]);
+    else suite.push(ligne("bac", noms[ordre[i]].charAt(0).toUpperCase() + noms[ordre[i]].substr(1), "collecte " + (x.dans === 1 ? "demain" : dateLongue(x.date))));
+  }
+  if (proches.length) urgent.push(ligne("bac", (quand ? "Sortir " : "Collecte : ") + etListe(proches), quand ? "ce soir, collecte demain" : "ce matin"));
+  // foot : le match le plus proche, les autres équipes ensuite
+  var eq = equipesFoot(), m = [], bandeau = el("avantmatch").className.indexOf("on") >= 0;
+  for (i = 0; i < eq.length; i++) {
+    var p = eq[i].f.prochain, direct = footDirect && footDirect.etat === "in" && footDirect.cle === eq[i].eq.cle, nm = eq[i].eq.fff ? function (t) { return t; } : nomEquipe;
+    if (bandeau && (direct || (p && p.date.getTime() - now.getTime() < (CONFIG.avantMatchHeures || 2) * 3600000))) continue;
+    if (direct) m.push({ t: 0, l: ligne("foot", echap(nm(footDirect.dom.nom)) + " <i>" + footDirect.sd + " – " + footDirect.se + "</i> " + echap(nm(footDirect.ext.nom)), "en direct · " + echap(footDirect.detail || footDirect.minute || "")) });
+    else if (p) m.push({ t: p.date.getTime(), l: ligne("foot", echap((nm(p.dom) + " – " + nm(p.ext)).replace("Paris Saint-Germain", "PSG")) + " <i>" + compteMatch(p.date, now, p.sansHeure).replace(/^d/, "D") + "</i>",
+      quandMatch(p.date, now, p.sansHeure) + (p.cCourt || p.cNom ? " · " + echap(p.cCourt || p.cNom) : "")) });
+  }
+  m.sort(function (a, b) { return a.t - b.t; });
+  for (i = 0; i < m.length; i++) (i === 0 ? urgent : suite).push(m[i].l);
+  for (i = 0; i < SLIDES.length; i++) {
+    var s = SLIDES[i], actu = s.classe === "actu";
+    suite.push(ligne(actu ? "actu" : /Vacances|férié|À venir/.test(s.titre) ? "agenda" : /Lumière/.test(s.titre) ? "soleil" : "info", s.grand, actu ? s.titre.replace(/^Actu · /, "") : s.petit));
+  }
+  return urgent.concat(suite);
+}
+function acLigne(l) { return acIcone(l.ic) + '<div class="tx"><div class="b aj">' + l.b + '</div><div class="s aj">' + l.s + "</div></div>"; }
+function acTaille(z) { var mus = document.body.className.indexOf("musique") >= 0; acAjuste(z.querySelector(".b"), mus ? 4.7 : 5.7, 3.4); acAjuste(z.querySelector(".s"), mus ? 3.2 : 3.8, 2.8); }
+function rendreAccueil() {
+  var now = new Date(), auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), z = el("ac-liste"), i, h = "";
+  // éphéméride : anniversaire (le prochain, en vert la veille et le jour même), fête, soleil, lune
+  var a = prochainsAnniv(auj), noms = [], f = FETES[now.getMonth()][now.getDate() - 1] || "";
+  function r(ic, t, fort) { return '<div class="r' + (fort ? " fort" : "") + '">' + acIcone(ic, fort ? "#c6ff3d" : "#a98bff") + '<div class="aj">' + t + "</div></div>"; }
+  for (i = 0; i < a.length; i++) if (a[i].n === a[0].n) noms.push(a[i]);
+  if (noms.length) {
+    var n0 = noms[0], ls = [];
+    for (i = 0; i < noms.length; i++) ls.push(echap(noms[i].nom));
+    if (noms.length > 1 && n0.n) h += r("gateau", (n0.n === 1 ? "Demain" : "Le " + n0.date.getDate() + " " + MOISCOURT[n0.date.getMonth()]) + " : " + etListe(ls), n0.n === 1);
+    else h += r("gateau", n0.n === 0 ? (noms.length === 1 && n0.age ? ls[0] + " a " + n0.age + " ans !" : "Bon anniversaire " + etListe(ls) + " !")
+      : etListe(ls) + (noms.length === 1 && n0.age ? ", " + n0.age + " ans " : " ") + (n0.n === 1 ? "demain" : n0.n < 7 ? JOURS[n0.date.getDay()] : "le " + n0.date.getDate() + " " + MOISCOURT[n0.date.getMonth()]), n0.n <= 1);
+  }
+  h += r("coeur", f.charAt(0) === "!" ? f.substr(1) : "Fête : " + f);
+  if (etatSoleil.connu) h += r("soleil", heureMin(etatSoleil.lever).replace(/^0/, "") + " – " + heureMin(etatSoleil.coucher));
+  h += r("lune", infoLune(now).nom);
+  var e = el("fete-carte");
+  if (e.getAttribute("data-h") !== h) { e.innerHTML = h; e.setAttribute("data-h", h); }
+  var l = e.querySelectorAll(".aj");
+  for (i = 0; i < l.length; i++) acAjuste(l[i], 3.9, 2.8);
+  // la ligne sous la température : le plus important d'abord
+  var c = etatCiel, v = etatVigilance, ciel = el("ac-ciel"), t = "", vif = false;
+  if (v) { t = "Vigilance " + (v.couleur === 4 ? "rouge" : "orange") + " : " + v.phen + (v.demain ? " demain" : ""); vif = true; }
+  else if (c.pluie) t = c.pluie.replace("<b>0", "<b>");
+  else if (c.alerte) t = c.alerte;
+  else if (c.auj) t = now.getHours() < 14 || !c.demain ? c.auj + ", max <b>" + c.max + "°</b>" : "Demain : " + c.demain + ", <b>" + c.maxDemain + "°</b>";
+  else t = c.erreur ? "Météo indisponible" : "Chargement de la météo…";
+  ciel.innerHTML = t; ciel.className = "ac-ciel aj" + (vif ? " vif" : ""); acAjuste(ciel, 4, 2.8);
+  el("temp").className = "temp" + (el("temp").textContent.length > 3 ? " long" : "");
+  // les choses à retenir
+  acListe = lignesAccueil(now);
+  acPlaces = (document.body.className.indexOf("musique") >= 0 ? 3 : 4) - (el("avantmatch").className.indexOf("on") >= 0 ? 1 : 0);
+  var reste = acListe.length - acPlaces + 1; h = "";
+  for (i = 0; i < acPlaces && i < acListe.length; i++) h += '<div class="li">' + acLigne(acListe[i === acPlaces - 1 ? i + acTour % reste : i]) + "</div>";
+  if (z.getAttribute("data-h") !== h) { z.innerHTML = h; z.setAttribute("data-h", h); }
+  l = z.children;
+  for (i = 0; i < l.length; i++) acTaille(l[i]);
+}
+function tourner() {   // la dernière ligne passe à l'info suivante
+  var reste = acListe.length - acPlaces + 1, z = el("ac-liste").children[acPlaces - 1];
+  if (reste < 2 || !z || document.body.className.indexOf("calme") >= 0) return;
+  z.className = "li cache";
+  acTour = (acTour + 1) % reste;
+  setTimeout(function () { try { rendreAccueil(); } catch (e) {} z.className = "li"; }, 420);
 }
 
 /* ---------- Données fictives pour l'aperçu (#demo) ---------- */
@@ -2937,12 +2890,11 @@ function afficherSonos() {
   var visible = g && g.titre && (enLecture(g) || now - sonosDernierJeu < 15 * 60000);
   var avant = document.body.className.indexOf("musique") >= 0;
   document.body.className = document.body.className.replace(/\s*musique/g, "") + (visible ? " musique" : "");
-  if (avant !== !!visible && typeof majAgenda === "function") majAgenda();
-  demanderAlignement();
+  if (avant !== !!visible) { demanderAccueil(); noelCle = ""; }
   if (!visible) return;
-  document.getElementById("sonos-piece").innerHTML = (enLecture(g) ? "En écoute" : "En pause") + " · " + echap(g.nom);
+  document.getElementById("sonos-piece").innerHTML = (enLecture(g) ? "" : "En pause · ") + echap(g.nom);
   document.getElementById("sonos-titre").innerHTML = echap(g.titre);
-  document.getElementById("sonos-artiste").innerHTML = echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
+  document.getElementById("sonos-artiste").innerHTML = echap(g.artiste || g.album || "");
   document.getElementById("sonos-lecture").innerHTML = enLecture(g) ? SVG_PAUSE : SVG_LECTURE;
   document.getElementById("sonos-vol").innerHTML = g.volume === null || g.volume === undefined ? "–" : g.volume;
   var p = document.getElementById("sonos-pochette");
@@ -3116,34 +3068,7 @@ function chargerAgenda() {
   if (!CONFIG.urlAgenda) return;
   chargerJSON(CONFIG.urlAgenda + "?t=" + new Date().getTime(), function (d) { etatAgenda = d || []; majAgenda(); });
 }
-function majAgenda() {
-  var now = new Date(), l = [], i, carte = el("agenda-carte");
-  for (i = 0; i < etatAgenda.length; i++) {
-    var e = etatAgenda[i], d = parseISO(e.debut), f = parseISO(e.fin), nj = joursEntre(now, d);
-    if (f <= now) continue;
-    if (nj > 1) continue;
-    if (nj < 0) nj = 0;                     // commencé avant aujourd'hui, toujours en cours
-    l.push({ e: e, d: d, f: f, nj: nj, encours: d <= now });
-  }
-  document.body.className = document.body.className.replace(/\s*agenda-on/g, "") + (l.length ? " agenda-on" : "");
-  demanderAlignement();
-  if (!l.length) { carte.className = "carte agenda"; return; }
-  var n = document.body.className.indexOf("musique") >= 0 ? 1 : CONFIG.agendaLignes, h = "", aujN = 0;
-  for (i = 0; i < l.length; i++) if (l[i].nj === 0) aujN++;
-  for (i = 0; i < l.length && i < n; i++) {
-    var x = l[i], quand;
-    if (x.e.journee) quand = x.nj === 0 ? "Aujourd'hui" : "Demain";
-    else if (x.encours) quand = "En cours";
-    else quand = (x.nj === 1 ? "Dem. " : "") + hm(x.d);
-    h += '<div class="arow"><span class="aquand' + (x.nj === 1 ? " dem" : "") + (x.encours && !x.e.journee ? " encours" : "") + '">' + quand + "</span>" +
-      '<span class="atitre">' + echap(x.e.titre) + (x.e.lieu ? ' <span class="alieu">· ' + echap(x.e.lieu) + "</span>" : "") + "</span></div>";
-  }
-  var reste = l.length - Math.min(n, l.length);
-  el("agenda-titre").innerHTML = (aujN ? "Agenda · aujourd'hui" : "Agenda · demain") + (reste > 0 ? " · +" + reste : "");
-  el("agenda").innerHTML = h;
-  carte.className = "carte agenda visible";
-}
-setInterval(majAgenda, 60000);
+function majAgenda() { demanderAccueil(); }
 function agendaDemo() {
   var d = new Date(), j = d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()),
       t = new Date(d.getTime() + 86400000), k = t.getFullYear() + "-" + deux(t.getMonth() + 1) + "-" + deux(t.getDate());
@@ -3185,7 +3110,6 @@ function afficherMaison() {
   document.getElementById("btn-maison").className = l.length ? "visible" : "";
   for (i = 0; i < l.length; i++) if (l[i].type === "lumiere" && l[i].allume) nb++;
   document.getElementById("badge-maison").innerHTML = nb || "";
-  majLumieresAccueil();
   if (!maisonOuvert) return;
   for (i = 0; i < l.length; i++) {
     var e = l[i];
@@ -3206,39 +3130,9 @@ function afficherMaison() {
     (vol ? '<div class="etiquette rubrique">Volets</div><div class="grille">' + vol + "</div>" : "") +
     (!lum && !vol ? '<div class="vide">Aucun équipement Delta Dore trouvé.</div>' : "");
 }
-// 3 lumières sur l'écran principal : CONFIG.lumieresAccueil = ["Salon", "Cuisine", "Entrée"] (sinon les 3 premières)
-var appuiLong = null, appuiLongFait = false;
-function lumieresAccueil() {
-  var l = maisonEq || [], c = CONFIG.lumieresAccueil || maisonAccueil, r = [], i, j;
-  if (c && c.length) { for (i = 0; i < c.length; i++) for (j = 0; j < l.length; j++) if (simple(l[j].nom) === simple(c[i])) r.push(l[j]); }
-  else for (i = 0; i < l.length && r.length < 3; i++) if (l[i].type === "lumiere") r.push(l[i]);
-  return r.slice(0, 3);
-}
 function simple(t) {   // comparaison sans majuscules ni accents
   return String(t || "").toLowerCase().replace(/[éèêë]/g, "e").replace(/[àâä]/g, "a").replace(/[îï]/g, "i").replace(/[ôö]/g, "o").replace(/[ùûü]/g, "u").replace(/ç/g, "c").replace(/^\s+|\s+$/g, "");
 }
-function majLumieresAccueil() {
-  var l = lumieresAccueil(), h = "";
-  for (var i = 0; i < l.length; i++) {
-    var e = l[i];
-    h += '<div class="bt' + (e.allume ? " on" : "") + '" ontouchstart="debutAppui()" ontouchend="finAppui()" onmousedown="debutAppui()" onmouseup="finAppui()"' +
-      ' onclick="toucheLumiere(\'' + e.id + '\')">' + SVG_AMPOULE(e.allume) + '<div class="t"><div class="n">' + echap(e.nom) + '</div><div class="e">' +
-      (e.allume ? (e.niveau && e.niveau < 100 ? e.niveau + " %" : "Allumée") : "Éteinte") + "</div></div></div>";
-  }
-  el("lumieres-rang").innerHTML = h;
-  el("lumieres").className = "carte lumieres" + (l.length ? " visible" : "");
-  demanderAlignement();
-}
-function debutAppui() {
-  appuiLongFait = false; clearTimeout(appuiLong);
-  appuiLong = setTimeout(function () { appuiLongFait = true; allerA(PAGE_MAISON); }, 650);   // appui long → panneau complet
-}
-function finAppui() { clearTimeout(appuiLong); }
-function toucheLumiere(id) {
-  if (appuiLongFait) { appuiLongFait = false; return; }
-  cmdMaison(id, "basculer");
-}
-
 function trouverEq(id) { var l = maisonEq || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
 function cmdMaison(id, a) {
   var e = trouverEq(id);
@@ -3282,27 +3176,6 @@ function maisonDemo() {
   ];
 }
 
-/* ---------- Alignement des colonnes ----------
-   La dernière tuile visible de chaque colonne s'étire pour que les deux colonnes finissent à la même hauteur. */
-function alignerColonnes() {
-  if (document.body.className.indexOf("diaporama") >= 0) return;   // accueil caché : rien à aligner
-  var cols = document.querySelectorAll(".col");
-  for (var c = 0; c < cols.length; c++) {
-    var enfants = cols[c].children, dernier = null, cartes = [];
-    for (var i = 0; i < enfants.length; i++) {
-      var e = enfants[i];
-      if (e.className.indexOf("carte") < 0) continue;
-      cartes.push(e);
-      if (e.offsetWidth > 0 && e.offsetHeight > 0) dernier = e;
-    }
-    // on ne change une classe que si c'est nécessaire (chaque changement oblige l'iPad à tout recalculer)
-    for (var j = 0; j < cartes.length; j++) {
-      var a = /(^|\s)etire(\s|$)/.test(cartes[j].className);
-      if (cartes[j] === dernier && !a) cartes[j].className += " etire";
-      else if (cartes[j] !== dernier && a) cartes[j].className = cartes[j].className.replace(/\s*etire/g, "");
-    }
-  }
-}
 // économie de batterie : les icônes SVG animées (météo…) ne tournent que si on les voit, et pas la nuit sur l'accueil
 function animerSvg() {
   var l = document.querySelectorAll("svg"), b = document.body.className, pages = el("pages");
@@ -3317,9 +3190,6 @@ function animerSvg() {
   }
 }
 setInterval(function () { try { animerSvg(); } catch (e) {} }, 2000);
-setInterval(alignerColonnes, 2000);
-var alignMinuteur = null;
-function demanderAlignement() { clearTimeout(alignMinuteur); alignMinuteur = setTimeout(alignerColonnes, 30); }
 
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
@@ -3745,7 +3615,8 @@ function rendreAgenda() {
     if (l.length > max) c += '<div class="a-plus">+ ' + (l.length - max) + " autre" + (l.length - max > 1 ? "s" : "") + "</div>";
     h += '<div class="carte a-jour' + (j === 0 ? " auj" : "") + '"><div class="etiquette">' + titre + "</div>" + (c || '<div class="a-vide">Rien de prévu</div>') + "</div>";
   }
-  z.innerHTML = "<h2>Agenda<span>8 prochains jours</span></h2><div class=\"a-grille\">" + h + "</div>";
+  var va = slideVacances(auj);
+  z.innerHTML = "<h2>Agenda<span>" + (va ? va.grand : "8 prochains jours") + "</span></h2><div class=\"a-grille\">" + h + "</div>";
 }
 
 /* --- page Maison --- */
@@ -4397,8 +4268,8 @@ function noelBoite(cls, x, y, w, h, contenu, style) {
 var FARCES = [
   null,
   { t: "Coucou ! Je suis le lutin farceur. Je viens du Pôle Nord et chaque matin jusqu'à Noël, je ferai une nouvelle farce !", f: function (Z, L) {
-    var c = Z.fete, w = Z.u * 9, x = (Z.sapin ? Z.sapin.x : c.r) - w * 0.75;
-    return L.lutin(x, c.y + Z.u * 1.2, "salut", 0.78) + noelBoite("acc", x - w / 2, c.y - Z.u * 2.4, w, w * 0.55, svgAcc("cadeauFace")); } },
+    var w = Z.u * 9, x = Z.date.r - w * 0.5, y = Z.date.b - Z.u * 14;
+    return L.lutin(x, y, "salut", 0.78) + noelBoite("acc", x - w / 2, y - Z.u * 3.6, w, w * 0.55, svgAcc("cadeauFace")); } },
   { t: "Je suis caché derrière la tuile de la fête… Tu m'as vu ?", f: function (Z, L) {
     var c = Z.fete; return L.tete(c.r - c.w * 0.22, c.y); } },
   { t: "J'ai mis un bonnet de Noël à l'horloge, elle avait froid !", f: function (Z, L) {
@@ -4489,8 +4360,8 @@ var FARCES = [
     }
     return h + "</svg>" + L.lutin(Z.collecte.r - Z.collecte.w * 0.1, Z.collecte.y + 2, "salut", 0.72, true); } },
   { t: "Je prépare ma valise… plus que deux jours avant Noël !", f: function (Z, L) {
-    var c = Z.fete, w = Z.u * 10, x = (Z.sapin ? Z.sapin.x : c.r) - w * 0.8;
-    return noelBoite("acc", x - w / 2, c.y - w * 0.8 + Z.u * 0.6, w, w * 0.8, svgAcc("valise")) + L.lutin(x, c.y - w * 0.5, "tient", 0.66, true); } },
+    var w = Z.u * 10, x = Z.date.r - w * 0.5, y = Z.date.b - Z.u * 12;   // au-dessus du sapin, à côté de l'horloge
+    return noelBoite("acc", x - w / 2, y - w * 0.8, w, w * 0.8, svgAcc("valise")) + L.lutin(x, y - w * 0.5, "tient", 0.66, true); } },
   { t: "Demain c'est Noël ! Je repars au Pôle Nord avec le traîneau. Joyeux Noël et à l'année prochaine !", f: function (Z, L) {
     return '<div class="acc traineau" style="animation-delay:-9s;left:0;top:0;width:' + Math.round(Z.u * 30) + "px;height:" + Math.round(Z.u * 9.2) + 'px">' + svgAcc("traineau") +
       '<div style="position:absolute;left:' + Math.round(Z.u * 17.8) + "px;top:" + Math.round(-Z.u * 4.2) + "px;width:" + Math.round(Z.u * 5) + "px;height:" + Math.round(Z.u * 7.5) + 'px">' + lutinSVG("salut") + "</div></div>"; } }
@@ -4500,20 +4371,12 @@ function majNoel(force) {
   var page = document.querySelector(".page"), couche = el("noel-couche");
   if (!page || !couche) return;
   var now = new Date(), j = periodeNoel(now);
-  var conseil = conseilMatin(now), zh = zoneHorloge();
+  var zh = zoneHorloge();
   var W = page.offsetWidth, H = page.offsetHeight;
   var vis = lutinVisible(now);
-  var cle = [j, vis, conseil ? conseil.t + conseil.s : "", W, H, zh ? Math.round(zh.x) + "," + Math.round(zh.w) : "", cartesCle()].join("|");
+  var cle = [j, vis, W, H, zh ? Math.round(zh.x) + "," + Math.round(zh.w) : "", cartesCle()].join("|");
   if (cle === noelCle && !force) return;
   noelCle = cle;
-  var dep = el("depart");
-  if (el("avantmatch").className.indexOf("on") >= 0) conseil = null;
-  if (el("avantmatch").className.indexOf("on") >= 0) { dep.className = "depart"; }
-  else if (conseil) {
-    dep.innerHTML = "<span>" + conseil.ic + " <b>" + conseil.t + "</b> · " + conseil.s + "</span>";
-    dep.className = "depart on" + (conseil.froid ? " froid" : "");
-    el("sousdate").style.display = "none";
-  } else { dep.className = "depart"; dep.innerHTML = ""; el("sousdate").style.display = ""; }
   if (!j) { couche.innerHTML = ""; return; }
   // guirlande en haut de l'écran et neige légère (sauf si la météo fait déjà neiger)
   var h = guirlandeSVG(W), styles = [];
@@ -4523,9 +4386,9 @@ function majNoel(force) {
   }
   var Z = zonesNoel(page, zh);
   if (Z.fete) {
-    var yeux = vis && j <= 24 && FARCES[j] && FARCES[j].sapinYeux, sh = yeux ? Z.u * 15 : Math.min(Z.fete.h * 0.86, Z.u * 11), sw = sh * 0.77;
-    h += noelBoite("sapin acc", Z.fete.r - sw - Z.u * 2.2, Z.fete.b - sh - Z.u * 0.8, sw, sh, sapinSVG(yeux));
-    Z.sapin = { x: Z.fete.r - sw - Z.u * 2.2, w: sw };
+    var yeux = vis && j <= 24 && FARCES[j] && FARCES[j].sapinYeux, sh = Z.u * (yeux ? 15 : 11), sw = sh * 0.77;
+    h += noelBoite("sapin acc", Z.date.r - sw, Z.date.b - sh, sw, sh, sapinSVG(yeux));   // à droite de la date
+    Z.sapin = { x: Z.date.r - sw, w: sw };
   }
   if (j <= 24 && FARCES[j] && vis) {
     var L = outilsLutin(Z), contenu = "";
@@ -4541,15 +4404,16 @@ function majNoel(force) {
   montrerBulleNoel();
 }
 function cartesCle() {
-  var ids = ["fete-carte", "agenda-carte", "sonos", "foot", "prev"], k = "";
+  var ids = ["fete-carte", "ac-liste", "sonos"], k = "";
   for (var i = 0; i < ids.length; i++) { var e = el(ids[i]); k += e ? Math.round(e.offsetTop) + ":" + Math.round(e.offsetHeight) + ";" : ""; }
   return k;
 }
 function zonesNoel(page, zh) {
   var Z = { W: page.offsetWidth, H: page.offsetHeight, u: window.innerHeight / 100, horloge: zh };
   function z(e) { return e && e.offsetWidth ? rectRel(e, page) : null; }
-  Z.fete = z(el("fete-carte")); Z.collecte = z(document.querySelector(".carte.collecte")); Z.agenda = z(el("agenda-carte"));
-  Z.prev = z(el("prev")); Z.icone = z(el("icone")); Z.infos = z(document.querySelector(".carte.infos")); Z.foot = z(el("foot"));
+  var li = document.querySelectorAll("#ac-liste .li");
+  Z.fete = z(el("fete-carte")); Z.icone = z(el("icone")); Z.date = z(el("ac-date"));
+  Z.agenda = Z.prev = z(li[0]); Z.collecte = z(li[1]); Z.foot = Z.infos = z(li[2]);
   var rg = document.createRange(); rg.selectNodeContents(el("heure"));
   var t = rg.getBoundingClientRect(), p = page.getBoundingClientRect();
   Z.chiffres = { x: t.left - p.left, y: t.top - p.top, w: t.width, h: t.height, r: t.right - p.left, b: t.bottom - p.top };
@@ -4625,7 +4489,7 @@ function sceneDispo(nom) {
 }
 function etListe(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]; }
 function sceneHorloge(now) {
-  var fete = el("fete") ? el("fete").innerHTML : "", ann = "";
+  var ff = FETES[now.getMonth()][now.getDate() - 1] || "", jourF = ff.charAt(0) === "!", fete = jourF ? ff.substr(1) : ff, ann = "";
   var auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), pa = prochainsAnniv(auj), dj = [];
   for (var i = 0; i < pa.length; i++) if (pa[i].n === 0) dj.push(echap(pa[i].nom) + (pa[i].age ? " <small>· " + pa[i].age + " ans</small>" : ""));
   if (dj.length) ann = '<div class="a ajd">&#127874; Joyeux anniversaire ' + etListe(dj) + " !</div>";
@@ -4635,8 +4499,8 @@ function sceneHorloge(now) {
       (pa[0].age ? " · " + pa[0].age + " ans" : "") + "</div>";
   var astre = el("astre") ? el("astre").innerHTML : "";
   return '<div class="dp-scene dp-horloge"><div class="h" id="dp-h">' + deux(now.getHours()) + "<span>:</span>" + deux(now.getMinutes()) + "</div>" +
-    '<div class="d">' + el("date").innerHTML + "</div>" + (astre ? '<div class="s">' + astre + "</div>" : "") +
-    (fete ? '<div class="f"><em>Bonne fête</em>' + fete + "</div>" : "") + ann + "</div>";
+    '<div class="d">' + JOURS[now.getDay()] + " " + el("date").innerHTML + "</div>" + (astre ? '<div class="s">' + astre + "</div>" : "") +
+    (fete ? '<div class="f"><em>' + (jourF ? "Aujourd'hui" : "Bonne fête") + "</em>" + fete + "</div>" : "") + ann + "</div>";
 }
 function sceneMeteo() {
   var src = ["lieu", "icone", "temp", "interieur", "desc", "details", "pluie", "prev"], h = {};
@@ -5163,7 +5027,9 @@ function sceneEcoute() {
     '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") + "</div>" +
     "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
     (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + (!g.duree ? '<div class="ec-fin" id="ec-depuis"></div>' : "") +
-    '<div class="ec-bts"><button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
+    '<div class="ec-bts' + (ty === "musique" ? " pistes" : "") + '">' + (ty === "musique" ? '<button onclick="ecCmd(\'prev\', event)"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>' : "") +
+    '<button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
+    (ty === "musique" ? '<button class="suiv" onclick="ecCmd(\'next\', event)"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>' : "") +
     '<i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
     '<button onclick="ecCmd(\'volup\', event)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>' +
     "</div></div></div></div>";
@@ -5646,7 +5512,6 @@ chargerVigilance();
 chargerJour();
 setInterval(function () { try { majNoel(); } catch (e) {} }, 30000);
 setTimeout(function () { try { majNoel(true); } catch (e) {} }, 1500);
-alignerColonnes();
 allerA(PAGE_ACCUEIL, true);
 // démonstration du mode match : ouvrir la page avec #match (but simulé au bout de 6 s)
 if (location.hash === "#match") setTimeout(function () { matchDemo(); setTimeout(matchDemoBut, 6000); }, 1500);
