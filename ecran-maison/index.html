@@ -3306,19 +3306,86 @@ function rendreSavezPage() {
   pageScene("page-savez", "drole:" + Math.floor(n.getTime() / 60000), function () { return sceneSavez(n); }, "Le saviez-vous ?");
 }
 // l'énigme du jour en page à glisser : Zoé peut l'ouvrir quand elle veut, même pendant un film
+// Fiches de « La star du jour » (illustrations sans visage, dessinées pour l'écran : dossier stars/)
+var STARS = [
+  { image: "stars/sylvester-stallone.png", nom: "Sylvester Stallone", role: "Acteur et scénariste", dates: "né en 1946", phrase: "Il a écrit le premier jet de « Rocky » en *trois jours et demi*." },
+  { image: "stars/donna-summer.png", nom: "Donna Summer", role: "Reine du disco", dates: "1948 – 2012", phrase: "En *1977*, « I Feel Love » est jouée presque entièrement au synthétiseur." },
+  { image: "stars/louis-de-funes.png", nom: "Louis de Funès", role: "Acteur comique", dates: "1914 – 1983", phrase: "En *1973*, il danse déguisé en rabbin dans « Rabbi Jacob »." },
+  { image: "stars/freddie-mercury.png", nom: "Freddie Mercury", role: "Chanteur de Queen", dates: "1946 – 1991", phrase: "En *1975*, sa chanson « Bohemian Rhapsody » dure près de *6 minutes*." },
+  { image: "stars/steven-spielberg.png", nom: "Steven Spielberg", role: "Réalisateur", dates: "né en 1946", phrase: "Dans « Les Dents de la mer », le faux requin tombait en panne : on le voit très peu !" },
+  { image: "stars/jean-jacques-goldman.png", nom: "Jean-Jacques Goldman", role: "Chanteur et compositeur", dates: "né en 1951", phrase: "En *1995*, il écrit l’album « D’eux » pour Céline Dion." },
+  { image: "stars/steve-mcqueen.png", nom: "Steve McQueen", role: "Acteur", dates: "1930 – 1980", phrase: "En *1970*, il finit deuxième des 12 Heures de Sebring, en vraie course." },
+  { image: "stars/michel-berger.png", nom: "Michel Berger", role: "Auteur-compositeur", dates: "1947 – 1992", phrase: "Avec Luc Plamondon, il crée l’opéra rock « *Starmania* »." },
+  { image: "stars/clint-eastwood.png", nom: "Clint Eastwood", role: "Acteur et réalisateur", dates: "né en 1930", phrase: "Il compose aussi la *musique* de certains de ses films." },
+  { image: "stars/michael-jackson.png", nom: "Michael Jackson", role: "Roi de la pop", dates: "1958 – 2009", phrase: "« Thriller », sorti en *1982*, est l’album le plus vendu au monde." },
+  { image: "stars/george-lucas.png", nom: "George Lucas", role: "Réalisateur", dates: "né en 1944", phrase: "Il a gardé les droits des *jouets* « Star Wars » : une idée en or !" },
+  { image: "stars/sophie-marceau.png", nom: "Sophie Marceau", role: "Actrice", dates: "née en 1966", phrase: "Elle avait *13 ans* pendant le tournage de « La Boum »." },
+  { image: "stars/phil-collins.png", nom: "Phil Collins", role: "Batteur et chanteur", dates: "né en 1951", phrase: "Pour le *Live Aid*, en 1985, il joue à Londres et à Philadelphie le même jour." },
+  { image: "stars/madonna.png", nom: "Madonna", role: "Chanteuse", dates: "née en 1958", phrase: "Elle raconte être arrivée à New York avec *35 dollars* en poche." },
+  { image: "stars/jean-paul-belmondo.png", nom: "Jean-Paul Belmondo", role: "Acteur", dates: "1933 – 2021", phrase: "Il adorait faire ses *cascades* lui-même." },
+  { image: "stars/clarence-clemons.png", nom: "Clarence Clemons", role: "Saxophoniste", dates: "1942 – 2011", phrase: "Il a passé *16 heures* sur son solo de « Jungleland », avec Springsteen." },
+  { image: "stars/coluche.png", nom: "Coluche", role: "Humoriste", dates: "1944 – 1986", phrase: "En *1985*, il lance les Restos du Cœur." },
+  { image: "stars/david-bowie.png", nom: "David Bowie", role: "Chanteur", dates: "1947 – 2016", phrase: "« Space Oddity » sort en *juillet 1969*, juste avant les premiers pas sur la Lune." },
+  { image: "stars/france-gall.png", nom: "France Gall", role: "Chanteuse", dates: "1947 – 2018", phrase: "« Ella, elle l’a » rend hommage à la chanteuse *Ella Fitzgerald*." },
+  { image: "stars/al-pacino.png", nom: "Al Pacino", role: "Acteur", dates: "né en 1940", phrase: "Au début, le studio ne voulait *pas de lui* pour « Le Parrain »." },
+  { image: "stars/claude-francois.png", nom: "Claude François", role: "Chanteur", dates: "1939 – 1978", phrase: "« My Way » vient de sa chanson « *Comme d’habitude* »." },
+  { image: "stars/brian-may.png", nom: "Brian May", role: "Guitariste de Queen", dates: "né en 1947", phrase: "Il est aussi docteur en *astrophysique* !" },
+  { image: "stars/michael-j-fox.png", nom: "Michael J. Fox", role: "Acteur", dates: "né en 1961", phrase: "Il tournait une série le jour et « Retour vers le futur » *la nuit*." },
+  { image: "stars/dalida.png", nom: "Dalida", role: "Chanteuse", dates: "1933 – 1987", phrase: "Née en *Égypte*, elle a chanté dans une dizaine de langues." },
+  { image: "stars/robert-de-niro.png", nom: "Robert De Niro", role: "Acteur", dates: "né en 1943", phrase: "Pour « Raging Bull », il a pris près de *30 kilos*." },
+  { image: "stars/vangelis.png", nom: "Vangelis", role: "Compositeur", dates: "1943 – 2022", phrase: "Il a composé « Les Chariots de feu » *sans savoir lire* la musique." },
+  { image: "stars/romy-schneider.png", nom: "Romy Schneider", role: "Actrice", dates: "1938 – 1982", phrase: "Elle devient célèbre à *17 ans* en jouant « Sissi »." },
+  { image: "stars/tina-turner.png", nom: "Tina Turner", role: "Chanteuse", dates: "1939 – 2023", phrase: "En *1984*, à 44 ans, elle revient au sommet avec « Private Dancer »." },
+  { image: "stars/harrison-ford.png", nom: "Harrison Ford", role: "Acteur", dates: "né en 1942", phrase: "Avant la gloire, il gagnait sa vie comme *menuisier*." },
+  { image: "stars/renaud.png", nom: "Renaud", role: "Chanteur", dates: "né en 1952", phrase: "« Mistral gagnant » porte le nom d’un *bonbon* de son enfance." },
+  { image: "stars/roger-taylor.png", nom: "Roger Taylor", role: "Batteur de Queen", dates: "né en 1949", phrase: "Avant Queen, il avait commencé des études de *dentiste*." },
+  { image: "stars/johnny-hallyday.png", nom: "Johnny Hallyday", role: "Chanteur", dates: "1943 – 2017", phrase: "Son vrai nom était *Jean-Philippe Smet*." },
+  { image: "stars/jim-carrey.png", nom: "Jim Carrey", role: "Acteur comique", dates: "né en 1962", phrase: "Encore inconnu, il s’était fait un chèque de *10 millions de dollars* à lui-même." },
+  { image: "stars/quincy-jones.png", nom: "Quincy Jones", role: "Producteur", dates: "1933 – 2024", phrase: "Il a produit « Thriller » et « *We Are the World* »." },
+  { image: "stars/stanley-kubrick.png", nom: "Stanley Kubrick", role: "Réalisateur", dates: "1928 – 1999", phrase: "Dans « Barry Lyndon », il a filmé des scènes à la lueur des *bougies*." },
+  { image: "stars/whitney-houston.png", nom: "Whitney Houston", role: "Chanteuse", dates: "1963 – 2012", phrase: "« I Will Always Love You » est à l’origine une chanson de *Dolly Parton*." },
+  { image: "stars/sigourney-weaver.png", nom: "Sigourney Weaver", role: "Actrice", dates: "née en 1949", phrase: "Dans « Alien », en *1979*, c’est elle l’héroïne qui survit." },
+  { image: "stars/serge-gainsbourg.png", nom: "Serge Gainsbourg", role: "Auteur-compositeur", dates: "1928 – 1991", phrase: "Avant la chanson, il voulait devenir *peintre*." },
+  { image: "stars/nile-rodgers.png", nom: "Nile Rodgers", role: "Guitariste de Chic", dates: "né en 1952", phrase: "Il a écrit « Le Freak » après avoir été *refusé* à l’entrée du Studio 54." },
+  { image: "stars/bob-marley.png", nom: "Bob Marley", role: "Chanteur de reggae", dates: "1945 – 1981", phrase: "Il a fait créditer « No Woman, No Cry » à *un ami* qui tenait une soupe populaire." },
+  { image: "stars/paul-newman.png", nom: "Paul Newman", role: "Acteur", dates: "1925 – 2008", phrase: "En *1979*, il finit deuxième des 24 Heures du Mans." },
+  { image: "stars/jane-birkin.png", nom: "Jane Birkin", role: "Chanteuse et actrice", dates: "1946 – 2023", phrase: "Un célèbre *sac à main* porte son nom." },
+  { image: "stars/pierre-richard.png", nom: "Pierre Richard", role: "Acteur comique", dates: "né en 1934", phrase: "Il est aussi *vigneron*, dans l’Aude." },
+  { image: "stars/kate-bush.png", nom: "Kate Bush", role: "Chanteuse", dates: "née en 1958", phrase: "En *2022*, « Running Up That Hill » est redevenue un tube, 37 ans après sa sortie." },
+  { image: "stars/alain-delon.png", nom: "Alain Delon", role: "Acteur", dates: "1935 – 2024", phrase: "En *1967*, il est « Le Samouraï » de Jean-Pierre Melville." },
+  { image: "stars/stevie-wonder.png", nom: "Stevie Wonder", role: "Chanteur et musicien", dates: "né en 1950", phrase: "Il a eu son premier numéro 1 américain à *13 ans*." },
+  { image: "stars/ennio-morricone.png", nom: "Ennio Morricone", role: "Compositeur", dates: "1928 – 2020", phrase: "Dans ses musiques de western, on entend *siffler* et claquer des fouets." },
+  { image: "stars/celine-dion.png", nom: "Céline Dion", role: "Chanteuse", dates: "née en 1968", phrase: "En *1988*, elle gagne l’Eurovision… pour la Suisse !" },
+  { image: "stars/meryl-streep.png", nom: "Meryl Streep", role: "Actrice", dates: "née en 1949", phrase: "Personne n’a été nommé *plus souvent* qu’elle aux Oscars, côté acteurs." },
+  { image: "stars/sting.png", nom: "Sting", role: "Chanteur de The Police", dates: "né en 1951", phrase: "Avant The Police, il était *instituteur*." },
+  { image: "stars/carrie-fisher.png", nom: "Carrie Fisher", role: "Actrice et autrice", dates: "1956 – 2016", phrase: "La princesse Leia corrigeait aussi des *scénarios* pour Hollywood." },
+  { image: "stars/sade.png", nom: "Sade", role: "Chanteuse", dates: "née en 1959", phrase: "Avant de chanter, elle étudiait la *mode* à Londres." },
+  { image: "stars/robin-williams.png", nom: "Robin Williams", role: "Acteur", dates: "1951 – 2014", phrase: "Pour le Génie d’« Aladdin », il a *improvisé* énormément de répliques." },
+  { image: "stars/daniel-balavoine.png", nom: "Daniel Balavoine", role: "Chanteur", dates: "1952 – 1986", phrase: "Il a chanté le rôle de *Johnny Rockfort* dans « Starmania »." },
+  { image: "stars/jean-michel-jarre.png", nom: "Jean-Michel Jarre", role: "Musicien électronique", dates: "né en 1948", phrase: "En *1979*, il réunit un million de personnes place de la Concorde." },
+  { image: "stars/olivia-newton-john.png", nom: "Olivia Newton-John", role: "Chanteuse et actrice", dates: "1948 – 2022", phrase: "Pour la fin de « Grease », on l’a *cousue* dans son pantalon noir." },
+  { image: "stars/prince.png", nom: "Prince", role: "Chanteur et musicien", dates: "1958 – 2016", phrase: "Sur son premier album, il joue *tous les instruments*." },
+  { image: "stars/mylene-farmer.png", nom: "Mylène Farmer", role: "Chanteuse", dates: "née en 1961", phrase: "Elle est née près de *Montréal*, au Québec." },
+  { image: "stars/bruce-springsteen.png", nom: "Bruce Springsteen", role: "Chanteur", dates: "né en 1949", phrase: "« Born in the U.S.A. » raconte le retour difficile d’un *soldat du Vietnam*." },
+  { image: "stars/cyndi-lauper.png", nom: "Cyndi Lauper", role: "Chanteuse", dates: "née en 1953", phrase: "« Girls Just Want to Have Fun » a d’abord été écrite et chantée par *un homme*." }
+];
 // « La star du jour » : une personnalité par jour, dans l'ordre de CONFIG.stars (portraits fournis par la famille, gardés sur le NAS)
 function starDuJour(now) {
-  var l = CONFIG.stars || [];
-  if (!l.length) return null;
+  var l = STARS.slice(0), c = CONFIG.stars || [], i, j, k, m, f;
+  for (i = 0; i < c.length; i++) {   // une fiche de config.js complète ou remplace celle du même nom
+    for (j = 0; j < l.length; j++) if (l[j].nom === c[i].nom) break;
+    m = {}; f = l[j] || {}; for (k in f) m[k] = f[k]; for (k in c[i]) m[k] = c[i][k];
+    l[j] = m;
+  }
   var jour = Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000);
   return l[jour % l.length];
 }
 function sceneStar(now) {
   var t = starDuJour(now); if (!t) return "";
-  var m = String(t.nom || "").split(" "), long = 0, i;
+  var m = String(t.nom || "").split(" "), long = 0, i, im = encodeURI(t.image || "").replace(/'/g, "%27");
   for (i = 0; i < m.length; i++) long = Math.max(long, m[i].length);
-  return '<div class="dp-scene dp-star"><div class="st-img" style="background-image:url(\'' + encodeURI(t.image || "").replace(/'/g, "%27") + '\')"></div><div class="st-txt"><div class="st-tag">La star du jour</div>' +
-    '<h1 style="font-size:' + (long > 9 ? (110 / long).toFixed(1) : "12") + 'vh">' + echap(t.nom || "") + "</h1>" +
+  return '<div class="dp-scene dp-star"><div class="st-img" style="background-image:url(\'' + im + '\'),url(\'https://raw.githubusercontent.com/tieumsuno-ai/mixapp/main/ecran-maison/' + im + '\')"></div><div class="st-txt"><div class="st-tag">La star du jour</div>' +
+    '<h1 style="font-size:' + Math.min(12, 108 / long, m.length > 2 ? 10.5 : 12).toFixed(1) + 'vh">' + echap(t.nom || "") + "</h1>" +
     (t.role ? '<div class="st-role">' + echap(t.role) + "</div>" : "") + (t.dates ? '<div class="st-dates">' + echap(t.dates) + "</div>" : "") +
     (t.phrase ? "<p>" + echap(t.phrase).replace(/\*([^*]+)\*/g, "<b>$1</b>") + "</p>" : "") + "</div></div>";
 }
