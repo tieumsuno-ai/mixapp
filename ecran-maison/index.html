@@ -3378,7 +3378,8 @@ function starDuJour(now) {
     l[j] = m;
   }
   var jour = Math.round(new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime() / 86400000);
-  return l[jour % l.length];
+  jour -= 20809;   // jour 0 : 22 décembre 2026 (on peut ajouter des stars à la fin sans décaler les autres)
+  return l[((jour % l.length) + l.length) % l.length];
 }
 function sceneStar(now) {
   var t = starDuJour(now); if (!t) return "";
