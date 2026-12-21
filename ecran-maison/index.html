@@ -1410,6 +1410,36 @@
   .mo-drs { display: -webkit-box; display: -webkit-flex; display: flex; }
   .mo-dr { -webkit-appearance: none; border: 0; padding: 0; width: 15.4vw; height: 11.55vw; margin-right: 1.4vw; border-radius: 1.6vh; background-color: #222; background-size: cover; background-position: center; }
   .mo-dr { box-shadow: 0 0 0 0.3vh #555; } .mo-dr.ok { box-shadow: 0 0 0 0.8vh #c6ff3d; } .mo-dr.non { opacity: 0.2; }
+  /* Foot et cantine en grand (même style que « La star du jour ») */
+  .fo-ecu { position: absolute; width: 37vh; height: 37vh; border-radius: 50%; background: #fff; text-align: center; }
+  .fo-ecu.un { left: 3vh; top: 7vh; } .fo-ecu.deux { right: 3vh; bottom: 7vh; }
+  .fo-ecu .ecu { width: 27vh; height: 27vh; margin: 5vh 0 0; background: none; box-shadow: none; border-radius: 0; } .fo-ecu .ecu img { width: 100%; height: 100%; margin: 0; }
+  .fo-vs { position: absolute; left: 50%; top: 50%; width: 15vh; height: 15vh; line-height: 15vh; margin: -7.5vh 0 0 -7.5vh; border-radius: 50%; background: #c6ff3d; color: #000; font-size: 6.4vh; font-weight: 800; text-align: center; }
+  .dp-foot h1 { color: #c6ff3d; white-space: nowrap; }
+  .fo-noms { font-weight: 800; line-height: 1.04; margin-top: 2vh; letter-spacing: -0.02em; white-space: nowrap; }
+  .fo-quand { font-size: 4.6vh; font-weight: 300; margin-top: 1.8vh; white-space: nowrap; } .fo-comp { font-size: 3.8vh; font-weight: 800; color: #a98bff; }
+  .fo-suite > div { font-size: 3.7vh; font-weight: 300; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fo-suite > .du-tag { font-size: 2.7vh; font-weight: 800; }
+  .fo-suite span { display: inline-block; width: 11.5vw; color: #c6ff3d; font-weight: 800; }
+  .fo-bts { margin-top: 2vh; white-space: nowrap; }
+  .fo-bt { -webkit-appearance: none; border: 0; background: #222; color: #fff; border-radius: 2.4vh; height: 8.4vh; padding: 0 1.8vw; margin: 0 0.8vw 0 0; font-size: 3.6vh; font-weight: 800; }
+  .fo-bt.on { background: #a98bff; color: #000; } .fo-bt.vert { background: #c6ff3d; color: #000; }
+  .fo-live { color: #c6ff3d; }
+  .dp-scene.fo-table { background: #000 !important; padding: 3vh 4vw !important; display: block; }
+  .fo-th { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .fo-table table { width: 100%; border-collapse: collapse; margin-top: 1vh; } .fo-table td { padding: 0 1vw; text-align: right; font-weight: 300; white-space: nowrap; }
+  .fo-table td.r { text-align: center; color: #a98bff; font-weight: 800; width: 5vw; } .fo-table td.e { text-align: left; font-weight: 800; } .fo-table td.pts { font-weight: 800; color: #c6ff3d; }
+  .fo-table .tt td { font-size: 2.6vh; line-height: 4vh; color: #a98bff; font-weight: 800; } .fo-table tr.nous td { background: #c6ff3d; color: #000; font-weight: 800; }
+  .ca-miam { position: absolute; left: 50%; margin-left: -14vh; width: 28vh; bottom: 12vh; height: 9vh; line-height: 9vh; border-radius: 5vh; background: #c6ff3d; color: #000; font-size: 5vh; font-weight: 800; text-align: center; }
+  .dp-cantine h1 { color: #c6ff3d; line-height: 1.04; } .ca-sp { font-size: 3vh; font-weight: 300; margin-top: 0.8vh; }
+  .ca-ls { margin-top: 2.6vh; }
+  .ca-l { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-bottom: 1.5vh; }
+  .ca-l .ic { width: 9vh; height: 9vh; line-height: 9vh; -webkit-flex-shrink: 0; flex-shrink: 0; text-align: center; font-size: 5.6vh; border-radius: 2vh; background: #1a1a1a; margin-right: 1.4vw; }
+  .ca-l .tx { min-width: 0; line-height: 1.12; font-weight: 300; } .ca-l small { display: block; font-size: 2.3vh; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #a98bff; }
+  .ca-ls.serre { margin-top: 1.4vh; } .serre .ca-l { margin-bottom: 0.8vh; } .serre .ca-l .ic { width: 7vh; height: 7vh; line-height: 7vh; font-size: 4.4vh; } .serre .ca-l .tx > div { font-size: 3.5vh !important; } .serre .ca-l .tx > .sp { font-size: 2.3vh !important; }
+  .ca-l .sp { font-size: 2.6vh; opacity: 0.75; }
+  .fo-tuile { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; }
+  .fo-tuile .mi { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; text-align: center; } .fo-tuile .ecu.xl { width: 9.4vh; height: 9.4vh; margin: 0; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .fo-tuile .compte { display: block; line-height: 1; } .fo-tuile .nm { font-weight: 800; margin-top: 0.3vh; line-height: 1.15; white-space: nowrap; } .fo-tuile .qd { font-size: 2.4vh; line-height: 1.2; font-weight: 300; margin-top: 0.2vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>
@@ -2580,10 +2610,9 @@ function diapoFoot(eq, f, now, enDirect) {
       lignesButs(footDirect.buts) + '<div class="ligne">' + echap(p.cNom || "") + "</div>";
   } else if (p) {
     // seulement le prochain match (les anciens résultats ne sont plus affichés), avec un compte à rebours bien visible
-    h += '<div class="haut">' + ecusson(eq.logo, "grand") + '<div class="etiquette">' + titre + "</div></div>" +
-      '<div class="score">' + affiche(p) + "</div>" +
-      '<div class="ligne prochain"><b class="compte">' + compteMatch(p.date, now, p.sansHeure) + "</b> " + quandMatch(p.date, now, p.sansHeure) +
-      ' <span class="eux">· ' + echap(p.cCourt || p.cNom || "") + "</span></div>";
+    var cm = compteMatch(p.date, now, p.sansHeure), nm = (nomM(p.dom) + " – " + nomM(p.ext)).replace("Paris Saint-Germain", "PSG");
+    h += '<div class="fo-tuile">' + ecusson(p.ldom, "xl") + '<div class="mi"><b class="compte" style="font-size:' + tailleTexte(cm, 6.8, 54) + '">' + cm + '</b><div class="nm" style="font-size:' + tailleTexte(nm, 3.6, 78) + '">' + echap(nm) + "</div>" +
+      '<div class="qd">' + quandMatch(p.date, now, p.sansHeure) + " · " + echap(p.cCourt || p.cNom || "") + "</div></div>" + ecusson(p.lext, "xl") + "</div>";
   }
   return h;
 }
@@ -3576,7 +3605,7 @@ function allerA(n, sansAnim) {
 // pages Agenda, Foot et Cantine : même principe, le contenu grossit jusqu'à remplir ses cases
 function remplirPage(n) {
   if (!estFlat()) return;
-  var id = n === 0 ? "page-agenda" : n === 5 ? "page-foot" : n === 6 ? "page-cantine" : "";
+  var id = n === 0 ? "page-agenda" : "";
   var e = id && el(id);
   if (!e || !e.clientHeight) return;
   var cle = e.textContent.length + ":" + e.textContent.slice(0, 80);
@@ -3753,43 +3782,41 @@ function rendreMaisonPage() {
 
 /* --- page PSG --- */
 var footPage = null;
-function choisirFootPage(cle) { footPage = cle; rendreFoot(); }
+var footVue = "match";   // "match" ou "table" (classement)
+function choisirFootPage(cle, vue) { if (cle) footPage = cle; footVue = vue || "match"; rendreFoot(); }
+function tailleTexte(t, max, k) { return Math.min(max, k / Math.max(1, String(t).length)).toFixed(1) + "vh"; }
+function dateMatchLongue(m) { return JOURS[m.date.getDay()] + " " + m.date.getDate() + (m.date.getDate() === 1 ? "er " : " ") + MOIS[m.date.getMonth()] + (m.sansHeure ? "" : " · " + hm(m.date)); }
 function rendreFoot() {
-  var z = el("page-foot"), l = equipesFoot(), i, sel = null;
-  if (!l.length) { z.innerHTML = "<h2>Football</h2>"; return; }
+  var z = el("page-foot"), now = new Date(), l = equipesFoot(), i, sel = null;
+  if (!l.length) { z.innerHTML = '<div class="annexe"><h2>Football<span>pas de match programmé pour le moment</span></h2></div>'; return; }
   for (i = 0; i < l.length; i++) if (l[i].eq.cle === footPage) sel = l[i];
   if (!sel) { sel = l[0]; footPage = sel.eq.cle; }
-  var eq = sel.eq, f = sel.f, nomM = eq.fff ? function (n) { return n; } : nomEquipe;
-  var onglets = "";
-  for (i = 0; i < l.length; i++)
-    onglets += '<span class="f-onglet' + (l[i] === sel ? " on" : "") + '" onclick="choisirFootPage(\'' + l[i].eq.cle + '\')">' + ecusson(l[i].eq.logo) + echap(l[i].eq.court) + "</span>";
-  var nomTable = f.nomTable || eq.nomTable || "", cl = f.classement;
-  var sous = cl && cl.rang ? (cl.rang === 1 ? (eq.cle === "fra" ? "1re" : "1er") : cl.rang + "e") + (nomTable ? " · " + echap(nomTable) : "") + " · " + cl.points + " pts" : "";
-  var t = "";
-  if (f.table) for (i = 0; i < f.table.length; i++) {
-    var r = f.table[i];
-    t += '<tr' + (r.nous ? ' class="nous"' : "") + '><td class="r">' + r.rang + '</td><td class="e">' + echap(r.nom) + "</td><td>" + r.j + "</td><td>" + r.g + "</td><td>" + r.n + "</td><td>" + r.p +
-      "</td><td>" + (r.diff > 0 ? "+" : "") + r.diff + '</td><td class="pts">' + r.pts + "</td></tr>";
+  var eq = sel.eq, f = sel.f, cl = f.classement, nomM = eq.fff ? function (n) { return n; } : nomEquipe, onglets = "", k;
+  if (l.length > 1) for (i = 0; i < l.length; i++)
+    onglets += '<button class="fo-bt' + (l[i] === sel ? " on" : "") + '" onclick="choisirFootPage(\'' + l[i].eq.cle + '\')">' + echap(l[i].eq.court) + "</button>";
+  if (footVue === "table" && f.table && f.table.length) {   // classement en plein écran
+    var t = "", nb = f.table.length, h = Math.min(14, 77 / nb), nomT = f.etiqTable || f.nomTable || eq.nomTable || "";
+    for (i = 0; i < nb; i++) { var q = f.table[i];
+      t += "<tr" + (q.nous ? ' class="nous"' : "") + '><td class="r">' + q.rang + '</td><td class="e">' + echap(q.nom) + "</td><td>" + q.j + "</td><td>" + (q.diff > 0 ? "+" : "") + q.diff + '</td><td class="pts">' + q.pts + "</td></tr>"; }
+    z.innerHTML = '<div class="dp-scene fo-table"><div class="fo-th"><span class="du-tag">Classement' + (nomT ? " · " + echap(nomT) : "") + '</span><button class="fo-bt vert" onclick="choisirFootPage(null)">⬅ Le match</button></div>' +
+      '<table style="font-size:' + (h * 0.62).toFixed(2) + "vh;line-height:" + h.toFixed(2) + 'vh"><tr class="tt"><td></td><td></td><td>joués</td><td>diff.</td><td>points</td></tr>' + t + "</table></div>";
+    return;
   }
-  var table = t ? '<div class="carte f-table"><div class="etiquette">Classement' + (f.etiqTable || nomTable ? " · " + echap(f.etiqTable || nomTable) : "") + '</div><table><tr><th></th><th class="e"></th><th>J</th><th>G</th><th>N</th><th>P</th><th>+/-</th><th>Pts</th></tr>' + t + "</table></div>" : "";
-  function ligne(m, fini) {
-    var d = m.date, q = JOURS[d.getDay()].substr(0, 3) + ". " + d.getDate() + " " + MOISCOURT[d.getMonth()] + (fini || m.sansHeure ? "" : " " + hm(d));
-    var res = "";
-    if (fini) {
-      var n2 = m.nousDom ? m.sd : m.se, e2 = m.nousDom ? m.se : m.sd;
-      if (n2 === e2 && m.tab) { n2 = m.nousDom ? m.tab[0] : m.tab[1]; e2 = m.nousDom ? m.tab[1] : m.tab[0]; }
-      var x = n2 > e2 ? "V" : n2 < e2 ? "D" : "N";
-      res = '<span class="res ' + x + '">' + x + "</span>";
-    }
-    return '<div class="f-ligne"><span class="d">' + q + '</span><span class="m">' + ecusson(m.ldom) + echap(nomM(m.dom)) + (fini ? " <b>" + m.sd + " – " + m.se + "</b> " : " – ") +
-      echap(nomM(m.ext)) + ecusson(m.lext, "droite") + '<span class="c">' + echap(m.cCourt || COMPET_COURT[m.compet] || "") + "</span></span>" + res + "</div>";
-  }
-  var a = "", b = "", k, max = t ? 5 : 6;
-  if (f.passes) for (k = 0; k < f.passes.length && k < max; k++) a += ligne(f.passes[k], true);
-  if (f.avenir) for (k = 0; k < f.avenir.length && k < max; k++) b += ligne(f.avenir[k], false);
-  z.innerHTML = '<div class="f-tete">' + onglets + '<span class="sous">' + sous + "</span></div>" +
-    '<div class="f">' + table + '<div class="f-cote"><div class="carte"><div class="etiquette">Derniers résultats</div>' + (a || '<div class="f-vide">Aucun match récent</div>') +
-    '</div><div class="carte"><div class="etiquette">Prochains matchs</div>' + (b || '<div class="f-vide">Pas encore programmé</div>') + "</div></div></div>";
+  var dir = footDirect && footDirect.etat === "in" && footDirect.cle === eq.cle, m = f.prochain || (f.avenir && f.avenir[0]);
+  if (!m) { z.innerHTML = '<div class="annexe"><h2>' + echap(eq.court) + "<span>pas de match programmé</span></h2></div>"; return; }
+  var gros = dir ? (footDirect.sd === null || footDirect.sd === undefined ? "– : –" : footDirect.sd + " – " + footDirect.se) : compteMatch(m.date, now, m.sansHeure);
+  var dom = nomM(m.dom), ext = nomM(m.ext), suite = "", vus = 0;
+  function court(n) { n = nomM(n); return n === "Paris Saint-Germain" ? "PSG" : n; }
+  if (f.avenir) for (k = 0; k < f.avenir.length && vus < 3; k++) { var a = f.avenir[k];
+    if (a.date.getTime() <= m.date.getTime()) continue;
+    vus++; suite += "<div><span>" + a.date.getDate() + " " + MOISCOURT[a.date.getMonth()] + "</span>" + echap(court(a.dom)) + " – " + echap(court(a.ext)) + "</div>"; }
+  z.innerHTML = '<div class="dp-scene dp-duo dp-foot"><div class="du-img">' + fondFacettes(l.indexOf(sel) === 0 ? 5 : l.indexOf(sel)).replace(/<circle[^>]*>/, "") +
+    '<div class="fo-ecu un">' + ecusson(m.ldom) + '</div><div class="fo-vs">VS</div><div class="fo-ecu deux">' + ecusson(m.lext) + "</div></div>" +
+    '<div class="du-txt"><div class="du-tag">' + (dir ? '<span class="fo-live">● En direct · ' + echap(footDirect.detail || footDirect.minute || "") + "</span>" : "Prochain match · " + echap(eq.court)) + "</div>" +
+    '<h1 style="font-size:' + tailleTexte(gros, 21, 108) + '">' + gros + '</h1><div class="fo-noms" style="font-size:' + tailleTexte(dom.length > ext.length ? dom : ext, 9, 118) + '">' + echap(dom) + "<br>" + echap(ext) + "</div>" +
+    '<div class="fo-quand">' + dateMatchLongue(m) + '</div><div class="fo-comp">' + echap(m.cNom || m.cCourt || COMPET_COURT[m.compet] || "") + "</div>" +
+    '<div class="du-bas">' + (suite ? '<div class="fo-suite"><div class="du-tag">Ensuite</div>' + suite + "</div>" : "") +
+    (onglets || (f.table && f.table.length) ? '<div class="fo-bts">' + (f.table && f.table.length ? '<button class="fo-bt vert" onclick="choisirFootPage(null, \'table\')">' + (cl && cl.rang ? (cl.rang === 1 ? (eq.cle === "fra" ? "1re" : "1er") : cl.rang + "e") + " · " + cl.points + " pts" : "Classement") + "</button>" : "") + onglets + "</div>" : "") + "</div></div></div>";
 }
 
 /* --- page Cantine (cantine.json, écrit par le relais à partir des PDF du dossier Web/cantine) --- */
@@ -3826,26 +3853,38 @@ function platCantine(r, t, cl, sp) {
     (sp ? '<div class="sp">Sans porc : ' + echap(platLisible(sp)) + "</div>" : "") + "</div></div>";
 }
 function cleJour(d) { return d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()); }
-function rendreCantine() {
-  var z = el("page-cantine"), now = new Date(), j = now.getDay();
-  // semaine affichée : celle en cours ; le week-end (et le vendredi après 14 h), la suivante
-  var lundi = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((j + 6) % 7));
-  if (j === 6 || j === 0 || (j === 5 && now.getHours() >= 14)) lundi = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + 7);
-  var h = "", nb = 0;
-  for (var k = 0; k < 5; k++) {
-    var d = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + k), m = etatCantine && etatCantine[cleJour(d)];
-    if (!m) continue;
-    nb++;
-    var auj = cleJour(d) === cleJour(now);
-    var miamJour = MIAM.test([m.entree, m.plat, m.garniture, m.laitier, m.dessert].join(" "));
-    h += '<div class="carte c-jour' + (auj ? " auj" : "") + '"><div class="etiquette">' + (auj ? "🍽️ Aujourd'hui" : JOURS[d.getDay()] + " " + d.getDate()) +
-      (miamJour ? ' <span class="c-etoile">⭐</span>' : "") + "</div>" +
-      platCantine("Entrée", m.entree, "", m.entree_sansporc) + platCantine("Plat", m.plat, "principal", m.plat_sansporc) +
-      platCantine("Accompagnement", m.garniture) + platCantine("Laitage", m.laitier) + platCantine("Dessert", m.dessert) + "</div>";
+var cantineJour = null;   // jour choisi en touchant un bouton (sinon : le prochain repas)
+function repasCantine(now) {   // les repas à venir (celui du jour jusqu'à 14 h), dix jours au plus
+  var l = [], k, d, m;
+  for (k = now.getHours() >= 14 ? 1 : 0; k < 11 && l.length < 5; k++) {
+    d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k); m = etatCantine && etatCantine[cleJour(d)];
+    if (m) l.push({ d: d, m: m, dans: k });
   }
-  var ven = new Date(lundi.getFullYear(), lundi.getMonth(), lundi.getDate() + 4);
-  z.innerHTML = "<h2>Cantine<span>semaine du " + lundi.getDate() + " " + MOISCOURT[lundi.getMonth()] + " au " + ven.getDate() + " " + MOISCOURT[ven.getMonth()] + "</span></h2>" +
-    (nb ? '<div class="c-grille">' + h + "</div>" : '<div class="c-vide">' + (etatCantine ? "Pas de menu pour cette semaine (vacances ?)." : "Aucun menu : déposez le PDF du mois dans le dossier Web/cantine du NAS.") + "</div>");
+  return l;
+}
+function choisirCantine(cle) { cantineJour = cle; rendreCantine(); }
+function rendreCantine() {
+  var z = el("page-cantine"), now = new Date(), l = repasCantine(now), i, sel = null;
+  if (!l.length) {
+    z.innerHTML = '<div class="dp-scene dp-duo dp-cantine"><div class="du-img">' + fondFacettes(6) + '<span class="an-dessin">🏖️</span></div><div class="du-txt"><div class="du-tag">Cantine</div><h1 style="font-size:11vh">Pas de cantine</h1><p class="mo-ph">' +
+      (etatCantine ? "Aucun menu pour les prochains jours. Vacances ?" : "Déposez le PDF du mois dans le dossier Web/cantine du NAS.") + "</p></div></div>";
+    return;
+  }
+  for (i = 0; i < l.length; i++) if (cleJour(l[i].d) === cantineJour) sel = l[i];
+  if (!sel) { sel = l[0]; cantineJour = null; }
+  var m = sel.m, plat = platLisible(m.plat || m.garniture || ""), miam = MIAM.test(plat), h = "", bt = "", R = [["Entrée", m.entree, m.entree_sansporc], ["Avec", m.plat ? m.garniture : "", null], ["Laitage", m.laitier, null], ["Dessert", m.dessert, null]];
+  for (i = 0; i < R.length; i++) if (R[i][1] && !/^plat complet$/i.test(R[i][1])) {
+    var t = platLisible(R[i][1]), lg = t.length;
+    h += '<div class="ca-l"><span class="ic">' + pictoPlat(t) + '</span><div class="tx"><small>' + R[i][0] + (MIAM.test(t) ? " 😋" : "") + '</small><div style="font-size:' + (lg > 46 ? 3.8 : lg > 26 ? 4.4 : 5.6) + 'vh">' + echap(t) + "</div>" +
+      (R[i][2] ? '<div class="sp">sans porc : ' + echap(platLisible(R[i][2])) + "</div>" : "") + "</div></div>";
+  }
+  for (i = 0; l.length > 1 && i < l.length; i++) bt += '<button class="fo-bt' + (l[i] === sel ? " on" : "") + '" onclick="choisirCantine(\'' + cleJour(l[i].d) + '\')">' + JOURS[l[i].d.getDay()].substr(0, 3) + (MIAM.test([l[i].m.entree, l[i].m.plat, l[i].m.garniture, l[i].m.dessert].join(" ")) ? " ⭐" : "") + "</button>";
+  var mots = plat.split(/[ -]/), lm = 1; for (i = 0; i < mots.length; i++) lm = Math.max(lm, mots[i].length);
+  z.innerHTML = '<div class="dp-scene dp-duo dp-cantine"><div class="du-img">' + fondFacettes([2, 4, 6, 3, 0][sel.d.getDay() % 5]) + '<span class="an-dessin">' + pictoPlat(plat) + "</span>" + (miam ? '<span class="ca-miam">Miam !</span>' : "") + '</div><div class="du-txt"><div class="du-tag">Cantine · ' +
+    (sel.dans === 0 ? "aujourd'hui" : sel.dans === 1 ? "demain" : JOURS[sel.d.getDay()] + " " + sel.d.getDate()) + '</div><h1 style="font-size:' + Math.min(plat.length > 44 ? 6 : plat.length > 28 ? 7 : plat.length > 16 ? 8.4 : 10.5, 112 / lm).toFixed(1) + 'vh">' + echap(plat) + "</h1>" +
+    (m.plat_sansporc ? '<div class="ca-sp">sans porc : ' + echap(platLisible(m.plat_sansporc)) + "</div>" : "") + '<div class="ca-ls">' + h + "</div>" + (bt ? '<div class="du-bas"><div class="fo-bts">' + bt + "</div></div>" : "") + "</div></div>";
+  var bl = z.querySelector(".ca-ls"), bb = z.querySelector(".du-bas"), lim = bb ? bb.getBoundingClientRect().top : window.innerHeight * 0.95;
+  if (bl.getBoundingClientRect().bottom > lim) bl.className += " serre";   // menu très long : on resserre
 }
 function cantineDemo() {
   var now = new Date(), j = now.getDay(), l = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((j + 6) % 7)), r = {};
@@ -4580,6 +4619,8 @@ function sceneDispo(nom) {
   if (nom === "ecoute") return enLecture(sonosGroupe) && typeEcoute(sonosGroupe) !== "";
   if (nom === "enigme") return !!CONFIG.enigme && enCreneau(now) >= 0;
   if (nom === "star") return !!starDuJour(now);
+  if (nom === "foot") return equipesFoot().length > 0;
+  if (nom === "cantine") return repasCantine(now).length > 0;
   return true;
 }
 function etListe(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " et " + l[l.length - 1]; }
@@ -5168,6 +5209,12 @@ function montrerScene(nom) {
   }
   z.className = "";
   document.body.className = document.body.className.replace(/\s*diaporama/g, "");
+  if (nom === "cantine") cantineJour = null;
+  if (nom === "foot") {   // à chaque passage du carrousel : l'équipe suivante
+    var lf = equipesFoot(), kf, nf = 0; footVue = "match";
+    for (kf = 0; kf < lf.length; kf++) if (lf[kf].eq.cle === footPage) nf = (kf + 1) % lf.length;
+    if (lf.length) footPage = lf[nf].eq.cle;
+  }
   allerA(DIAPO_PAGES[nom] !== undefined ? DIAPO_PAGES[nom] : PAGE_ACCUEIL);
 }
 function arreterDiaporama() {
