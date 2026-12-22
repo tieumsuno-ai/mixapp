@@ -1507,6 +1507,87 @@
   body.flat .ac #sonos .vol button { margin: 0; }
   .ac #sonos .vol .hp { display: none; }
   .ac #sonos .vol span { font-size: 4.7vh; font-weight: 800; min-width: 9vh; }
+  #page-maison, #page-agenda, #page-meteo { position: relative; padding: 0; }
+  /* ===== Maison, Agenda, Prévisions : même style que l'accueil, lisibles à 3 m ===== */
+  .nv { position: absolute; left: 3.5vw; right: 3.5vw; top: 0; bottom: 0; }
+  .nv .lab { font-size: 2.9vh; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a98bff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nv .aj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Maison */
+  .ms-col { position: absolute; top: 5vh; }
+  .ms-col.l { left: 0; width: 41vw; } .ms-col.v { right: 0; width: 48.5vw; }
+  .ms-l { float: left; width: 47.6%; height: 10.6em; margin: 0 2.4% 0.9em 0; box-sizing: border-box; padding: 1.1em 1.1em 0; border-radius: 1.3em; background: #1a1a1a; color: #fff; }
+  .ms-l svg { display: block; width: 3.6em; height: 3.6em; margin: 0 0 0.4em -0.3em; }
+  .ms-l svg * { stroke: currentColor; }
+  .ms-l .n { font-weight: 800; line-height: 1.15; } .ms-l .e { font-size: 1.75em; font-weight: 300; line-height: 1.2; }
+  .ms-l.on { background: #c6ff3d; color: #000; } .ms-l.on svg * { fill: #000; stroke: #000; } .ms-l.on .e { font-weight: 400; }
+  .ms-v { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; height: 6.6em; border-top: 2px solid #242424; }
+  .ms-v .t { -webkit-flex: 1; flex: 1; min-width: 0; padding-right: 0.8em; } .ms-v .n { font-weight: 800; line-height: 1.15; } .ms-v .e { font-size: 1.75em; font-weight: 300; line-height: 1.2; color: #cfcfcf; }
+  .nv button { -webkit-appearance: none; appearance: none; border: 0; padding: 0; outline: none; border-radius: 50%; background: #2a2a2a; color: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  .nv button svg { display: block; width: 46%; height: 46%; margin: 0 auto; fill: currentColor; }
+  .nv button:active { background: #a98bff; }
+  .ms-v button { width: 4.5em; height: 4.5em; margin-left: 0.7em; font-size: inherit; }
+  .ms-vide { font-size: 4vh; font-weight: 300; margin-top: 3vh; line-height: 1.3; }
+  .ms-mus { position: absolute; left: 0; right: 0; bottom: 5vh; height: 17vh; border-radius: 26px; background: #141414; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 0 2vw; box-sizing: border-box; }
+  .ms-mus .po { width: 12.4vh; height: 12.4vh; border-radius: 14px; background: #2a2a2a center / cover no-repeat; margin-right: 1.8vw; -webkit-flex-shrink: 0; flex-shrink: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+  .ms-mus .po svg { width: 50%; height: 50%; fill: #c6ff3d; }
+  .ms-mus .t { -webkit-flex: 1; flex: 1; min-width: 0; } .ms-mus .n { font-weight: 800; line-height: 1.2; } .ms-mus .e { font-size: 3.2vh; font-weight: 300; line-height: 1.3; }
+  .ms-mus button { width: 8.4vh; height: 8.4vh; margin-left: 0.9vw; } .ms-mus button.go { background: #c6ff3d; color: #000; } .ms-mus button.sep { margin-left: 2.6vw; }
+  .ms-mus b { font-size: 4.4vh; font-weight: 800; width: 8vh; margin-left: 0.9vw; text-align: center; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  /* Agenda */
+  .ag-g { position: absolute; left: 0; top: 0; bottom: 0; width: 33vw; }
+  .ag-g .lab { position: absolute; top: 6vh; left: 0; right: 0; }
+  .ag-n { position: absolute; left: -0.6vw; top: 12vh; font-size: 38vh; line-height: 0.84; font-weight: 800; letter-spacing: -0.05em; }
+  .ag-j { position: absolute; left: 0; right: 0; top: 47vh; font-size: 7.4vh; line-height: 1.08; font-weight: 800; } .ag-j span { display: block; font-size: 6.2vh; font-weight: 300; }
+  .ag-va { position: absolute; left: 0; right: 0; top: 64vh; font-size: 3.7vh; line-height: 1.2; font-weight: 800; color: #c6ff3d; }
+  .ag-s { position: absolute; left: 0; bottom: 6.5vh; right: 0; display: -webkit-flex; display: flex; }
+  .ag-s div { -webkit-flex: 1; flex: 1; text-align: center; font-size: 3vh; font-weight: 300; line-height: 1.3; } .ag-s div b { display: block; font-weight: 800; font-size: 3.5vh; }
+  .ag-s div i { display: block; width: 1.5vh; height: 1.5vh; border-radius: 50%; margin: 0.8vh auto 0; background: #242424; } .ag-s div.oc i { background: #c6ff3d; } .ag-s div.au { color: #a98bff; }
+  .ag-l { position: absolute; left: 38.4vw; right: 0; top: 4vh; bottom: 5.5vh; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .ag-e { -webkit-flex: 1; flex: 1; min-height: 0; max-height: 19vh; border-top: 2px solid #242424; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; } .ag-e:first-child { border-top: 0; }
+  .ag-e .h { width: 13.4vw; font-weight: 800; font-size: 5vh; color: #c6ff3d; -webkit-flex-shrink: 0; flex-shrink: 0; white-space: nowrap; } .ag-e .h.jr { font-size: 3.4vh; }
+  .ag-e .t { -webkit-flex: 1; flex: 1; min-width: 0; } .ag-e .n { font-weight: 800; line-height: 1.15; } .ag-e .e { font-size: 3.6vh; font-weight: 300; color: #cfcfcf; line-height: 1.25; } .ag-e .e b { color: #a98bff; font-weight: 800; }
+  .ag-plus { -webkit-flex: none; flex: none; height: 8vh; line-height: 8vh; border-top: 2px solid #242424; font-size: 3.8vh; font-weight: 800; color: #a98bff; }
+  .ag-rien { font-size: 7vh; font-weight: 800; line-height: 1.1; margin: auto 0; }
+  /* Prévisions */
+  .pm { position: absolute; left: 0; right: 0; } .pm > div { position: absolute; top: 0; text-align: center; white-space: nowrap; }
+  .pm .h { font-size: 3.9vh; font-weight: 300; line-height: 1.2; } .pm svg.i, .pm .i svg { display: block; width: 11.5vh; height: 11.5vh; margin: 0 auto; }
+  .pm .t { font-size: 7.6vh; font-weight: 800; line-height: 1.05; } .pm .t small { font-size: 4.3vh; font-weight: 300; color: #cfcfcf; margin-left: 0.5vw; }
+  .pm .p { font-size: 3.7vh; font-weight: 800; color: #a98bff; line-height: 1.2; height: 4.5vh; }
+  .pm .p svg { width: 2.8vh; height: 2.8vh; margin-right: 0.4vw; vertical-align: -0.3vh; }
+  .pm-c { position: absolute; left: 0; top: 41vh; width: 100%; height: 12vh; }
+  /* Météo du moment : plus de pastilles, tout en grand */
+  body.flat .dp-meteo { padding: 4.5vh 3.5vw 0; }
+  body.flat .dp-meteo .etiquette { font-size: 2.9vh !important; }
+  body.flat .dp-meteo .desc { font-size: 7.6vh; font-weight: 800; margin-top: 0; }
+  body.flat .dp-meteo .desc .alerte { background: none !important; padding: 0; margin-left: 1.4vw; font-size: 5vh; vertical-align: baseline; }
+  body.flat .dp-meteo .pastilles { margin-top: 1vh; }
+  body.flat .dp-meteo .pastilles .pastille { background: none !important; padding: 0; margin: 0 1.6vw; font-size: 4.6vh; }
+  body.flat .dp-meteo .pastilles .pastille.vigi { background: #c6ff3d !important; color: #000 !important; font-weight: 800; padding: 0.4vh 2vw; animation: none; }
+  body.flat .dp-meteo .pluie-h { margin-top: 1.4vh; } body.flat .dp-meteo .pluie-h .txt { font-size: 4.6vh; opacity: 1; }
+  body.flat .dp-meteo .prev { margin-top: 2.6vh; border-top: 2px solid #242424; padding-top: 2vh; }
+  body.flat .dp-meteo .prev > * { margin: 0; -webkit-flex: 1; flex: 1; }
+  body.flat .dp-meteo .jour { background: none !important; padding: 0; -webkit-justify-content: center; justify-content: center; }
+  body.flat .dp-meteo .jour svg { width: 13vh; height: 13vh; }
+  body.flat .dp-meteo .jour .nom { font-size: 4vh; opacity: 1; }
+  body.flat .dp-meteo .jour .pluie { font-size: 3.5vh; font-weight: 800; color: #a98bff !important; opacity: 1; }
+  /* Horloge */
+  body.flat .dp-horloge .s { font-size: 4.3vh; opacity: 1; margin-top: 2.4vh; } body.flat .dp-horloge .s svg { width: 4.4vh; height: 4.4vh; }
+  body.flat .dp-horloge .f, body.flat .dp-horloge .a, body.flat .dp-horloge .a.ajd { background: none !important; padding: 0; margin-top: 3vh; font-size: 5.6vh; font-weight: 300; color: #fff !important; }
+  body.flat .dp-horloge .a.ajd { font-weight: 800; color: #c6ff3d !important; }
+  body.flat .dp-horloge .f svg, body.flat .dp-horloge .a svg { width: 6.4vh; height: 6.4vh; vertical-align: -1.4vh; margin-right: 1.2vw; }
+  body.flat .dp-horloge .f em { font-size: 1em; letter-spacing: 0; text-transform: none; opacity: 1; vertical-align: baseline; margin-right: 0.8vw; }
+  /* En écoute : fond noir, étiquette courte */
+  body.flat .dp-ecoute .ec-voile { background: none; }
+  body.flat .dp-ecoute .ec-quoi { font-size: 3.2vh; } body.flat .dp-ecoute .ec-quoi i { background: #c6ff3d; }
+  /* Webcams */
+  body.flat #page-webcams { background: #000; }
+  body.flat .wc-nom { font-size: 7.4vh; font-weight: 800; } body.flat .wc-infos { font-size: 3.8vh; } body.flat .wc-infos svg { width: 5vh; height: 5vh; vertical-align: -1.3vh; } body.flat .wc-infos em { color: #c6ff3d; }
+  body.flat .wc-v { width: 16.6vw; opacity: 1; } body.flat .wc-v div { height: 12vh; box-shadow: none; opacity: 0.6; } body.flat .wc-v b { font-size: 3vh; font-weight: 300; }
+  body.flat .wc-v.on div { opacity: 1; box-shadow: 0 0 0 4px #c6ff3d; } body.flat .wc-v.on b { font-weight: 800; color: #c6ff3d; } body.flat .wc-vignettes { padding: 1.6vh 0 0 6px; }
+  body.flat .wc-film { background: #c6ff3d; color: #000; font-size: 3vh; font-weight: 800; }
+  body.flat .wc-vide { font-size: 4.4vh; font-weight: 300; opacity: 1; }
+  /* Ce jour-là */
+  body.flat .dp-jour .journee { background: none !important; padding: 0; font-size: 4vh; font-weight: 800; } body.flat .cj-quoi { color: #a98bff; opacity: 1; }
 </style>
 </head>
 <body>
@@ -1817,7 +1898,7 @@ function svgLune(L) {
   }
   return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
     '<circle cx="50" cy="50" r="40" fill="rgba(255,255,255,0.12)"/>' +
-    (L.eclat > 0 ? '<path d="' + p + '" fill="#f3ecd2"/>' : '') + '</svg>';
+    (L.eclat > 0 ? '<path d="' + p + '" fill="#fff"/>' : '') + '</svg>';
 }
 
 /* ---------- Course du soleil ---------- */
@@ -1905,7 +1986,7 @@ function minutesMaintenant(d) { return d.getHours() * 60 + d.getMinutes(); }
 function majEphemeride(d) {   // ligne soleil et lune de la page Météo
   if (!etatSoleil.connu) return;
   var duree = etatSoleil.coucher - etatSoleil.lever, L = infoLune(d), sep = '<span class="sep">·</span>';
-  el("astre").innerHTML = "&#8593; <b>" + heureMin(etatSoleil.lever) + "</b>" + sep + "&#8595; <b>" + heureMin(etatSoleil.coucher) + "</b>" + sep +
+  el("astre").innerHTML = "&#8593; <b>" + heureMin(etatSoleil.lever).replace(/^0/, "") + "</b>" + sep + "&#8595; <b>" + heureMin(etatSoleil.coucher) + "</b>" + sep +
     Math.floor(duree / 60) + "h" + deux(duree % 60) + " de jour" + sep + svgLune(L) + L.nom;
 }
 
@@ -2684,7 +2765,7 @@ function demanderAccueil() { clearTimeout(acMinuteur); acMinuteur = setTimeout(f
 // écrit le texte le plus gros possible sur une ligne, entre deux tailles (en % de la hauteur de l'écran)
 function acAjuste(e, max, min) {
   if (!e || !e.clientWidth) return;
-  for (var t = max; t >= min; t -= 0.2) { e.style.fontSize = t.toFixed(1) + "vh"; if (e.scrollWidth <= e.clientWidth) return; }
+  for (var t = max; t >= min; t -= 0.2) { e.style.fontSize = t.toFixed(1) + "vh"; if (e.scrollWidth <= e.clientWidth) { if (t < max) e.style.fontSize = (t - 0.15).toFixed(2) + "vh"; return; } }
 }
 function acQuand(d, now, journee) {
   var n = joursEntre(now, d);
@@ -3117,7 +3198,7 @@ function afficherMaison() {
       lum += '<div class="carte eq lum' + (e.allume ? " on" : "") + '" onclick="cmdMaison(\'' + e.id + '\',\'basculer\')">' + SVG_AMPOULE(e.allume) +
         '<div class="n">' + echap(e.nom) + '</div><div class="e">' + (e.allume ? (e.niveau && e.niveau < 100 ? "Allumée " + e.niveau + " %" : "Allumée") : "Éteinte") + "</div></div>";
     } else if (e.type === "volet") {
-      var p = e.position, txt = p === undefined || p === null ? "" : p >= 98 ? "Ouvert" : p <= 2 ? "Fermé" : "Ouvert à " + p + " %";
+      var p = e.position, txt = p === undefined || p === null ? "" : p >= 98 ? "Ouvert" : p <= 2 ? "Fermé" : "Ouvert " + p + " %";
       vol += '<div class="carte eq vol"><div class="n">' + echap(e.nom) + '</div><div class="e">' + txt + "</div>" +
         '<div class="jauge"><i style="width:' + (p || 0) + '%"></i></div><div class="bts">' +
         '<button onclick="cmdMaison(\'' + e.id + '\',\'haut\')" aria-label="Monter">' + SVG_HAUT + "</button>" +
@@ -3473,40 +3554,12 @@ function allerA(n, sansAnim) {
   if (n === PAGE_MAISON) chargerMaison();
 }
 // pages Agenda, Foot et Cantine : même principe, le contenu grossit jusqu'à remplir ses cases
-function remplirPage(n) {
-  if (!estFlat()) return;
-  var id = n === 0 ? "page-agenda" : "";
-  var e = id && el(id);
-  if (!e || !e.clientHeight) return;
-  var cle = e.textContent.length + ":" + e.textContent.slice(0, 80);
-  if (e.getAttribute("data-rempli") === cle) return;
-  e.setAttribute("data-rempli", cle);
-  // on grossit le contenu des cases (pas le titre du jour), sans dépasser la case ni le bas de l'écran
-  var cartes = e.querySelectorAll(n === 0 ? ".a-jour" : n === 5 ? ".f-table" : ".c-jour"), enf = [], i, j, c;
-  for (i = 0; i < cartes.length; i++) for (j = 0; j < cartes[i].children.length; j++) {
-    c = cartes[i].children[j];
-    if (!/(^| )etiquette( |$)/.test(c.className)) enf.push(c);
-  }
-  var basEcran = e.getBoundingClientRect().bottom - window.innerHeight * 0.035;
-  function pose(k) { for (var q = 0; q < enf.length; q++) enf[q].style.zoom = k === 1 ? "" : k.toFixed(3); }
-  function tient() {
-    if (e.scrollHeight > e.clientHeight + 1) return false;
-    for (var q = 0; q < cartes.length; q++)
-      if (cartes[q].scrollHeight > cartes[q].clientHeight + 1 || cartes[q].scrollWidth > cartes[q].clientWidth + 1 || cartes[q].getBoundingClientRect().bottom > basEcran) return false;
-    return true;
-  }
-  var bas = 1, haut = 2.6, m;
-  pose(1); if (!tient()) return;
-  for (i = 0; i < 8; i++) { m = (bas + haut) / 2; pose(m); if (tient()) bas = m; else haut = m; }
-  pose(bas * 0.97);
-}
 function rendrePage() {
   var f = RENDUS_PAGES[pageActuelle];
   if (!f) return;
   var anim = CONFIG.animerIcones;
   CONFIG.animerIcones = false;          // icônes fixes sur les pages annexes : plus léger pour l'iPad
   try { f(); } catch (e) {}
-  try { remplirPage(pageActuelle); } catch (e2) {}
   CONFIG.animerIcones = anim;
 }
 setInterval(function () {
@@ -3555,100 +3608,109 @@ document.addEventListener("keydown", function (e) {
 window.addEventListener("resize", function () { allerA(pageActuelle, true); noelCle = ""; });
 
 /* --- page Météo --- */
+/* ---------- Page Prévisions : 24 h en 6 colonnes, puis 5 jours ---------- */
 function rendreMeteo() {
   var m = etatMeteo, z = el("page-meteo");
-  if (!m || !m.hourly) { z.innerHTML = "<h2>Météo</h2>"; return; }
-  var h = m.hourly, now = new Date(), cle = now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) + "T" + deux(now.getHours()) + ":00";
-  var i0 = 0;
-  for (var i = 0; i < h.time.length; i++) if (h.time[i] >= cle) { i0 = i; break; }
-  var N = 25, T = [], P = [], R = [], k;
-  for (k = 0; k < N && i0 + k < h.time.length; k++) { T.push(h.temperature_2m[i0 + k]); P.push(h.precipitation_probability ? h.precipitation_probability[i0 + k] : 0); R.push(h.precipitation[i0 + k] || 0); }
-  N = T.length;
-  var tmin = Math.min.apply(null, T), tmax = Math.max.apply(null, T);
+  if (!m || !m.hourly) { z.innerHTML = '<div class="nv"><div class="lab" style="margin-top:5vh">Météo</div></div>'; return; }
+  var h = m.hourly, now = new Date(), cle = now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) + "T" + deux(now.getHours()) + ":00", i0 = 0, k, T = [], R = [];
+  for (k = 0; k < h.time.length; k++) if (h.time[k] >= cle) { i0 = k; break; }
+  var C = 6, PAS = 4, N = Math.min((C - 1) * PAS + 1, h.time.length - i0);
+  for (k = 0; k < N; k++) { T.push(h.temperature_2m[i0 + k]); R.push(h.precipitation[i0 + k] || 0); }
+  var tmin = Math.min.apply(null, T), tmax = Math.max.apply(null, T), goutte = '<svg viewBox="0 0 64 64">' + flTrait("M32 8C24 22 16 30 16 40a16 16 0 0 0 32 0C48 30 40 22 32 8z", "#a98bff") + "</svg>";
   if (tmax - tmin < 4) { tmin -= 2; tmax += 2; }
-  var W = 1000, H = 240, gx = function (j) { return 20 + j * (W - 40) / (N - 1); }, gy = function (t) { return 30 + (tmax - t) / (tmax - tmin) * 120; };
-  var ligne = "", aire = "M" + gx(0) + " " + gy(T[0]);
-  for (k = 0; k < N; k++) ligne += (k ? " L" : "M") + gx(k).toFixed(1) + " " + gy(T[k]).toFixed(1);
-  aire = ligne + " L" + gx(N - 1) + " 165 L" + gx(0) + " 165 Z";
-  var barres = "";
+  function pluie(p) { return '<div class="p">' + (p >= 20 ? goutte + p + " %" : "") + "</div>"; }
+  function gx(j) { return (j / PAS + 0.5) * 1000 / C; }
+  var ligne = "", barres = "", pts = "", heures = "", jours = "";
   for (k = 0; k < N; k++) {
-    var hb = Math.min(60, R[k] * 30 + (P[k] >= 30 ? 4 : 0));
-    if (hb > 0) barres += '<rect x="' + (gx(k) - 9).toFixed(1) + '" y="' + (235 - hb) + '" width="18" height="' + hb + '" rx="3" fill="#7fb8ff" opacity="' + (0.35 + Math.min(0.6, P[k] / 150)) + '"/>';
+    ligne += (k ? " L" : "M") + gx(k).toFixed(1) + " " + (8 + (tmax - T[k]) / (tmax - tmin) * 50).toFixed(1);
+    var hb = Math.min(34, R[k] * 24);
+    if (hb > 0) barres += '<rect x="' + (gx(k) - 11).toFixed(1) + '" y="' + (100 - Math.max(4, hb)).toFixed(1) + '" width="22" height="' + Math.max(4, hb).toFixed(1) + '" fill="#a98bff"/>';
   }
-  var reperes = "";
-  for (k = 0; k < N; k += 4) reperes += '<circle cx="' + gx(k).toFixed(1) + '" cy="' + gy(T[k]).toFixed(1) + '" r="5" fill="#fff"/>';
-  var svg = '<svg class="m-graph" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
-    '<defs><linearGradient id="gT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b" stop-opacity="0.35"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></linearGradient></defs>' +
-    '<line x1="0" y1="235" x2="' + W + '" y2="235" stroke="rgba(255,255,255,0.15)"/>' + barres +
-    '<path d="' + aire + '" fill="url(#gT)"/><path d="' + ligne + '" fill="none" stroke="#ffd36b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>' + reperes + "</svg>";
-  var haut = "", bas = "";
-  for (k = 0; k < N; k += 4) {
-    var hh = h.time[i0 + k].substr(11, 2), jour = h.is_day ? h.is_day[i0 + k] : 1, inf = meteoInfo(h.weather_code[i0 + k]);
-    var pos = ' style="left:' + (gx(k) / W * 100).toFixed(2) + '%"';
-    haut += "<div" + pos + '><div class="t">' + Math.round(T[k]) + "°</div>" + svgIcone(jour ? inf[1] : inf[2]) + "</div>";
-    bas += "<div" + pos + '><div class="h">' + (k === 0 ? "Maint." : hh + "h") + '</div><div class="v">' + (P[k] >= 20 ? "pluie " + P[k] + " %" : "") + "</div></div>";
+  for (k = 0; k < N; k += PAS) {
+    var inf = meteoInfo(h.weather_code[i0 + k]), jour = h.is_day ? h.is_day[i0 + k] : 1;
+    heures += '<div style="left:' + (k / PAS * 100 / C).toFixed(2) + "%;width:" + (100 / C).toFixed(2) + '%"><div class="h">' + (k === 0 ? "Maintenant" : parseInt(h.time[i0 + k].substr(11, 2), 10) + " h") + '</div><div class="i">' + svgIcone(jour ? inf[1] : inf[2]) +
+      '</div><div class="t">' + Math.round(T[k]) + "°</div>" + pluie(h.precipitation_probability ? h.precipitation_probability[i0 + k] : 0) + "</div>";
   }
-  var d = m.daily, o = 1, jours = "";
+  var d = m.daily, o = 1;
   for (k = o; k < d.time.length && k < o + 5; k++) {
-    var dj = jourISO(d.time[k]), inf2 = meteoInfo(d.weather_code[k]), pp = d.precipitation_probability_max ? d.precipitation_probability_max[k] : null;
-    jours += '<div class="carte"><div class="n">' + (k === o ? "Aujourd'hui" : k === o + 1 ? "Demain" : JOURS[dj.getDay()].charAt(0).toUpperCase() + JOURS[dj.getDay()].substr(1)) + "</div>" +
-      svgIcone(inf2[1]) + '<div><span class="mx">' + Math.round(d.temperature_2m_max[k]) + '°</span><span class="mn">' + Math.round(d.temperature_2m_min[k]) + "°</span></div>" +
-      '<div class="p">' + (pp >= 20 ? "pluie " + pp + " %" : "") + "</div></div>";
+    var dj = jourISO(d.time[k]), inf2 = meteoInfo(d.weather_code[k]);
+    jours += '<div style="left:' + (k - o) * 20 + '%;width:20%"><div class="h">' + (k === o ? "Aujourd'hui" : k === o + 1 ? "Demain" : JOURS[dj.getDay()].charAt(0).toUpperCase() + JOURS[dj.getDay()].substr(1)) + '</div><div class="i">' +
+      svgIcone(inf2[1]) + '</div><div class="t">' + Math.round(d.temperature_2m_max[k]) + "°<small>" + Math.round(d.temperature_2m_min[k]) + "°</small></div>" + pluie(d.precipitation_probability_max ? d.precipitation_probability_max[k] : 0) + "</div>";
   }
-  z.innerHTML = "<h2>Météo<span>" + echap(CONFIG.nomLieu) + " · 24 prochaines heures</span></h2>" +
-    '<div class="m-heures">' + haut + "</div>" + svg + '<div class="m-heures bas">' + bas + "</div>" + '<div class="m-jours">' + jours + "</div>";
+  z.innerHTML = '<div class="nv"><div class="lab" style="position:absolute;left:0;top:4.6vh">Météo · ' + echap(CONFIG.nomLieu) + '</div><div class="pm" style="top:10vh">' + heures + "</div>" +
+    '<svg class="pm-c" viewBox="0 0 1000 100" preserveAspectRatio="none">' + barres + '<path d="' + ligne + '" fill="none" stroke="#c6ff3d" stroke-width="5" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>' +
+    '<div class="pm" style="top:57vh;height:36vh;border-top:2px solid #242424;padding-top:2.4vh"><div style="position:relative">' + jours.replace(/<div style="left/g, '<div style="position:absolute;top:0;text-align:center;left') + "</div></div></div>";
 }
 
 /* --- page Agenda --- */
+/* ---------- Page Agenda : la date en géant, puis les prochains rendez-vous (5 à la fois) ---------- */
+var agPage = 0;
 function rendreAgenda() {
-  var z = el("page-agenda"), now = new Date(), auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), h = "";
-  for (var j = 0; j < 8; j++) {
-    var jour = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + j), l = [];
-    for (var i = 0; i < etatAgenda.length; i++) {
-      var e = etatAgenda[i], d = parseISO(e.debut), f = parseISO(e.fin);
-      if (d < new Date(jour.getTime() + 86400000) && f > jour) l.push({ e: e, d: d });
-    }
-    var titre = j === 0 ? "Aujourd'hui" : j === 1 ? "Demain" : JOURS[jour.getDay()] + " " + jour.getDate();
-    var c = "", max = 6;
-    for (i = 0; i < l.length && i < max; i++)
-      c += '<div class="a-evt"><b>' + (l[i].e.journee || l[i].d < jour ? "Journée" : hm(l[i].d)) + "</b>" + echap(l[i].e.titre) + "</div>";
-    if (l.length > max) c += '<div class="a-plus">+ ' + (l.length - max) + " autre" + (l.length - max > 1 ? "s" : "") + "</div>";
-    h += '<div class="carte a-jour' + (j === 0 ? " auj" : "") + '"><div class="etiquette">' + titre + "</div>" + (c || '<div class="a-vide">Rien de prévu</div>') + "</div>";
+  var z = el("page-agenda"), now = new Date(), auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), l = [], i, j, h = "", sem = "", PAR = 5;
+  for (i = 0; i < etatAgenda.length; i++) {
+    var e = etatAgenda[i], d = parseISO(e.debut), f = parseISO(e.fin);
+    if (f > now) l.push({ e: e, d: d, f: f });
   }
+  for (j = 0; j < 7; j++) {   // la semaine : un point vert les jours occupés
+    var a = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + j), b = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate() + j + 1), oc = false;
+    for (i = 0; i < l.length; i++) if (l[i].d < b && l[i].f > a) oc = true;
+    sem += '<div class="' + (j ? "" : "au ") + (oc ? "oc" : "") + '">' + JOURS[a.getDay()].charAt(0).toUpperCase() + "<b>" + a.getDate() + "</b><i></i></div>";
+  }
+  var pages = l.length > PAR ? Math.ceil(l.length / (PAR - 1)) : 1, par = pages > 1 ? PAR - 1 : PAR;
+  if (agPage >= pages) agPage = 0;
+  for (i = agPage * par; i < l.length && i < (agPage + 1) * par; i++) {
+    var x = l[i], cours = x.d <= now, n = joursEntre(now, x.d), lieu = echap(String(x.e.lieu || "").split(",")[0]);
+    var quand = x.e.journee && n <= 0 ? "Aujourd'hui" : cours ? "En ce moment" : n === 0 ? (x.d.getHours() >= 18 ? "Ce soir" : "Aujourd'hui") : n === 1 ? "Demain" : dateLongue(x.d).replace(/^./, function (c) { return c.toUpperCase(); });
+    h += '<div class="ag-e"><div class="h' + (x.e.journee ? " jr" : "") + '">' + (x.e.journee ? "Journée" : hm(x.d).replace(/^0/, "")) + '</div><div class="t"><div class="n aj">' + echap(x.e.titre) +
+      '</div><div class="e aj"><b>' + quand + "</b>" + (lieu ? " · " + lieu : "") + "</div></div></div>";
+  }
+  if (!h) h = '<div class="ag-rien">Rien de prévu<br>pour le moment</div>';
+  if (pages > 1) h += '<div class="ag-plus" onclick="agPage = (agPage + 1) % ' + pages + ';rendrePage()">' + (agPage < pages - 1 ? "La suite" : "Revenir au début") + " · " + (agPage + 1) + "/" + pages + "</div>";
   var va = slideVacances(auj);
-  z.innerHTML = "<h2>Agenda<span>" + (va ? va.grand : "8 prochains jours") + "</span></h2><div class=\"a-grille\">" + h + "</div>";
+  z.innerHTML = '<div class="nv"><div class="ag-g"><div class="lab">Agenda</div><div class="ag-n">' + now.getDate() + '</div><div class="ag-j">' + JOURS[now.getDay()].charAt(0).toUpperCase() + JOURS[now.getDay()].substr(1) +
+    "<span>" + MOIS[now.getMonth()] + "</span></div>" + (va ? '<div class="ag-va">' + va.grand + "</div>" : "") + '<div class="ag-s">' + sem + '</div></div><div class="ag-l">' + h + "</div></div>";
+  var t = z.querySelectorAll(".ag-e .n");
+  for (i = 0; i < t.length; i++) acAjuste(t[i], 5.4, 3.4);
 }
 
 /* --- page Maison --- */
+/* ---------- Page Maison : lumières à gauche, volets à droite, musique en bas quand elle joue ---------- */
 function rendreMaisonPage() {
-  var z = el("page-maison"), g = sonosGroupe, mus;
+  var z = el("page-maison"), g = sonosGroupe, mus = "", l = maisonEq || [], lum = "", vol = "", nl = 0, nv = 0, on = 0, i;
   if (g && g.titre) {
-    mus = '<div class="pochette" style="background-image:url(\'' + imageEcoute(g).replace(/'/g, "%27") + '\')">' + (imageEcoute(g) ? "" : SVG_NOTE) + "</div>" +
-      '<div class="etiquette">' + (enLecture(g) ? "En écoute" : "En pause") + " · " + echap(g.nom) + "</div>" +
-      '<div class="titre">' + echap(g.titre) + '</div><div class="artiste">' + echap(g.artiste) + "</div>" +
-      '<div class="bts"><button onclick="cmdSonos(\'prev\');setTimeout(rendrePage,300)">' + '<svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>' +
-      '<button class="lecture" onclick="cmdSonos(\'basculer\');setTimeout(rendrePage,300)">' + (enLecture(g) ? SVG_PAUSE : SVG_LECTURE) + "</button>" +
-      '<button onclick="cmdSonos(\'next\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button></div>' +
-      '<div class="bts vol"><i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="cmdSonos(\'voldown\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span>' +
-      (g.volume === null || g.volume === undefined ? "–" : g.volume) + '</span><button onclick="cmdSonos(\'volup\');setTimeout(rendrePage,300)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>';
-  } else mus = SVG_NOTE.replace("<svg ", '<svg style="width:10vh;height:10vh;opacity:0.3;margin:0 auto 2vh;display:block" ') + '<div class="rien">Aucune musique en cours</div>';
-  var l = maisonEq || [], lum = "", vol = "";
-  for (var i = 0; i < l.length; i++) {
+    var img = imageEcoute(g), cmd = function (a, ic, c) { return '<button class="' + (c || "") + '" onclick="cmdSonos(\'' + a + "\');setTimeout(rendrePage,300)\">" + ic + "</button>"; };
+    mus = '<div class="ms-mus"><div class="po"' + (img ? ' style="background-image:url(\'' + img.replace(/'/g, "%27") + '\')"' : "") + ">" + (img ? "" : SVG_NOTE) + "</div>" +
+      '<div class="t"><div class="n aj" data-m="4.8">' + echap(g.titre) + '</div><div class="e aj">' + (enLecture(g) ? "" : "En pause · ") + echap(g.artiste || g.nom) + "</div></div>" +
+      cmd("prev", '<svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg>') + cmd("basculer", enLecture(g) ? SVG_PAUSE : SVG_LECTURE, "go") +
+      cmd("next", '<svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg>') +
+      cmd("voldown", '<svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg>', "sep") + "<b>" + (g.volume === null || g.volume === undefined ? "–" : g.volume) + "</b>" +
+      cmd("volup", '<svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg>') + "</div>";
+  }
+  for (i = 0; i < l.length; i++) {
     var e = l[i];
-    if (e.type === "lumiere" || e.type === "prise")
-      lum += '<div class="carte eq lum' + (e.allume ? " on" : "") + '" onclick="cmdMaison(\'' + e.id + '\',\'basculer\');rendrePage()">' + SVG_AMPOULE(e.allume) +
-        '<div class="n">' + echap(e.nom) + '</div><div class="e">' + (e.allume ? (e.niveau && e.niveau < 100 ? e.niveau + " %" : "Allumée") : "Éteinte") + "</div></div>";
-    else if (e.type === "volet") {
-      var p = e.position, txt = p === undefined || p === null ? "" : p >= 98 ? "Ouvert" : p <= 2 ? "Fermé" : p + " %";
-      vol += '<div class="carte eq vol"><div class="n">' + echap(e.nom) + '</div><div class="e">' + txt + '</div><div class="jauge"><i style="width:' + (p || 0) + '%"></i></div><div class="bts">' +
+    if (e.type === "lumiere" || e.type === "prise") {
+      nl++; if (e.allume) on++;
+      lum += '<div class="ms-l' + (e.allume ? " on" : "") + '" onclick="cmdMaison(\'' + e.id + '\',\'basculer\');rendrePage()">' + SVG_AMPOULE(e.allume) +
+        '<div class="n aj" data-e="2.3">' + echap(e.nom) + '</div><div class="e">' + (e.allume ? (e.niveau && e.niveau < 100 ? e.niveau + " %" : "Allumée") : "Éteinte") + "</div></div>";
+    } else if (e.type === "volet") {
+      var p = e.position, txt = p === undefined || p === null ? "" : p >= 98 ? "Ouvert" : p <= 2 ? "Fermé" : "Ouvert " + p + " %";
+      nv++;
+      vol += '<div class="ms-v"><div class="t"><div class="n aj" data-e="2.5">' + echap(e.nom.replace(/^Volet (?=\S)/i, "").replace(/^./, function (x) { return x.toUpperCase(); })) + '</div><div class="e">' + txt + '</div></div>' +
         '<button onclick="cmdMaison(\'' + e.id + '\',\'haut\');rendrePage()">' + SVG_HAUT + '</button><button onclick="cmdMaison(\'' + e.id + '\',\'stop\')">' + SVG_STOP +
-        '</button><button onclick="cmdMaison(\'' + e.id + '\',\'bas\');rendrePage()">' + SVG_BAS + "</button></div></div>";
+        '</button><button onclick="cmdMaison(\'' + e.id + '\',\'bas\');rendrePage()">' + SVG_BAS + "</button></div>";
     }
   }
-  var eq = (lum ? '<div class="etiquette rubrique">Lumières</div><div class="grille">' + lum + "</div>" : "") +
-           (vol ? '<div class="etiquette rubrique deux">Volets</div><div class="grille">' + vol + "</div>" : "") +
-           (!lum && !vol ? '<div class="etiquette rubrique">Lumières & volets</div><div class="mz-vide">La box Delta Dore n\'est pas encore reliée.</div>' : "");
-  z.innerHTML = '<h2>Maison</h2><div class="mz"><div class="carte mz-musique">' + mus + '</div><div class="mz-equip">' + eq + "</div></div>";
+  // la taille s'adapte au nombre d'appareils (hauteurs en em : 11,5 par rangée de lampes, 6,6 par volet)
+  var libre = mus ? 65 : 83, tl = Math.min(mus ? 1.9 : 2.5, libre / (Math.ceil(nl / 2) * 11.5 || 1)), tv = Math.min(mus ? 1.9 : 2.3, libre / (nv * 6.7 || 1));
+  z.innerHTML = '<div class="nv">' + (nl || nv ?
+    '<div class="ms-col l"><div class="lab">Lumières' + (on ? " · " + on + " allumée" + (on > 1 ? "s" : "") : "") + '</div><div style="margin-top:2vh;font-size:' + tl.toFixed(2) + 'vh">' + lum + "</div></div>" +
+    '<div class="ms-col v"><div class="lab">Volets</div><div style="margin-top:2vh;font-size:' + tv.toFixed(2) + 'vh">' + vol + "</div></div>" :
+    '<div class="ms-col l"><div class="lab">Lumières et volets</div><div class="ms-vide">La box Delta Dore n\'est pas encore reliée.</div></div>') + mus + "</div>";
+  var a = z.querySelectorAll(".aj");
+  for (i = 0; i < a.length; i++) {
+    var m = parseFloat(a[i].getAttribute("data-m")) || parseFloat(a[i].getAttribute("data-e")) * (a[i].parentNode.className.indexOf("ms-l") === 0 ? tl : tv);
+    if (m) acAjuste(a[i], m, Math.min(m, 2.8));
+  }
 }
 
 /* --- page PSG --- */
@@ -3844,7 +3906,7 @@ function chargerVigilance2() {
 function pastilleVigilance() {
   var v = etatVigilance;
   if (!v) return "";
-  return '<span class="pastille vigi v' + v.couleur + '">' + (VIGI_ICONES[v.phen] || "&#9888;&#65039;") + " Vigilance " + (v.couleur === 4 ? "rouge" : "orange") +
+  return '<span class="pastille vigi v' + v.couleur + '">' + (estFlat() ? "" : (VIGI_ICONES[v.phen] || "&#9888;&#65039;") + " ") + "Vigilance " + (v.couleur === 4 ? "rouge" : "orange") +
     " · " + v.phen + (v.demain ? " · demain" : "") + "</span>";
 }
 
@@ -4492,15 +4554,15 @@ function sceneHorloge(now) {
   var ff = FETES[now.getMonth()][now.getDate() - 1] || "", jourF = ff.charAt(0) === "!", fete = jourF ? ff.substr(1) : ff, ann = "";
   var auj = new Date(now.getFullYear(), now.getMonth(), now.getDate()), pa = prochainsAnniv(auj), dj = [];
   for (var i = 0; i < pa.length; i++) if (pa[i].n === 0) dj.push(echap(pa[i].nom) + (pa[i].age ? " <small>· " + pa[i].age + " ans</small>" : ""));
-  if (dj.length) ann = '<div class="a ajd">&#127874; Joyeux anniversaire ' + etListe(dj) + " !</div>";
+  if (dj.length) ann = '<div class="a ajd">' + acIcone("gateau") + 'Joyeux anniversaire ' + etListe(dj) + " !</div>";
   if (ann) ann = '<div class="a-ligne">' + ann + "</div>";
   else if (pa.length && pa[0].n <= 7)
-    ann = '<div class="a">&#127874; Anniversaire de ' + echap(pa[0].nom) + (pa[0].n === 1 ? " demain" : " dans " + pa[0].n + " jours") +
+    ann = '<div class="a">' + acIcone("gateau") + 'Anniversaire de ' + echap(pa[0].nom) + (pa[0].n === 1 ? " demain" : " dans " + pa[0].n + " jours") +
       (pa[0].age ? " · " + pa[0].age + " ans" : "") + "</div>";
   var astre = el("astre") ? el("astre").innerHTML : "";
   return '<div class="dp-scene dp-horloge"><div class="h" id="dp-h">' + deux(now.getHours()) + "<span>:</span>" + deux(now.getMinutes()) + "</div>" +
     '<div class="d">' + JOURS[now.getDay()] + " " + el("date").innerHTML + "</div>" + (astre ? '<div class="s">' + astre + "</div>" : "") +
-    (fete ? '<div class="f"><em>' + (jourF ? "Aujourd'hui" : "Bonne fête") + "</em>" + fete + "</div>" : "") + ann + "</div>";
+    (fete ? '<div class="f">' + acIcone("coeur", "#a98bff") + "<em>" + (jourF ? "" : "Bonne fête") + "</em>" + fete + "</div>" : "") + ann + "</div>";
 }
 function sceneMeteo() {
   var src = ["lieu", "icone", "temp", "interieur", "desc", "details", "pluie", "prev"], h = {};
@@ -4574,12 +4636,12 @@ function sceneJour(now) {
       (il > 0 ? "<small>il y a " + il + " ans</small>" : "") + '</div><div class="cj-t">' + echap(t) + "</div></div></div>";
   }
   var jn = (j.journees || []).concat(j.france || []);
-  if (jn.length) h = '<span class="journee">🎉 ' + echap(jn[0]) + "</span>";
-  else if (j.nationales && j.nationales.length) h = '<span class="journee">🎌 ' + echap(j.nationales[0]) + "</span>";
+  if (jn.length) h = '<span class="journee">' + echap(jn[0]) + "</span>";
+  else if (j.nationales && j.nationales.length) h = '<span class="journee">' + echap(j.nationales[0]) + "</span>";
   // seulement du ludique, écrit très gros et en entier : le plus ludique des événements et la plus ludique des naissances (pas de décès)
   var le = spectacle(j.evenements, 2), ln = spectacle(j.naissances, 2), l = [], i;
-  if (le[0]) l.push(carte(le[0], false, [0, "✨", "#6c8cff"]).replace('<div class="cj-an">', '<div class="cj-quoi">⏳ Dans l\'histoire</div><div class="cj-an">'));
-  if (ln[0]) l.push(carte(ln[0], true, [0, "🎂", "#ff6fa8"]).replace('<div class="cj-an">', '<div class="cj-quoi">🎂 Naissance</div><div class="cj-an">'));
+  if (le[0]) l.push(carte(le[0], false, [0, "✨", "#6c8cff"]).replace('<div class="cj-an">', '<div class="cj-quoi">Dans l\'histoire</div><div class="cj-an">'));
+  if (ln[0]) l.push(carte(ln[0], true, [0, "🎂", "#ff6fa8"]).replace('<div class="cj-an">', '<div class="cj-quoi">Naissance</div><div class="cj-an">'));
   if (l.length < 2 && le[1]) l.push(carte(le[1], false, [0, "✨", "#6c8cff"]));
   if (l.length < 2 && ln[1]) l.push(carte(ln[1], true, [0, "🎂", "#ff6fa8"]));
   return '<div class="dp-scene dp-jour fun grand"><div class="cj-haut"><div class="dp-etiquette">Ce jour-là</div><h1>' + echap(j.titre || "") + "</h1>" + h + "</div>" +
@@ -4673,7 +4735,7 @@ function lectureDuJour(r, jour) {
   for (i = 0; i < syl.length; i++) h += "<span>" + leMarque(syl[i], so.s) + "</span>";
   var mh = []; for (i = 0; i < mots.length; i++) mh.push('<span class="le-mot">' + leMarque(mots[i], so.s) + "</span>");
   return {
-    lecture: true, tag: "📖 Lecture",
+    lecture: true, tag: "Lecture",
     son: '<div class="le-son"><span class="s">' + so.s + '</span><span class="c">' + so.c + '</span><span class="ex">' + so.e + '</span><span class="m">' + leMuet(so.m) + "</span></div>",
     dessin: '<div class="le-syl">' + h + '</div><div class="le-mots">' + mh.join(' <i>•</i> ') + '</div><div class="le-phr">' + leMarque(enChoix(r, so.ph), so.s) + "</div>",
     titre: dv.t, texte: leMarque(dv.q, so.s), cases: enCases(r, dv.b, dv.a, "img"), reponse: "C'est " + dv.n + " " + dv.b
@@ -4800,7 +4862,7 @@ function mathsDuJour(r, jour, Z) {
     t = "Qui suis-je ? Touche le bon solide."; d = '<div class="ma-devine">' + s.q + "</div>";
     c = enCases(r, MA_SOLIDES[s.b], autres, "img solide"); rep = "C'est <b>" + s.n + "</b>";
   }
-  return { lecture: false, tag: "🧮 Maths", texte: t, dessin: d, cases: c, reponse: rep };
+  return { lecture: false, tag: "Maths", texte: t, dessin: d, cases: c, reponse: rep };
 }
 function enigmeDuJour(now) {
   var cfg = CONFIG.enigme, cr = enCreneau(now);
@@ -5023,7 +5085,7 @@ function sceneEcoute() {
   return '<div class="dp-scene dp-ecoute ' + ty + (g.duree ? " temps" : "") + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
     '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
     '<div class="ec-heure" id="ec-heure"></div>' +
-    '<div><div class="ec-quoi"><i></i>En cours de lecture · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
+    '<div><div class="ec-quoi"><i></i>En écoute · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
     '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") + "</div>" +
     "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
     (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + (!g.duree ? '<div class="ec-fin" id="ec-depuis"></div>' : "") +
@@ -5076,6 +5138,7 @@ function montrerScene(nom) {
   z.className = "";
   document.body.className = document.body.className.replace(/\s*diaporama/g, "");
   if (nom === "cantine") cantineJour = null;
+  if (nom === "agenda") agPage = 0;
   if (nom === "foot") {   // à chaque passage du carrousel : l'équipe suivante
     var lf = equipesFoot(), kf, nf = 0; footVue = "match";
     for (kf = 0; kf < lf.length; kf++) if (lf[kf].eq.cle === footPage) nf = (kf + 1) % lf.length;
@@ -5202,7 +5265,7 @@ function rendreWebcams() {
       "@keyframes wcPan { from { transform: translate3d(0,0,0); } to { transform: translate3d(" + dx + "px,0,0); } }";
     var v = "";
     for (var i = 0; i < etatWebcams.length; i++)
-      v += '<div class="wc-v' + (i === wcActive ? " on" : "") + '" onclick="choisirWebcam(' + i + ')"><div style="background-image:url(\'' +
+      v += '<div class="wc-v' + (i === wcActive ? " on" : "") + '" style="width:' + Math.min(16.6, 72 / etatWebcams.length - 1.3).toFixed(1) + 'vw" onclick="choisirWebcam(' + i + ')"><div style="background-image:url(\'' +
         etatWebcams[i].tn + '\')"></div><b>' + echap(etatWebcams[i].nom.split(" · ").pop()) + "</b></div>";
     z.innerHTML = '<div class="wc-fond" id="wc-fond" style="-webkit-animation-duration:' + duree + 's;animation-duration:' + duree + 's"><img src="' + c.img + '"></div>' +
       '<div class="wc-haut"><div class="etiquette">Webcams</div><div class="wc-nom">' + echap(c.nom) + '</div><div class="wc-infos" id="wc-infos"></div></div>' +
