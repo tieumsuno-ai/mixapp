@@ -66,8 +66,13 @@ jobs:
             python -m pip install -r requirements.txt pyinstaller
           fi
       - name: Vérification rapide (analyse d'un morceau de test)
+        timeout-minutes: 15
         run: |
-          brew install ffmpeg
+          # ffmpeg tout prêt (pip) : Homebrew ne le fournit plus pour les Mac Intel et le recompilait pendant 1 h
+          python -m pip install --no-deps imageio-ffmpeg
+          mkdir -p /tmp/ff && ln -sf "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/ff/ffmpeg
+          export PATH="/tmp/ff:$PATH"
+          ffmpeg -version | head -1
           python tools/make_test_tracks.py /tmp/testmusic
           python tools/check_analysis.py /tmp/testmusic
       - name: Numéro et date de version dans l'appli
