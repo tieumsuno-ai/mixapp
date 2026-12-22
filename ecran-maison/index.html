@@ -300,11 +300,11 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1300%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1400%;
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 7.6923%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 7.142857%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
@@ -1512,6 +1512,16 @@
   .nv { position: absolute; left: 3.5vw; right: 3.5vw; top: 0; bottom: 0; }
   .nv .lab { font-size: 2.9vh; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a98bff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nv .aj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* La blague du jour */
+  .dp-scene.dp-rire { padding: 0 !important; display: block; text-align: left; }
+  .dp-rire .du-tag { position: absolute; left: 4.5vw; top: 5.5vh; font-size: 2.9vh; }
+  .ri-corps { position: absolute; left: 4.5vw; right: 4.5vw; top: 12vh; bottom: 21vh; }
+  .ri-t { line-height: 1.14; } .ri-t p { margin: 0; font-weight: 300; color: #fff; } .ri-t p.ri-c { margin-top: 0.5em; font-weight: 800; color: #c6ff3d; opacity: 0; }
+  .dp-rire.vu .ri-t p.ri-c { opacity: 1; }
+  .ri-bas { position: absolute; left: 4.5vw; right: 4.5vw; bottom: 5.5vh; height: 13vh; }
+  .ri-bas button { -webkit-appearance: none; appearance: none; border: 0; outline: none; position: absolute; left: 0; bottom: 0; height: 11vh; padding: 0 3vw; border-radius: 3vh; font-size: 4.6vh; font-weight: 800; background: #c6ff3d; color: #000; font-family: inherit; }
+  .ri-bas .ri-autre { display: none; background: #1f1f1f; color: #fff; } .dp-rire.vu .ri-autre { display: block; } .dp-rire.vu .ri-voir { display: none; }
+  .ri-bas svg { position: absolute; right: 0; bottom: 0; width: 13vh; height: 13vh; opacity: 0; } .dp-rire.vu .ri-bas svg { opacity: 1; }
   /* Maison */
   .ms-col { position: absolute; top: 5vh; }
   .ms-col.l { left: 0; width: 41vw; } .ms-col.v { right: 0; width: 48.5vw; }
@@ -1651,6 +1661,7 @@
 <section class="ecran"><div id="page-star" class="page-scene"></div></section>
 <section class="ecran"><div id="page-anglais" class="page-scene"></div></section>
 <section class="ecran"><div id="page-monde" class="page-scene"></div></section>
+<section class="ecran"><div id="page-rire" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1658,7 +1669,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -3275,7 +3286,7 @@ setInterval(function () { try { animerSvg(); } catch (e) {} }, 2000);
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage, rendreAnglaisPage, rendreMondePage], NB_PAGES = 13;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage, rendreAnglaisPage, rendreMondePage, rendreRirePage], NB_PAGES = 14;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
 // remplit l'écran : grossit d'abord le texte principal (anecdote, événements), puis zoome toute la scène jusqu'à occuper l'écran
@@ -3529,6 +3540,124 @@ function repondreMonde(bt, ev, juste) {
   bt.className += " ok"; z.className += " fini";
   z.previousSibling.innerHTML = "Bravo ! 🎉"; z.previousSibling.className += " bravo";
 }
+/* ---------- La blague du jour : une par jour, la chute au toucher (ou toute seule au bout de 10 s dans le défilement) ---------- */
+var RIRES = [
+  ["Petite histoire", "Deux vaches discutent dans un pré. « Tu n'as pas peur de la vache folle, toi ? »", "« Pourquoi j'aurais peur ? Je suis un hélicoptère. »"],
+  ["Au restaurant", "« Garçon, il y a une mouche qui nage dans ma soupe ! »", "« Ah, c'est que le cuisinier en a encore trop mis. D'habitude, elles ont pied. »"],
+  ["Chez le docteur", "« Docteur, j'ai des trous de mémoire. — Depuis quand ? »", "« Depuis quand quoi ? »"],
+  ["À l'école", "La maîtresse : « Si je dis “je suis belle”, c'est quel temps ? »", "« Le passé, maîtresse. »"],
+  ["Petite histoire", "Un homme entre dans une bibliothèque et crie : « Un steak-frites, s'il vous plaît ! » La dame répond : « Monsieur, c'est une bibliothèque, ici. »", "Alors il chuchote : « Pardon… un steak-frites, s'il vous plaît. »"],
+  ["Animaux", "Un escargot se fait bousculer par deux tortues. Au commissariat, on lui demande ce qui s'est passé.", "« Je ne sais pas, monsieur l'agent. Tout est allé si vite ! »"],
+  ["En famille", "« Papa, c'est loin, l'Amérique ? »", "« Tais-toi et nage. »"],
+  ["Devinette", "Que dit un ouistiti quand on le prend en photo ?", "« Fromage ! »"],
+  ["Petite histoire", "Un monsieur promène un pingouin dans la rue. Un policier lui dit : « Emmenez-le tout de suite au zoo ! » Le lendemain, il le recroise avec son pingouin.", "« Il a adoré le zoo. Aujourd'hui, on va au cinéma. »"],
+  ["Devinette", "Pourquoi les plongeurs plongent-ils toujours en arrière ?", "Parce que s'ils plongeaient en avant, ils tomberaient dans le bateau."],
+  ["À l'école", "« Léo, ta rédaction sur le chien est exactement la même que celle de ta sœur ! »", "« Normal, c'est le même chien. »"],
+  ["Absurde", "Deux tomates traversent la route. L'une se fait écraser. L'autre se retourne :", "« Allez viens, ketchup, on rentre ! »"],
+  ["Absurde", "Un citron entre dans une banque avec un masque et crie :", "« Plus un zeste, je suis pressé ! »"],
+  ["Chez le docteur", "« Docteur, quand j'appuie là, ça fait mal. Et là aussi. Et là. Et même là ! »", "« Je vois. Vous avez le doigt cassé. »"],
+  ["En famille", "Un petit garçon écrit une lettre très, très lentement. « Pourquoi tu écris si lentement ? »", "« C'est pour mamie. Elle ne lit pas vite. »"],
+  ["Au restaurant", "« Vous prendrez votre pizza coupée en six ou en huit ? »", "« En six. Je n'arriverai jamais à en manger huit. »"],
+  ["Animaux", "Deux souris voient passer une chauve-souris. « Oh, regarde ! »", "« Un ange ! »"],
+  ["Petite histoire", "Un monsieur repeint son plafond, perché sur une échelle. Son voisin arrive :", "« Accroche-toi au pinceau, j'enlève l'échelle ! »"],
+  ["À l'école", "« Citez-moi cinq animaux d'Afrique. »", "« Un lion… et quatre girafes. »"],
+  ["Devinette", "Qu'est-ce qui est jaune et qui attend ?", "Jonathan."],
+  ["En famille", "« Maman, à l'école, tout le monde dit que je suis distrait ! »", "« Mon petit, tu habites en face. »"],
+  ["Absurde", "C'est l'histoire d'un pingouin qui respire par les fesses. Un jour, il s'assoit…", "… et il s'évanouit."],
+  ["Chez le docteur", "« Docteur, personne ne fait attention à moi ! »", "« Au suivant ! »"],
+  ["Animaux", "Un chien entre dans un bureau de poste et dicte un télégramme : « Ouaf ouaf ouaf ouaf ouaf. — Pour le même prix, vous pouvez en mettre un sixième. »", "« Mais enfin, ça n'aurait plus aucun sens ! »"],
+  ["Petite histoire", "Un homme tombe du dixième étage. À chaque étage, on l'entend dire :", "« Jusqu'ici, tout va bien. »"],
+  ["Au téléphone", "« Allô, la maîtresse ? Léo est malade, il ne viendra pas. — Qui est à l'appareil ? »", "« C'est mon papa. »"],
+  ["Devinette", "Quel est le comble pour un électricien ?", "Ne pas être au courant."],
+  ["Animaux", "Que dit un poisson rouge en rencontrant un autre poisson rouge dans son bocal ?", "« Tiens, salut ! » Et une minute après : « Tiens, salut ! »"],
+  ["En famille", "« Papa, tu sais écrire dans le noir ? — Bien sûr ! »", "« Super. Alors éteins, et signe mon carnet de notes. »"],
+  ["Au restaurant", "« Garçon, votre pouce est dans ma soupe ! »", "« Ne vous inquiétez pas, elle n'est pas chaude. »"],
+  ["Petite histoire", "Deux amis campent. En pleine nuit, l'un réveille l'autre : « Regarde toutes ces étoiles ! Qu'est-ce que tu en conclus ? — Que l'univers est immense… Et toi ? »", "« Moi, j'en conclus qu'on nous a volé la tente. »"],
+  ["À l'école", "« Pourquoi arrives-tu en retard ? — À cause du panneau, maîtresse. — Quel panneau ? »", "« Celui qui dit “École, ralentir”. »"],
+  ["Absurde", "Que font deux brosses à dents le 14 juillet ?", "Un feu dentifrice."],
+  ["Animaux", "Un ours polaire demande à sa mère : « Tu es sûre que je suis un vrai ours polaire ? — Mais oui, pourquoi ? »", "« Parce que j'ai drôlement froid. »"],
+  ["Chez le docteur", "« Docteur, je me prends pour un chien. — Allongez-vous sur le canapé. »", "« Ah non ! Je n'ai pas le droit de monter dessus. »"],
+  ["Devinette", "Pourquoi les éléphants ne se servent-ils pas d'un ordinateur ?", "Parce qu'ils ont peur de la souris."],
+  ["Petite histoire", "Un monsieur achète un GPS. Au bout d'une heure, la voix dit :", "« Bon… demandez à quelqu'un. »"],
+  ["En famille", "« Tu as bien donné de l'eau aux poissons ? »", "« Pas la peine, ils n'ont pas fini celle d'hier. »"],
+  ["À l'école", "« J'ai sept bonbons dans une main et huit dans l'autre. Qu'est-ce que j'ai ? »", "« De très grandes mains, maîtresse. »"],
+  ["Au restaurant", "« Vous servez des nouilles, ici ? »", "« On sert tout le monde, monsieur. Asseyez-vous. »"],
+  ["Animaux", "Deux puces sortent du cinéma. L'une demande :", "« On rentre à pied ou on prend un chien ? »"],
+  ["Absurde", "Un zéro rencontre un huit dans la rue.", "« Oh, la jolie ceinture ! »"],
+  ["Petite histoire", "Un voleur entre dans une maison la nuit. Une voix dit : « Attention, Napoléon te regarde ! » Il allume : c'est un perroquet. « C'est toi, Napoléon ? — Non, moi, c'est Kevin. »", "« Napoléon, c'est le rottweiler derrière toi. »"],
+  ["Chez le docteur", "« Docteur, j'ai avalé un stylo ! Qu'est-ce que je fais ? »", "« En attendant que j'arrive, prenez un crayon. »"],
+  ["À l'école", "« Qui peut me dire à quoi sert un mouton ? — À nous donner de la laine. — Et la poule ? — Des œufs. — Et la vache ? »", "« Des devoirs ! »"],
+  ["Animaux", "Un lapin entre dans une pharmacie : « Vous avez des carottes ? — Non. » Il revient tous les jours. Le pharmacien écrit : « Plus de carottes ». Le lapin lit et s'énerve :", "« Ah ! Donc vous en aviez ! »"],
+  ["Petite histoire", "Un homme très fier : « J'ai fini mon puzzle en six mois ! — C'est long, non ? »", "« Pas du tout : sur la boîte, c'est écrit “de 3 à 5 ans”. »"],
+  ["Au téléphone", "« Allô, les pompiers ? Ma maison brûle ! — Comment on fait pour venir ? »", "« Ben… avec votre gros camion rouge ! »"],
+  ["Devinette", "Pourquoi le lapin est-il bleu ?", "Parce qu'on l'a peint."],
+  ["Animaux", "Un mille-pattes ne va pas à la fête de son ami. « Pourquoi tu n'es pas venu ? »", "« J'étais en train de mettre mes chaussures. »"],
+  ["Chez le docteur", "« Docteur, je vois des éléphants bleus partout ! — Vous avez déjà vu un psychologue ? »", "« Non, seulement des éléphants bleus. »"],
+  ["À l'école", "« Conjugue le verbe marcher au présent. — Je… marche… tu… marches… — Plus vite ! »", "« Je cours, tu cours, il court ! »"],
+  ["Petite histoire", "Un touriste demande à un pêcheur : « Ça mord ? — Non. — Et ils sont où, les poissons ? »", "« S'ils étaient sur le parking, je serais sur le parking. »"],
+  ["Au restaurant", "« Comment avez-vous trouvé votre bifteck, monsieur ? »", "« Par hasard. En soulevant une frite. »"],
+  ["Devinette", "Qu'est-ce qui est transparent et qui court dans un champ ?", "Un troupeau de vitres."],
+  ["En famille", "« Tu as rangé ta chambre ? — Oui ! — Et sous le lit ? »", "« Oui, c'est là que j'ai tout rangé. »"],
+  ["Absurde", "Deux grains de sable arrivent à la plage.", "« Oh là là, c'est bondé, aujourd'hui ! »"],
+  ["Animaux", "Que fait une fraise sur un cheval ?", "Tagada, tagada, tagada !"],
+  ["Petite histoire", "Un touriste demande à un passant : « Je voudrais aller à la gare, s'il vous plaît. »", "« Allez-y, allez-y, ne vous gênez pas ! »"],
+  ["Chez le docteur", "« Docteur, je ronfle si fort que je me réveille moi-même ! »", "« Alors dormez dans une autre pièce. »"],
+  ["À l'école", "« Ton papa t'a aidé à faire tes devoirs ? »", "« Non, maîtresse. Il les a ratés tout seul. »"],
+  ["Au magasin", "« Je voudrais essayer la robe qui est dans la vitrine. »", "« Si vous voulez, madame, mais on a aussi des cabines. »"],
+  ["Animaux", "Deux poules bavardent. « Comment ça va ? — Pas fort. »", "« Je crois que je couve quelque chose. »"],
+  ["En famille", "Papa monte un meuble : « Et voilà, terminé ! »", "« Et ces douze vis, papa ? — C'est un cadeau. »"],
+  ["Devinette", "Pourquoi les flamants roses lèvent-ils une patte pour dormir ?", "Parce que s'ils levaient les deux, ils tomberaient."],
+  ["Petite histoire", "Un monsieur appelle la mairie : « Le panneau “Traversée de cerfs” devant chez moi, il faut l'enlever ! »", "« Il y a beaucoup trop de voitures pour qu'ils traversent ici. »"],
+  ["Au téléphone", "« Allô, c'est la boulangerie ? Vous avez du pain d'hier ? — Oui ! »", "« Bien fait, il fallait en faire moins. »"],
+  ["À l'école", "« Où se trouve la Manche ? »", "« Au bout du bras, maîtresse. »"],
+  ["Animaux", "Un chat attend devant un trou de souris. Il aboie : « Ouaf ! » La souris, rassurée, sort… et se fait attraper.", "Le chat : « C'est utile, de parler deux langues. »"],
+  ["Chez le docteur", "« Docteur, mon fils a avalé une pièce de deux euros ! — Et comment va-t-il ? »", "« Pas de changement. »"],
+  ["En famille", "« Maman, je peux avoir un chien pour Noël ? »", "« Non, ce sera de la dinde, comme tout le monde. »"],
+  ["Petite histoire", "Un pilote annonce : « Mesdames et messieurs, tout va bien. OH NON ! AÏE ! » Puis : « Désolé, j'ai renversé mon café. Si vous voyiez le devant de mon pantalon ! »", "Un passager : « Et vous, si vous voyiez le derrière du mien ! »"],
+  ["Devinette", "Que se passe-t-il quand deux poissons s'énervent ?", "Le thon monte."],
+  ["Absurde", "Tu connais la blague de la chaise ?", "Dommage, elle est pliante."],
+  ["Au restaurant", "« Garçon, ce homard n'a qu'une pince ! — Il s'est battu avec un autre, monsieur. »", "« Alors apportez-moi le gagnant. »"],
+  ["Animaux", "Une maman moustique au petit moustique qui rentre de son premier vol : « Alors ? »", "« Génial ! Tout le monde m'applaudissait ! »"],
+  ["À l'école", "« Si tu as dix euros et que tu en demandes dix à ton père, combien as-tu ? — Dix euros. — Tu ne connais pas les maths ! »", "« Et vous, vous ne connaissez pas mon père. »"],
+  ["Petite histoire", "Un homme court derrière un bus en criant. Un passager ouvre la fenêtre : « Laissez tomber, prenez le prochain ! »", "« Impossible, c'est moi le chauffeur ! »"],
+  ["En famille", "« Chéri, tu as mis des chaussures différentes : une noire et une marron ! »", "« C'est fou, j'ai exactement la même paire dans le placard. »"],
+  ["Devinette", "Comment appelle-t-on un chat tombé dans un pot de peinture le jour de Noël ?", "Un chat-peint de Noël."],
+  ["Chez le docteur", "« Docteur, j'ai besoin de lunettes. — En effet, monsieur. »", "« Ici, c'est la boulangerie. »"],
+  ["À l'école", "« Léo, je t'ai vu copier sur ton voisin ! J'espère que c'est la dernière fois ! »", "« Moi aussi, j'espère que vous ne me verrez plus. »"],
+  ["Au magasin", "« Cette plante résiste à tout ? — À tout, madame ! »", "« On verra. La dernière était un cactus en plastique. »"],
+  ["Petite histoire", "Un génie sort d'une lampe : « Tu as droit à un vœu. — Je veux être riche ! »", "« Très bien, Riche. Et sinon, ton vœu ? »"],
+  ["En famille", "« Papy, c'était comment, sans Internet, quand tu étais petit ? »", "« Attends, je vais chercher sur Internet. »"],
+  ["Devinette", "Qu'est-ce qu'un crocodile qui surveille la cour de récré ?", "Un sac à dents."],
+  ["Absurde", "Que dit une imprimante au milieu de l'océan ?", "« J'ai papier ! J'ai papier ! »"],
+  ["Animaux", "Deux dinosaures regardent partir l'arche de Noé.", "« Zut ! C'était aujourd'hui ? »"],
+  ["Au téléphone", "« Bonjour, vous êtes bien au club des indécis ? »", "« Euh… oui et non. »"],
+  ["À l'école", "« Qu'est-ce qui est le plus près de nous : la Lune ou l'Espagne ? — La Lune ! »", "« Ben oui, l'Espagne, on ne la voit pas d'ici. »"],
+  ["En famille", "« Papa, il y a un monsieur qui fait la quête pour la piscine municipale. »", "« Donne-lui un verre d'eau. »"],
+  ["Chez le docteur", "« Docteur, je n'arrive pas à dormir. — Comptez les moutons ! — J'ai essayé. À 4 000, j'ai commencé à les tondre… »", "« … et à 6 h du matin, je cherchais encore à qui vendre la laine. »"]
+];
+var rirePlus = 0, rireJour = "", rireMinuteur = null;
+function rireDuJour(now) {
+  if (rireJour !== now.toDateString()) { rireJour = now.toDateString(); rirePlus = 0; }
+  return RIRES[reste(jourNumero(now) + rirePlus * 37, RIRES.length)];
+}
+function rireTexte(t) { return echap(t).replace(/ — /g, "<br>— "); }   // dialogues : une réplique par ligne
+function sceneRire(now) {
+  var b = rireDuJour(now);
+  return '<div class="dp-scene dp-rire" onclick="rireChute(this, event)"><div class="du-tag">La blague du jour · ' + b[0] + '</div><div class="ri-corps"><div class="ri-t"><p>' + rireTexte(b[1]) + '</p><p class="ri-c">' + rireTexte(b[2]) + "</p></div></div>" +
+    '<div class="ri-bas"><button class="ri-voir">Voir la chute</button><button class="ri-autre" onclick="rireAutre(this, event)">Une autre !</button>' + pictoFlat("rire") + "</div></div>";
+}
+function rireAjuste(z) {   // le plus gros possible, chute comprise
+  var c = z && z.querySelector(".ri-corps"), t = c && c.firstChild, v;
+  if (!c || !c.clientHeight) return;
+  for (v = 10; v > 4; v -= 0.25) { t.style.fontSize = v + "vh"; if (t.offsetHeight <= c.clientHeight && t.scrollWidth <= c.clientWidth) return; }
+}
+function rireChute(sc, ev) { if (ev) enToucher(ev); if (sc && sc.className.indexOf(" vu") < 0) sc.className += " vu"; }
+function rireAutre(bt, ev) {
+  enToucher(ev); clearTimeout(rireMinuteur); rirePlus++;
+  var sc = bt; while (sc && String(sc.className).indexOf("dp-rire") < 0) sc = sc.parentNode;
+  if (sc) { var z = sc.parentNode; z.innerHTML = sceneRire(new Date()); rireAjuste(z); }
+}
+function rendreRirePage() { var n = new Date(); pageScene("page-rire", n.toDateString(), function () { return sceneRire(n); }, "La blague du jour"); rireAjuste(el("page-rire")); }
 function rendreAnglaisPage() { var n = new Date(); pageScene("page-anglais", n.toDateString(), function () { return sceneAnglais(n); }, "Le mot d'anglais"); }
 function rendreMondePage() { var n = new Date(); pageScene("page-monde", n.toDateString(), function () { return sceneMonde(n); }, "Le pays du jour"); }
 function rendreEnigmePage() {
@@ -4528,7 +4657,7 @@ function taperLutin(e) {
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
 // tous les écrans passent dans le diaporama (et restent accessibles en glissant)
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star", "anglais", "monde"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "rire", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star", "anglais", "monde"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -5128,10 +5257,14 @@ function majEcoute() {
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde" || nom === "rire") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "rire" ? sceneRire(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
+    if (nom === "rire") {   // la chute arrive toute seule au bout de 10 s
+      rireAjuste(z); clearTimeout(rireMinuteur);
+      rireMinuteur = setTimeout(function () { if (diapoScene === "rire") rireChute(z.querySelector(".dp-rire")); }, 10000);
+    }
     document.body.className = document.body.className.replace(/\s*diaporama/g, "") + " diaporama";
     return;
   }
@@ -5159,7 +5292,7 @@ setInterval(function () {
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
     // après un toucher : 3 min de calme, ramenées à 1 min quand une lecture attend son écran
     var footPrioritaire = footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert);
-    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme" && diapoScene !== "anglais" && diapoScene !== "monde") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
+    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme" && diapoScene !== "anglais" && diapoScene !== "monde" && diapoScene !== "rire") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
     if (blague) { diapoDebut = t; return; }   // une blague du lutin est à l'écran
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
