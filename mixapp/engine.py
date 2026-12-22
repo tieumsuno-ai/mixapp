@@ -445,8 +445,8 @@ class Engine:
         self._cont_checked = len(self.auto)
         played = {r.get("id") for r in self.history} | {r.get("id") for r in self.auto}
         folder = self.auto[-1].get("folder")
-        rows = []
-        for _ in range(50):                      # au pire, on fait le tour des playlists
+        rows, seen, first = [], set(), None
+        while True:                              # au pire, un seul tour des playlists
             try:
                 res = self.continue_fn(folder)
             except Exception as e:
@@ -455,6 +455,12 @@ class Engine:
             if not res:
                 return
             folder, cand, repeat = res
+            if folder in seen:                   # tout a été joué : jamais de silence
+                folder, rows = first
+                self.log("↻ tout a déjà été joué ce soir : on recommence")
+                break
+            seen.add(folder)
+            first = first or (folder, [dict(r) for r in cand])
             # pas de répétition dans la soirée (sauf « Recommencer cette playlist »)
             rows = [dict(r) for r in cand if repeat or r.get("id") not in played]
             if rows or repeat:
