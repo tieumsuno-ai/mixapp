@@ -452,6 +452,7 @@ class Bus(QObject):
     info_ready = Signal(str, object)      # clé du morceau, infos (année, anecdote…)
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
     prep = Signal(int, int, str)          # préparation : faits, total, état
+    after_used = Signal()                 # la playlist « choisie » a été enchaînée
     drop_ready = Signal(int, object, int)  # fichier glissé prêt : place, morceau, total
 
 
@@ -655,6 +656,29 @@ class MainWindow(QMainWindow):
         self.queue_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.queue_list.setIconSize(QSize(38, 38))
         rv.addWidget(self.queue_list, 1)
+        # ce qui joue quand la playlist en cours est finie
+        nx = QFrame()
+        nx.setObjectName("nextpl")
+        nh = QHBoxLayout(nx)
+        nh.setContentsMargins(12, 6, 6, 6)
+        self.next_pl_label = QLabel("")
+        self.next_pl_label.setTextFormat(Qt.RichText)
+        self.next_pl_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.next_pl_label.setToolTip("Ce qui joue quand la playlist en cours est finie")
+        self.next_pl_mode = QComboBox()
+        for k, t in (("next", "Playlist suivante"), ("repeat", "Recommencer cette playlist"),
+                     ("stop", "S'arrêter à la fin"), ("choose", "Choisir une playlist…")):
+            self.next_pl_mode.addItem(t, k)
+        mode = self.settings.get("after_playlist", "next")
+        self.next_pl_mode.setCurrentIndex(max(0, self.next_pl_mode.findData(mode)))
+        self.next_pl_mode.activated.connect(self._on_next_mode)
+        self.next_pl_mode.setMaximumWidth(150)
+        self.next_pl_mode.setToolTip("Ce qui joue quand la playlist en cours est finie")
+        nh.addWidget(self.next_pl_label, 1)
+        nh.addWidget(self.next_pl_mode)
+        self._ss(nx, "QFrame#nextpl { background: #1f2229; border: 1px solid #353a46; border-radius: 10px; }"
+                     " QFrame#nextpl QLabel { background: transparent; }")
+        rv.addWidget(nx)
         qa = QHBoxLayout()
         self.btn_up = QPushButton("↑")
         self.btn_up.setToolTip("Monter les morceaux choisis dans « À suivre »")
@@ -876,6 +900,7 @@ class MainWindow(QMainWindow):
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
         self._build_prep_banner()
         self.bus.drop_ready.connect(self._on_drop_ready)
+        self.bus.after_used.connect(self._on_after_used)
         self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
         self._sc_diag.activated.connect(lambda: self.run_diagnostic())
         self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
@@ -1724,6 +1749,9 @@ class MainWindow(QMainWindow):
             if keep and pl["folder"] == cur:
                 self.playlist_list.setCurrentItem(it)
         self.playlist_list.blockSignals(False)
+        self._playlist_order = [self.playlist_list.item(i).data(Qt.UserRole)
+                                for i in range(self.playlist_list.count())]
+        self._update_next_label()
 
     def _on_playlist_selected(self, item, _prev=None):
         if item is None:
@@ -2155,6 +2183,14 @@ class MainWindow(QMainWindow):
             return
         if not rows:
             return
+        if self._is_playing():
+            secs = self._mix_seconds() or 6.0
+            self.engine.switch_playlist(rows, start, secs)
+            self.status.setText(f"Fondu vers la playlist « {self._display_name(rows[start]['folder'])} »"
+                                f" · {secs:.0f} s")
+            self._queue_sig = None
+            self.refresh_queue()
+            return
         self.stop()
         self.now_title.setText(rows[start].get("title") or rows[start]["filename"])
         self.now_info.setText("Préparation…")
@@ -2179,6 +2215,7 @@ class MainWindow(QMainWindow):
                 eng.mix_seconds = self._mix_seconds()
                 if self.vocals_ok:
                     eng.vocal_provider = self.vocal_map
+                eng.continue_fn = self._continue_playlist
                 eng.load_playlist(rows, start)
                 self.bus.playback_ready.emit(eng)
             except Exception as e:
@@ -2698,6 +2735,79 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------ glisser-déposer vers « À suivre »
 
+    # ------------------------------------------------------------ fin de playlist : la suite
+
+    def _following_folder(self, folder):
+        """Playlist qui suivra `folder` selon le choix « Ensuite » (ou None)."""
+        mode = self.settings.get("after_playlist", "next")
+        order = list(getattr(self, "_playlist_order", []))
+        if mode == "stop" or not folder:
+            return None
+        if mode == "repeat":
+            return folder
+        if mode == "choose":
+            f = self.settings.get("after_playlist_folder")
+            if f in order:
+                return f
+        if folder in order and len(order) > 1:
+            return order[(order.index(folder) + 1) % len(order)]
+        return order[0] if order and order[0] != folder else None
+
+    def _continue_playlist(self, folder):
+        """Appelé par le moteur (autre fil) quand la playlist en cours se termine."""
+        nxt = self._following_folder(folder)
+        if not nxt:
+            return None
+        conn = db.connect(self.db_path)
+        try:
+            hidden = set(self.settings.get("hidden", {}).get(nxt, []))
+            rows = [dict(r) for r in library.playlist_tracks(conn, nxt) if r["path"] not in hidden]
+        finally:
+            conn.close()
+        if self.settings.get("after_playlist") == "choose":
+            self.bus.after_used.emit()          # « Choisir » vaut pour une fois
+        return (nxt, rows) if rows else None
+
+    def _on_after_used(self):
+        self.settings["after_playlist"] = "next"
+        save_settings(self.settings)
+        self.next_pl_mode.setCurrentIndex(self.next_pl_mode.findData("next"))
+
+    def _on_next_mode(self, i):
+        mode = self.next_pl_mode.itemData(i)
+        if mode == "choose":
+            menu = QMenu(self)
+            for f in getattr(self, "_playlist_order", []):
+                a = menu.addAction(self._display_name(f))
+                a.setData(f)
+            act = menu.exec(self.next_pl_mode.mapToGlobal(self.next_pl_mode.rect().bottomLeft()))
+            if act is None:
+                self.next_pl_mode.setCurrentIndex(
+                    self.next_pl_mode.findData(self.settings.get("after_playlist", "next")))
+                return
+            self.settings["after_playlist_folder"] = act.data()
+        self.settings["after_playlist"] = mode
+        save_settings(self.settings)
+        if self.engine is not None:
+            self.engine.reset_continue()
+        self._update_next_label()
+
+    def _current_playing_folder(self):
+        cur = self._current_track_row()
+        if cur:
+            return (cur.get("_base") or cur).get("folder")
+        return None
+
+    def _update_next_label(self):
+        folder = self._current_playing_folder() or self.current_folder
+        nxt = self._following_folder(folder)
+        if self.settings.get("after_playlist") == "stop" or not nxt:
+            txt = "fin de la musique après cette playlist"
+        else:
+            txt = f"<b>{self._display_name(nxt)}</b>"
+        self.next_pl_label.setText(f"<span style='color:{tc('#8a90a0')};font-size:11px;"
+                                   f"letter-spacing:1px'>ENSUITE</span>&nbsp;&nbsp;{txt}")
+
     def _drop_rows(self, ids, at):
         if self.engine is None:
             self.status.setText("Lance d'abord une playlist, puis glisse des morceaux dans « À suivre »")
@@ -2921,8 +3031,23 @@ class MainWindow(QMainWindow):
 
     # ---------------------------------------------------------------- rafraîchissement
 
+    def _update_play_here(self):
+        playing = self._is_playing()
+        txt = "⇄  Enchaîner cette playlist" if playing else "▶  Lancer la playlist ici"
+        if self.btn_play_here.text() != txt:
+            self.btn_play_here.setText(txt)
+            self.btn_play_here.setToolTip(
+                "Passe à cette playlist en fondu, sans couper la musique (durée : réglette ⇄)"
+                if playing else "Lance la playlist à partir du morceau sélectionné (Entrée ou double-clic)")
+        key = (self._current_playing_folder(), self.settings.get("after_playlist"),
+               self.settings.get("after_playlist_folder"))
+        if key != getattr(self, "_next_key", None):
+            self._next_key = key
+            self._update_next_label()
+
     def refresh_player(self):
         eng = self.engine
+        self._update_play_here()
         if eng is None:
             return
         if eng.finished:

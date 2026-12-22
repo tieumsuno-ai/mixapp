@@ -35,6 +35,7 @@ import time
 from collections import deque
 
 import numpy as np
+from pathlib import Path
 
 from . import highlights as HL
 from . import ordering
@@ -63,6 +64,9 @@ class Engine:
         self.priority: deque[dict] = deque()
         self.cache: dict[int, Track] = {}
         self.skip_requests = 0
+        self.switch_request = None     # (secondes) : enchaîner tout de suite en fondu
+        self.continue_fn = None        # fonction(dossier) → (dossier, morceaux) à la fin d'une playlist
+        self._cont_checked = -1        # longueur de self.auto au dernier essai (évite de redemander)
         self.finished = False
         self.history: list[dict] = []
         self.frames_out = 0
@@ -432,8 +436,53 @@ class Engine:
         with self.lock:
             del self.priority[index]
 
+    def _maybe_continue(self):
+        """Fin de la playlist en vue : on enchaîne sur la suivante (sous verrou)."""
+        if self.priority or self.auto_idx < len(self.auto) or self.continue_fn is None:
+            return
+        if self._cont_checked == len(self.auto) or not self.auto:
+            return
+        self._cont_checked = len(self.auto)
+        try:
+            res = self.continue_fn(self.auto[-1].get("folder"))
+        except Exception as e:
+            self.log(f"⚠ playlist suivante : {e}")
+            return
+        if not res:
+            return
+        folder, rows = res
+        rows = [dict(r) for r in rows]
+        if not rows:
+            return
+        if self.dj_order:
+            rows = ordering.dj_order(rows, rows[0]["id"])
+        self.auto.extend(rows)
+        self._cont_checked = len(self.auto)
+        self.log(f"↪ playlist suivante : {Path(folder).name}")
+
+    def reset_continue(self):
+        """Le choix « Ensuite » a changé : la fin de playlist sera réévaluée."""
+        with self.lock:
+            self._cont_checked = -1
+
+    def switch_playlist(self, rows: list[dict], start: int, seconds: float):
+        """« Enchaîner cette playlist » : remplace la playlist en cours (les
+        demandes « À suivre » restent devant) et enchaîne tout de suite en fondu."""
+        rows = [dict(r) for r in rows]
+        self._folder_order = [r["id"] for r in rows]
+        if self.dj_order:
+            rows = ordering.dj_order(rows, rows[start]["id"])
+            start = 0
+        with self.lock:
+            self._cancel_pending(requeue=False)
+            self.auto = rows
+            self.auto_idx = start
+            self._cont_checked = -1
+            self.switch_request = float(seconds)
+
     def peek_next(self) -> dict | None:
         with self.lock:
+            self._maybe_continue()
             if self.pending is not None:
                 return self.pending.b.row
             if self.priority:
@@ -445,6 +494,7 @@ class Engine:
     def upcoming(self, n: int = 10) -> list[tuple[str, dict]]:
         """Ce qui va être joué : [('figé'|'prioritaire'|'playlist', row), …]"""
         with self.lock:
+            self._maybe_continue()
             out = []
             if self.pending is not None:
                 out.append(("figé", self.pending.b.row))
@@ -454,6 +504,7 @@ class Engine:
 
     def _pop_next(self) -> dict | None:
         with self.lock:
+            self._maybe_continue()
             if self.priority:
                 r = self.priority.popleft()
                 r["_from_priority"] = True
@@ -718,6 +769,8 @@ class Engine:
             return
         if self.stopping:
             return
+        if self.switch_request is not None:
+            self._handle_switch()
         if self.skip_requests:
             self._handle_skip()
 
@@ -746,7 +799,8 @@ class Engine:
         with self.lock:
             seg = self.cur
             ready = (seg is not None and seg.trans is None and seg.next is None
-                     and self.pending is None and not self.stopping and not self.skip_requests)
+                     and self.pending is None and not self.stopping and not self.skip_requests
+                     and self.switch_request is None)
             if ready:
                 a = seg.track
                 now = seg.pos / SR
@@ -766,7 +820,8 @@ class Engine:
         with self.lock:
             still = (self.cur is seg and self.pending is None and not self.stopping
                      and self.next_style == style
-                     and not self.skip_requests and self.peek_next() is not None
+                     and not self.skip_requests and self.switch_request is None
+                     and self.peek_next() is not None
                      and self.peek_next()["id"] == row["id"])
             if not still:
                 return
@@ -841,6 +896,52 @@ class Engine:
                           "pullup": "↺ pull-up"}.get(style, "〰 arrêt en écho"))
             elif self.cur is not None and self.stopping:
                 self.stop_requests += 1          # réessayer
+
+    def _handle_switch(self):
+        """Fondu vers le premier morceau de la nouvelle playlist (ou d'une
+        demande), posé sur le temps, sur la durée de la réglette."""
+        with self.lock:
+            seconds, seg = self.switch_request, self.cur
+            if seg is None:
+                self.switch_request = None
+                return
+            if seg.trans is not None or seg.next is not None:
+                return                        # un enchaînement est en cours : on attend sa fin
+            if self.pending is not None and not self._cancel_pending(requeue=True):
+                return                        # enchaînement déjà lancé : on attend sa fin
+            self.switch_request = None
+            pos = seg.pos
+        row = self._pop_next()
+        if row is None:
+            return
+        b = self._view(self._get_track(row), quick=True)
+        a = seg.track
+        t = pos / SR + 0.6                    # le temps de calculer, sans à-coup
+        bar = 4 * 60.0 / a.bpm if (a is not None and a.analyzed) else 2.0
+        if a is not None and a.analyzed:
+            t = a.next_beat_after(t)
+        p = int(round(t * SR))
+        bars = max(1, int(round((seconds or 6.0) / bar)))
+        n = max(int(0.5 * SR), min(int(round(bars * bar * SR)), len(seg.audio) - p))
+        bs = b.row.get("_hl_entry")
+        b_s = int(round((bs if bs is not None else (b.first_beat if b.analyzed else 0)) * SR))
+        a_seg = np.zeros((n, 2), np.float32)
+        src = seg.audio[p:p + n]
+        a_seg[:len(src)] = src
+        b_seg = np.zeros((n, 2), np.float32)
+        sb = b.audio[b_s:b_s + n]
+        b_seg[:len(sb)] = sb
+        w = np.linspace(0, np.pi / 2, n, dtype=np.float32)[:, None]
+        buf = (a_seg * np.cos(w) + b_seg * np.sin(w)).astype(np.float32)
+        tr = Transition("fade", p, buf, b, 0, b_s, info=dict(switch=True))
+        with self.lock:
+            if self.cur is seg and seg.pos < p:
+                seg.end = p
+                self.pending = tr
+                self.log(f"⇄ fondu vers {b.label}")
+            else:                              # trop tard : on réessaie au passage suivant
+                self._push_back(row)
+                self.switch_request = seconds
 
     def _handle_skip(self):
         with self.lock:
