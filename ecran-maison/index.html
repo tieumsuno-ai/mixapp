@@ -300,11 +300,11 @@
     11% { transform: rotate(-8deg); } 15% { transform: rotate(5deg); } }
 
   /* ---------- Pages en glissant ---------- */
-  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1400%;
+  #pages { position: fixed; top: 0; left: 0; height: 100%; width: 1500%;
     display: -webkit-box; display: -webkit-flex; display: flex;
     -webkit-transform: translate3d(-33.3333%,0,0); transform: translate3d(-33.3333%,0,0); }
   #pages.anim { -webkit-transition: -webkit-transform 0.38s cubic-bezier(.2,.8,.2,1); transition: transform 0.38s cubic-bezier(.2,.8,.2,1); }
-  .ecran { width: 7.142857%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .ecran { width: 6.666667%; height: 100%; position: relative; overflow: hidden; -webkit-flex-shrink: 0; flex-shrink: 0; }
   .page-scene { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
   .annexe { padding: 5vh 4.5vw 4vh; box-sizing: border-box; height: 100%; -webkit-transition: opacity 2s; transition: opacity 2s; }
   body.attenue .annexe { opacity: 0.55; }
@@ -1512,6 +1512,19 @@
   .nv { position: absolute; left: 3.5vw; right: 3.5vw; top: 0; bottom: 0; }
   .nv .lab { font-size: 2.9vh; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #a98bff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nv .aj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Ce week-end */
+  .dp-scene.dp-we { padding: 0 !important; display: block; text-align: left; }
+  .we-g { position: absolute; left: 0; top: 0; bottom: 0; width: 31vw; } .we-g .lab { position: absolute; top: 5.5vh; }
+  .we-n { position: absolute; left: -0.4vw; top: 12vh; font-size: 15vh; line-height: 1; font-weight: 800; letter-spacing: -0.05em; white-space: nowrap; }
+  .we-m { position: absolute; top: 28vh; font-size: 6vh; font-weight: 300; margin-bottom: 2vh; }
+  .we-j { position: relative; top: 40vh; height: 16vh; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .we-j svg { width: 13vh; height: 13vh; margin: 0 1.4vw 0 -1.4vh; } .we-j b { display: block; font-size: 3.9vh; font-weight: 300; line-height: 1.1; }
+  .we-j span { font-size: 7vh; font-weight: 800; line-height: 1.05; color: #c6ff3d; } .we-j em { font-style: normal; font-size: 3.4vh; font-weight: 800; color: #a98bff; margin-left: 0.8vw; white-space: nowrap; } .we-j.fini { opacity: 0.3; }
+  .we-bt { position: absolute; left: 0; bottom: 12.5vh; } .nv button.we-bt { border-radius: 3vh; height: 9.4vh; padding: 0 2vw; font-size: 3.9vh; font-weight: 800; background: #1f1f1f; font-family: inherit; }
+  .we-av { position: absolute; left: 0; bottom: 4.5vh; font-size: 2.7vh; font-weight: 300; line-height: 1.2; color: #cfcfcf; }
+  .we-l { position: absolute; left: 35.5vw; right: 0; top: 3vh; bottom: 4vh; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .we-e { -webkit-flex: 1; flex: 1; min-height: 0; border-top: 2px solid #242424; padding-top: 2.4vh; } .we-e:first-child { border-top: 0; }
+  .we-e .n { font-weight: 800; line-height: 1.2; } .we-e .x { font-size: 4vh; font-weight: 300; line-height: 1.18; margin-top: 0.4vh; } .we-e .i { color: #c6ff3d; font-weight: 800; margin-top: 0.8vh; }
   /* La blague du jour */
   .dp-scene.dp-rire { padding: 0 !important; display: block; text-align: left; }
   .dp-rire .du-tag { position: absolute; left: 4.5vw; top: 5.5vh; font-size: 2.9vh; }
@@ -1662,6 +1675,7 @@
 <section class="ecran"><div id="page-anglais" class="page-scene"></div></section>
 <section class="ecran"><div id="page-monde" class="page-scene"></div></section>
 <section class="ecran"><div id="page-rire" class="page-scene"></div></section>
+<section class="ecran"><div id="page-weekend" class="page-scene"></div></section>
 </div>
 <div id="match"><div class="bande"></div><div class="filigrane" id="filigrane"></div><div class="balayage"></div>
   <button class="fermer" onclick="reduireMatch()">&times;</button>
@@ -1669,7 +1683,7 @@
 </div>
 <div id="but"></div>
 <div id="diaporama" onclick="dernierToucher = new Date().getTime(); arreterDiaporama(); allerA(PAGE_ACCUEIL);"></div>
-<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="points"><i></i><i></i><i></i><i class="actif"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <style id="wc-anim"></style>
 <style id="noel-anim"></style>
 <div id="wc-video"><video id="wc-lecteur" muted playsinline webkit-playsinline loop autoplay></video><div class="wc-titre" id="wc-video-titre"></div>
@@ -1699,6 +1713,7 @@ var CONFIG_DEFAUT = {
   urlInterieur: null, urlActus: "actus.json", urlAgenda: "agenda.json", agendaLignes: 3, lumieresAccueil: null, joursActus: 30, secondesParInfo: 8, animerIcones: true, interrupteurs: null,
   stars: [],             // « La star du jour » : { image: "stars/xxx.jpg", nom: "Prénom Nom", role: "Acteur", dates: "1946 – 1991", phrase: "…" } (*mot* = en vert)
   vignettes: {},
+  sorties: [], sortiesSans: [], sortiesKm: 70,   // page « Ce week-end » : lieux à ajouter, à retirer, distance maximum
   blaguesLutin: true,    // décembre : blague plein écran du lutin toutes les 10 min (blaguesMinutes), de 7 h au soir
   enigme: null,          // énigme du jour pour enfant, ex. { prenom: "Zoé", max: 50 } (max = plus grand nombre connu)         // images personnelles pour « En cours de lecture », ex. { "Netflix": "netflix.png" }
   flat: true,            // style « flat » noir (flat: false pour revenir au style précédent)
@@ -3286,7 +3301,7 @@ setInterval(function () { try { animerSvg(); } catch (e) {} }, 2000);
 /* ---------- Pages en glissant : Agenda · Météo · Webcams · ACCUEIL · Maison · Foot · Cantine ----------
    Glisser du doigt (ou de la souris, ou flèches du clavier). Retour à l'accueil après 3 min sans toucher. */
 var PAGE_WEBCAMS = 2, PAGE_ACCUEIL = 3, PAGE_MAISON = 4, PAGE_FOOT = 5, pageActuelle = 3, dernierContact = new Date().getTime(), glisse = null;
-var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage, rendreAnglaisPage, rendreMondePage, rendreRirePage], NB_PAGES = 14;
+var RENDUS_PAGES = [rendreAgenda, rendreMeteo, rendreWebcams, null, rendreMaisonPage, rendreFoot, rendreCantine, rendreJourPage, rendreSavezPage, rendreEnigmePage, rendreStarPage, rendreAnglaisPage, rendreMondePage, rendreRirePage, rendreWeekendPage], NB_PAGES = 15;
 // « Ce jour-là » et « Le saviez-vous ? » aussi en pages (glisser après la Cantine) : même rendu que dans le défilement,
 // redessiné seulement quand le contenu change (sinon les cartes rejoueraient leur animation toutes les 15 s)
 // remplit l'écran : grossit d'abord le texte principal (anecdote, événements), puis zoome toute la scène jusqu'à occuper l'écran
@@ -3658,6 +3673,110 @@ function rireAutre(bt, ev) {
   if (sc) { var z = sc.parentNode; z.innerHTML = sceneRire(new Date()); rireAjuste(z); }
 }
 function rendreRirePage() { var n = new Date(); pageScene("page-rire", n.toDateString(), function () { return sceneRire(n); }, "La blague du jour"); rireAjuste(el("page-rire")); }
+/* ---------- Ce week-end : trois sorties selon la météo de samedi et dimanche ----------
+   n nom, v ville, p position, t type (o dehors, d dedans), c genre, x description, i infos, f = sortie de saison (en premier), chaud = à partir de 23°,
+   o périodes d'ouverture : ["2026-12-05","2027-01-03"] (dates précises) ou ["04-01","11-01"] (tous les ans) ; sans o : toute l'année.
+   Vérifié en décembre 2026. config.js : sorties: [ {…} ] pour en ajouter, sortiesSans: ["nom"] pour en retirer, sortiesKm: 70. */
+var SORTIES = [
+  { n: "La forêt et le château de la Chasse", v: "Forêt de Montmorency", p: [49.042, 2.277], t: "o", c: "balade", x: "Le tour des étangs, facile même avec des enfants. Prenez des bottes.", i: "gratuit" },
+  { n: "Le château d'Écouen", v: "Écouen", p: [49.0194, 2.3817], t: "d", c: "chateau", x: "Le musée de la Renaissance, ses cheminées peintes et ses coffres.", i: "fermé entre midi et 14 h" },
+  { n: "Le château de Chantilly", v: "Chantilly", p: [49.1939, 2.4853], t: "d", c: "chateau", x: "Le château, puis les chevaux des Grandes Écuries l'après-midi.", i: "dès 10 h", o: [["2026-11-02", "2027-01-03"], ["2027-01-23", "2028-01-02"]] },
+  { n: "Les étangs de Commelles", v: "Coye-la-Forêt", p: [49.130, 2.455], t: "o", c: "balade", x: "Quatre étangs et un petit château de conte de fées en pleine forêt.", i: "gratuit" },
+  { n: "L'abbaye de Royaumont", v: "Asnières-sur-Oise", p: [49.1447, 2.3822], t: "d", c: "abbaye", x: "Le cloître, les grandes salles gothiques et le salon de thé.", i: "dès 10 h" },
+  { n: "Contes d'hiver à La Roche-Guyon", v: "La Roche-Guyon", p: [49.0808, 1.6292], t: "d", c: "chateau", f: 1, x: "Un château creusé dans la falaise, décoré pour Noël.", i: "de 13 h à 19 h", o: [["2026-12-05", "2027-01-03"]] },
+  { n: "Le château de La Roche-Guyon", v: "La Roche-Guyon", p: [49.0808, 1.6292], t: "o", c: "chateau", x: "On grimpe au donjon par un escalier taillé dans la craie.", i: "de 10 h à 18 h", o: [["04-01", "11-01"]] },
+  { n: "Noël Gaulois au Parc Astérix", v: "Plailly", p: [49.1342, 2.5711], t: "o", c: "parc", f: 1, x: "Manèges, glisse et spectacles dans le village illuminé.", i: "de 11 h à 20 h · 57 €", o: [["2026-12-19", "2027-01-03"]] },
+  { n: "Le Parc Astérix", v: "Plailly", p: [49.1342, 2.5711], t: "o", c: "parc", x: "Une grande journée de manèges et de spectacles.", i: "billet en ligne", o: [["2027-04-03", "2027-08-31"]] },
+  { n: "La Mer de Sable", v: "Ermenonville", p: [49.150, 2.698], t: "o", c: "parc", x: "Far West, cascades à cheval et manèges pour les plus jeunes.", i: "voir le calendrier", o: [["04-03", "11-07"]] },
+  { n: "Sherwood Parc", v: "Viarmes", p: [49.130, 2.350], t: "o", c: "parc", x: "Accrobranche et tyroliennes, dès les tout-petits.", i: "réserver en ligne", o: [["03-22", "11-01"]] },
+  { n: "La plage de L'Isle-Adam", v: "L'Isle-Adam", p: [49.112, 2.224], t: "o", c: "baignade", x: "Une vraie plage de sable au bord de l'Oise.", i: "de 10 h à 19 h", o: [["06-06", "08-30"]], chaud: 1 },
+  { n: "L'Isle-Adam au fil de l'eau", v: "L'Isle-Adam", p: [49.112, 2.224], t: "o", c: "ville", x: "Les ponts, les îles et les bords de l'Oise, puis un goûter en ville.", i: "gratuit" },
+  { n: "Auvers, sur les pas de Van Gogh", v: "Auvers-sur-Oise", p: [49.071, 2.171], t: "o", c: "ville", x: "L'église, les champs de blé et les ruelles de ses tableaux.", i: "gratuit" },
+  { n: "Le château d'Auvers", v: "Auvers-sur-Oise", p: [49.0714, 2.1694], t: "d", c: "musee", x: "Une visite en images dans le monde des peintres.", i: "dès 10 h", o: [["2026-04-18", "2027-01-03"], ["2027-03-01", "2027-12-31"]] },
+  { n: "La chambre de Van Gogh", v: "Auvers-sur-Oise", p: [49.0705, 2.1720], t: "d", c: "musee", x: "La petite chambre de l'auberge Ravoux, restée intacte.", i: "environ 10 €", o: [["03-06", "11-20"]] },
+  { n: "Le musée de l'Air et de l'Espace", v: "Le Bourget", p: [48.9472, 2.4350], t: "d", c: "musee", x: "De vrais avions, des fusées et le Concorde.", i: "dès 10 h · gratuit avant 26 ans" },
+  { n: "Le parc de l'abbaye de Maubuisson", v: "Saint-Ouen-l'Aumône", p: [49.0447, 2.1111], t: "o", c: "abbaye", x: "Canaux, grands platanes et vestiges du Moyen Âge.", i: "gratuit" },
+  { n: "Le monde de Clovis", v: "Guiry-en-Vexin", p: [49.1094, 1.8506], t: "d", c: "musee", x: "Armes, bijoux et objets des Francs au musée archéologique.", i: "13 h à 18 h · gratuit", o: [["2026-11-01", "2027-02-21"]] },
+  { n: "Le musée archéologique", v: "Guiry-en-Vexin", p: [49.1094, 1.8506], t: "d", c: "musee", x: "Des trésors trouvés sous nos pieds, dans un joli village.", i: "13 h à 18 h · gratuit", o: [["2027-02-22", "2099-12-31"]] },
+  { n: "La Cité des enfants", v: "Paris, La Villette", p: [48.8956, 2.3879], t: "d", c: "science", x: "On touche, on construit, on expérimente pendant 1 h 30.", i: "réserver sa séance" },
+  { n: "Les rois de la basilique Saint-Denis", v: "Saint-Denis", p: [48.9355, 2.3597], t: "d", c: "abbaye", x: "Les tombeaux des rois et reines, sous des vitraux géants.", i: "dimanche dès midi · gratuit avant 26 ans" },
+  { n: "Les étangs de Cergy", v: "Île de loisirs de Cergy", p: [49.026, 2.052], t: "o", c: "balade", x: "Un grand tour au bord de l'eau, à pied ou à vélo.", i: "accès libre" },
+  { n: "Le lac d'Enghien", v: "Enghien-les-Bains", p: [48.970, 2.305], t: "o", c: "ville", x: "Une petite balade au bord du lac, puis un chocolat chaud.", i: "gratuit" },
+  { n: "Senlis, la ville médiévale", v: "Senlis", p: [49.207, 2.586], t: "o", c: "ville", x: "Ruelles pavées, remparts et cathédrale : un décor de film.", i: "gratuit" },
+  { n: "Le lac Bleu de Carnelle", v: "Forêt de Carnelle", p: [49.125, 2.305], t: "o", c: "balade", x: "Un petit lac caché au milieu des bois.", i: "gratuit" },
+  { n: "La piscine", v: "près de chez vous", t: "d", c: "sport", x: "Une matinée dans l'eau, et peu importe la pluie.", i: "voir les horaires" },
+  { n: "Le cinéma", v: "près de chez vous", t: "d", c: "cine", x: "Un film en famille, avec du pop-corn pour tout le monde.", i: "voir les séances" }
+];
+var wePlus = 0;
+function weOuvert(e, d) {
+  var iso = d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()), md = iso.substr(5), i;
+  if (e.t === "d" && (md === "12-25" || md === "01-01" || md === "05-01")) return false;
+  if (!e.o) return true;
+  for (i = 0; i < e.o.length; i++) { var c = e.o[i][0].length === 5 ? md : iso; if (c >= e.o[i][0] && c <= e.o[i][1]) return true; }
+  return false;
+}
+function weKm(e) {   // distance par la route, estimée (vol d'oiseau × 1,3)
+  if (!e.p) return 0;
+  var r = Math.PI / 180, x = (e.p[1] - CONFIG.longitude) * r * Math.cos((e.p[0] + CONFIG.latitude) / 2 * r), y = (e.p[0] - CONFIG.latitude) * r;
+  return Math.max(1, Math.round(Math.sqrt(x * x + y * y) * 6371 * 1.3));
+}
+function weJours(now) {   // samedi et dimanche à venir (dès dimanche 17 h : le week-end suivant)
+  var j = now.getDay(), k = j === 0 ? (now.getHours() < 17 ? -1 : 6) : 6 - j, l = [], i, q, m = etatMeteo && etatMeteo.daily;
+  for (i = 0; i < 2; i++) {
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + k + i), iso = d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate()), o = { d: d, passe: i === 0 && k < 0 };
+    if (m) for (q = 0; q < m.time.length; q++) if (m.time[q] === iso) {
+      o.max = Math.round(m.temperature_2m_max[q]); o.pluie = m.precipitation_probability_max ? m.precipitation_probability_max[q] || 0 : 0; o.ic = meteoInfo(m.weather_code[q])[1];
+      o.vent = m.wind_gusts_10m_max ? m.wind_gusts_10m_max[q] || 0 : 0;
+    }
+    o.beau = o.max === undefined || (o.pluie < 45 && o.max >= 4 && o.vent < 60);
+    l.push(o);
+  }
+  return l;
+}
+function weChoix(now) {
+  var js = weJours(now), sem = Math.floor((jourNumero(js[0].d) + 2) / 7), tous = SORTIES.concat(CONFIG.sorties || []), sans = CONFIG.sortiesSans || [], l = [], i, k, r = enHasard(20261);
+  var jo = js[0].passe ? js[1] : js[1].beau && (!js[0].beau || (js[1].pluie || 0) + 5 < (js[0].pluie || 0)) ? js[1] : js[0], jd = js[0].passe ? js[1] : jo === js[0] ? js[1] : js[0], dehors = jo.beau;
+  for (i = 0; i < tous.length; i++) l.push(tous[i]);
+  for (i = l.length - 1; i > 0; i--) { k = Math.floor(r() * (i + 1)); var x = l[i]; l[i] = l[k]; l[k] = x; }
+  function bons(t, j) {
+    var o = [], fin = [], m, autre = j === js[0] ? js[1] : js[0];
+    for (m = 0; m < l.length; m++) { var e = l[m];
+      if (e.t !== t || (!weOuvert(e, j.d) && !weOuvert(e, autre.d)) || sans.indexOf(e.n) >= 0 || weKm(e) > (CONFIG.sortiesKm || 70) || (e.chaud && !(j.max >= 23))) continue;
+      (e.f ? fin : o).push(e);
+    }
+    var n = o.length ? reste((sem + wePlus) * (t === "o" ? 2 : 1), o.length) : 0;
+    o = o.slice(n).concat(o.slice(0, n));
+    return wePlus % 2 ? o : fin.concat(o);   // les sorties de saison d'abord
+  }
+  var a = bons("o", jo), b = bons("d", jd), res = [], genres = {}, villes = {};
+  function prend(liste, j, large) {
+    for (var m = 0; m < liste.length; m++) {
+      var e = liste[m];
+      if (villes[e.v] || (!large && genres[e.c]) || !weOuvert(e, j.d)) continue;
+      genres[e.c] = villes[e.v] = 1; res.push({ e: e, j: j }); return true;
+    }
+    return false;
+  }
+  var un = js[0].passe ? js[1] : js[0], deux2 = js[1];
+  if (dehors && jd.beau && jo.max >= 20) { prend(a, un); prend(a, deux2); prend(a, deux2); }   // grand beau temps : tout dehors
+  else if (dehors) { prend(a, jo); prend(b, jd); prend(a, jo); }
+  else { prend(b, un); prend(b, deux2); prend(b, deux2); }
+  for (i = 0; i < 3 && res.length < 3; i++) prend(b, jd, true) || prend(b, jo, true) || (dehors && prend(a, jo, true));
+  res.sort(function (x1, x2) { return x1.j.d - x2.j.d; });
+  return { jours: js, liste: res, dehors: dehors };
+}
+function sceneWeekend(now) {
+  var w = weChoix(now), a = w.jours[0].d, b = w.jours[1].d, h = "", m = "", i;
+  for (i = 0; i < 2; i++) { var j = w.jours[i];
+    m += '<div class="we-j' + (j.passe ? " fini" : "") + '">' + (j.ic ? svgIcone(j.ic) : "") + '<div><b>' + (i ? "Dimanche" : "Samedi") + "</b>" + (j.max === undefined ? "" : "<span>" + j.max + "°</span>" + (j.pluie >= 20 ? "<em>pluie " + j.pluie + " %</em>" : "<em>sec</em>")) + "</div></div>"; }
+  for (i = 0; i < w.liste.length; i++) { var e = w.liste[i].e, km = weKm(e);
+    h += '<div class="we-e"><div class="lab">' + (w.liste[i].j === w.jours[1] ? "Dimanche" : "Samedi") + (e.t === "o" ? " · dehors" : " · à l'abri") + '</div><div class="n aj">' + echap(e.n) + '</div><div class="x">' + echap(e.x) + '</div><div class="i aj">' + (km ? km + " km · " : "") + echap(e.i) + "</div></div>"; }
+  return '<div class="dp-scene dp-we" onclick="enToucher(event)"><div class="nv"><div class="we-g"><div class="lab">Ce week-end</div><div class="we-n">' + a.getDate() + "–" + b.getDate() + '</div><div class="we-m">' + MOIS[b.getMonth()] + "</div>" + m +
+    '<button class="we-bt" onclick="weAutres(this, event)">D\'autres idées</button><div class="we-av">Vérifiez les horaires<br>avant de partir</div></div><div class="we-l">' + h + "</div></div></div>";
+}
+function weAjuste(z) { var l = z ? z.querySelectorAll(".we-l .n") : [], i; for (i = 0; i < l.length; i++) acAjuste(l[i], 6, 3.8); l = z ? z.querySelectorAll(".we-l .i") : []; for (i = 0; i < l.length; i++) acAjuste(l[i], 3.7, 2.8); }
+function weAutres(bt, ev) { enToucher(ev); wePlus++; var sc = bt; while (sc && String(sc.className).indexOf("dp-we") < 0) sc = sc.parentNode; if (sc) { var z = sc.parentNode; z.innerHTML = sceneWeekend(new Date()); weAjuste(z); } }
+function rendreWeekendPage() { var n = new Date(); pageScene("page-weekend", n.toDateString() + n.getHours() + !!etatMeteo, function () { return sceneWeekend(n); }, "Ce week-end"); weAjuste(el("page-weekend")); }
 function rendreAnglaisPage() { var n = new Date(); pageScene("page-anglais", n.toDateString(), function () { return sceneAnglais(n); }, "Le mot d'anglais"); }
 function rendreMondePage() { var n = new Date(); pageScene("page-monde", n.toDateString(), function () { return sceneMonde(n); }, "Le pays du jour"); }
 function rendreEnigmePage() {
@@ -4657,7 +4776,7 @@ function taperLutin(e) {
    Réglages (config.js) : diaporama: false pour le couper, secondesDiapo (30 par défaut). */
 var DIAPO_PAGES = { previsions: 1, webcams: 2, agenda: 0, maison: 4, foot: 5, cantine: 6 };
 // tous les écrans passent dans le diaporama (et restent accessibles en glissant)
-var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "rire", "savez", "webcams", "agenda", "maison", "foot", "cantine", "enigme", "star", "anglais", "monde"], diapoIdx = 0, diapoDebut = new Date().getTime(),
+var DIAPO_ETAPES = ["accueil", "horloge", "meteo", "previsions", "jour", "rire", "savez", "webcams", "agenda", "weekend", "maison", "foot", "cantine", "enigme", "star", "anglais", "monde"], diapoIdx = 0, diapoDebut = new Date().getTime(),
     dernierToucher = 0, diapoScene = "accueil", etatCeJour = null;
 function chargerJour() {
   setTimeout(chargerJour, 2 * 3600000);
@@ -4667,6 +4786,7 @@ function sceneDispo(nom) {
   var now = new Date();
   if (nom === "actus") return slidesActus(now).length > 0;
   if (nom === "savez") return true;
+  if (nom === "weekend") return !!etatMeteo && (now.getDay() >= 3 || (now.getDay() === 0 && now.getHours() < 17));   // du mercredi au dimanche
   if (nom === "jour") return !!(etatCeJour && etatCeJour.date === now.getFullYear() + "-" + deux(now.getMonth() + 1) + "-" + deux(now.getDate()) &&
     (spectacle(etatCeJour.evenements, 1).length || spectacle(etatCeJour.naissances, 1).length));
   if (nom === "webcams") return !CONFIG.modeLeger && !!(etatWebcams && etatWebcams.length);
@@ -5257,10 +5377,11 @@ function majEcoute() {
 function montrerScene(nom) {
   diapoScene = nom;
   var z = el("diaporama"), now = new Date();
-  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde" || nom === "rire") {
-    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "rire" ? sceneRire(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
+  if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde" || nom === "rire" || nom === "weekend") {
+    try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "rire" ? sceneRire(now) : nom === "weekend" ? sceneWeekend(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
     if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
+    if (nom === "weekend") weAjuste(z);
     if (nom === "rire") {   // la chute arrive toute seule au bout de 10 s
       rireAjuste(z); clearTimeout(rireMinuteur);
       rireMinuteur = setTimeout(function () { if (diapoScene === "rire") rireChute(z.querySelector(".dp-rire")); }, 10000);
@@ -5292,7 +5413,7 @@ setInterval(function () {
     if (matchOuvert || el("but").className || el("wc-video").className) { diapoDebut = t; if (diapoScene !== "accueil") arreterDiaporama(); return; }
     // après un toucher : 3 min de calme, ramenées à 1 min quand une lecture attend son écran
     var footPrioritaire = footDirect && footDirect.etat === "in" && !matchReduit && (!footDirect.estime || matchOuvert);
-    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme" && diapoScene !== "anglais" && diapoScene !== "monde" && diapoScene !== "rire") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
+    if (t - dernierToucher < (!footPrioritaire && ecouteEnCours() ? 60000 : 3 * 60000)) { diapoDebut = t; diapoIdx = 0; if (el("diaporama").className === "on" && diapoScene !== "enigme" && diapoScene !== "anglais" && diapoScene !== "monde" && diapoScene !== "rire" && diapoScene !== "weekend") arreterDiaporama(); return; }   // l'énigme reste : Zoé la touche pour compter
     if (blague) { diapoDebut = t; return; }   // une blague du lutin est à l'écran
     // Sonos joue : l'écran « En écoute » reste affiché tant que ça joue
     // priorités : 1) le foot (match en direct, sauf s'il a été fermé avec ×)  2) la lecture en cours  3) le défilement normal
