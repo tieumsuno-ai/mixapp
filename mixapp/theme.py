@@ -14,48 +14,33 @@ _light = False
 # blanc « #fff » sur fond coloré…) restent identiques dans les deux thèmes.
 LIGHT = {
     # fonds : gris doux plutôt que blanc pur (moins éblouissant)
-    "#15171c": "#e3e6ec",   # fenêtre
-    "#1b1e24": "#f4f5f8",   # listes, lecteur
-    "#1f2229": "#eaecf1",   # lignes alternées
-    "#22252d": "#f4f5f8",   # champs
-    "#2a2e38": "#d5dae3",   # boutons
-    "#343947": "#c9cfda",   # survol
-    "#343a48": "#c9cfda",
-    "#353a46": "#b9c0cc",   # bordures
-    "#333844": "#b9c0cc",
-    "#3a4050": "#aab2c0",
-    "#2f3b66": "#3d5bd9",   # sélection (texte blanc dessus)
-    "#3a2a2a": "#efd6d3",
-    "#6c8cff": "#3d5bd9",   # accent
-    "#4f6bed": "#3d5bd9",   # bouton principal (texte blanc)
-    # textes : nettement plus foncés
-    "#e6e6e6": "#12151b",
-    "#f2f2f2": "#0d1016",
-    "#ffffff": "#0d1016",   # textes « en cours » (les icônes blanches restent #fff)
-    "#c8cdd8": "#2a303d",
-    "#aab0bf": "#3a4152",
-    "#9aa3b5": "#3f4656",
-    "#8a90a0": "#4a5163",
-    "#6f7686": "#555c6e",
-    "#666": "#6b7180",
-    "#555": "#7a808c",
-    "#7a6060": "#8a5a5a",
-    "#5c6375": "#6b7180",
-    "#596074": "#8a91a0",
-    "#8fb3ff": "#1d3fae",   # à venir
-    "#7891c9": "#33447a",
-    "#646a78": "#5f6573",   # déjà joué
-    "#585e6b": "#6e7480",
-    "#555b67": "#6e7480",
-    "#ffd479": "#8a5400",   # prioritaire
-    "#e0b341": "#8a5400",   # « le saviez-vous ? »
+    "#07070b": "#e3e6ec",   # fenêtre
+    "#0f0f16": "#f1f3f7",   # panneau de droite, champs, console
+    "#12121b": "#d6dbe4",   # barre du bas
+    "#171722": "#ffffff",   # cartes, boutons, étiquettes
+    "#20202e": "#eceff5",   # survol
+    "#26263a": "#c3d6f2",   # sélection
+    "#2b2b3a": "#b4bbc8",   # traits
+    "#3a3a48": "#9aa2b1",   # rails des réglettes
+    # textes
+    "#f5f5fa": "#0d1016",
+    "#c9c9d6": "#262c38",
+    "#a4a4b4": "#3a4150",
+    "#8a8a9c": "#4a5163",
+    "#5c5c6e": "#667083",
+    # accents écrits (les aplats néon des boutons, eux, ne changent pas)
+    "#00e4fe": "#00647f",
+    "#c6ff1b": "#406600",
+    "#ff2bd7": "#a80088",
+    "#00e3fd": "#00a3c4",   # barre de lecture, égaliseur
+    "#c6ff1c": "#6fae00",
+    "#ffae1b": "#8a4d00",
 }
 
-# en clair, des bordures fines pour bien détacher listes, champs et boutons
+# en clair, un trait fin détache les boutons et les champs du fond
 LIGHT_EXTRA = """
-QListWidget, QTableWidget, QLineEdit { border: 1px solid #b9c0cc; }
-QPushButton { border: 1px solid #b9c0cc; }
-QPushButton#play, QPushButton#next, QPushButton#stop, QPushButton#primary, QPushButton#flat { border: none; }
+QLineEdit, QPushButton, QComboBox { border: 1px solid #b4bbc8; }
+QPushButton#play, QPushButton#next, QPushButton#stop, QPushButton#deck, QPushButton#primary { border: none; }
 """
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b")

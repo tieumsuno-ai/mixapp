@@ -13,6 +13,7 @@ for pkg in ("librosa", "soundfile", "sounddevice", "pedalboard", "soxr", "onnxru
 hidden += collect_submodules("librosa") + collect_submodules("scipy.signal")
 hidden += ["sklearn.utils._typedefs", "watchdog.observers"] + collect_submodules("onnxruntime.capi")
 datas += [("mixapp/models/spleeter2.onnx", "mixapp/models")]   # détection du chant
+datas += [("mixapp/fonts", "mixapp/fonts")]                       # police Inter (licence libre OFL)
 
 a = Analysis(
     ["MixApp.pyw"],
