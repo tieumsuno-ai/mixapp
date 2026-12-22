@@ -26,9 +26,9 @@ import time
 from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import (QAction, QColor, QFont, QIcon, QKeySequence, QLinearGradient, QPainter,
+from PySide6.QtGui import (QColor, QFont, QIcon, QKeySequence, QPainter,
                            QPainterPath, QPen, QPixmap, QShortcut)
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QFileDialog, QFrame,
+from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QFrame,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMainWindow, QMenu, QMessageBox, QProgressBar,
                                QProxyStyle, QPushButton, QSizePolicy, QSlider, QSplitter, QStackedWidget, QStyle, QTableWidget,
@@ -39,69 +39,88 @@ from .engine import Engine
 from . import theme
 from .theme import c as tc
 from . import artwork
-from .deckview import DeckView, dominant_color
-from .widgets import Equalizer, MixBadge, SeekBar, ThemeSwitch, make_icon
+from . import neon
+from .deckview import DeckView
+from .widgets import Choice, Equalizer, MixBadge, SeekBar, ThemeSwitch, make_icon
 from .transitions import SR
 
 APP_NAME = "MixApp"
 MOD = "⌘" if sys.platform == "darwin" else "Ctrl"
-COMPAT_COLORS = {"vert": "#3ecf6e", "orange": "#f0a43a", "rouge": "#e5534b", "inconnu": "#555"}
 
 STYLE = """
-* { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial; font-size: 13px; }
-QMainWindow, QWidget { background: #15171c; color: #e6e6e6; }
-QLabel { background: transparent; }
-QLineEdit { background: #22252d; border: 1px solid #333844; border-radius: 8px;
-            padding: 8px 12px; font-size: 14px; color: #f2f2f2; }
-QLineEdit:focus { border-color: #6c8cff; }
-QListWidget, QTableWidget { background: #1b1e24; border: none; border-radius: 8px;
-            alternate-background-color: #1f2229; outline: 0; }
-QListWidget::item { padding: 6px 8px; border-radius: 6px; }
-QListWidget::item:selected, QTableWidget::item:selected { background: #2f3b66; color: #fff; }
-QHeaderView::section { background: #1b1e24; color: #8a90a0; border: none;
-            padding: 6px; font-size: 11px; text-transform: uppercase; }
-QPushButton { background: #2a2e38; border: 1px solid #353a46; border-radius: 8px;
-            padding: 7px 14px; color: #e6e6e6; }
-QPushButton:hover { background: #343947; }
-QPushButton:disabled { color: #666; }
-QPushButton#primary { background: #4f6bed; border-color: #4f6bed; color: white; font-weight: 600; }
-QPushButton#primary:hover { background: #5d79ff; }
-QPushButton#next { background: #2e7d5b; border-color: #2e7d5b; color: white;
-            font-weight: 600; font-size: 15px; padding: 10px 22px; }
-QPushButton#next:hover { background: #379a6f; }
-QPushButton#stop { background: #c0392b; border-color: #c0392b; color: white;
-            font-weight: 600; font-size: 13px; padding: 8px 14px; }
-QPushButton#stop:hover { background: #d84a3b; }
-QPushButton#stop:disabled { background: #3a2a2a; border-color: #3a2a2a; color: #7a6060; }
-QPushButton#play { background: #4f6bed; border-color: #4f6bed; color: white;
-            font-weight: 600; font-size: 15px; padding: 10px 22px; }
-QPushButton#play:hover { background: #5d79ff; }
-QPushButton#deck { background: #2a2e38; border-color: #3a4050; color: #e6e6e6;
-            font-weight: 600; font-size: 13px; padding: 8px 14px; }
-QPushButton#deck:hover { background: #343947; }
-QPushButton#deck:disabled, QPushButton#next:disabled { color: #666; background: #22252d; border-color: #2a2e38; }
-QPushButton#flat { background: transparent; border: none; padding: 6px; }
-QPushButton#flat:hover { background: #2a2e38; }
-QPushButton#hl { background: #2a2e38; border: 1px solid #3a4050; color: #c8cdd8;
-            font-weight: 600; padding: 8px 12px; }
-QPushButton#hl:checked { background: #b8860b; border-color: #e0a526; color: #fff; }
-QComboBox { background: #22252d; border: 1px solid #333844; border-radius: 8px; padding: 6px 10px; color: #e6e6e6; }
-QComboBox QAbstractItemView { background: #22252d; color: #e6e6e6; selection-background-color: #2f3b66; }
-QLabel#fact { color: #aab0bf; font-size: 12px; padding: 0 14px; }
-QLabel#remain { color: #e6e6e6; font-weight: 600; min-width: 52px; }
-QLabel#counter { color: #c8cdd8; font-size: 13px; }
-QLabel#section { color: #8a90a0; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
-QLabel#nowTitle { font-size: 20px; font-weight: 700; color: #f2f2f2; }
-QLabel#mixlen { color: #c8cdd8; font-weight: 600; min-width: 34px; }
-QLabel#nowInfo { color: #9aa3b5; font-size: 13px; }
-QLabel#transition { color: #f0a43a; font-weight: 600; }
-QFrame#player { background: #1b1e24; border-radius: 12px; }
-QProgressBar { background: #2a2e38; border: none; border-radius: 4px; height: 8px; }
-QProgressBar::chunk { background: #6c8cff; border-radius: 4px; }
-QProgressBar:hover { background: #343a48; }
-QSlider::groove:horizontal { background: #2a2e38; height: 4px; border-radius: 2px; }
-QSlider::handle:horizontal { background: #e6e6e6; width: 12px; margin: -5px 0; border-radius: 6px; }
-QSplitter::handle { background: #15171c; }
+* { font-family: "Inter", -apple-system, "Segoe UI", "Helvetica Neue", Arial; font-size: 13px; }
+QMainWindow, QDialog, QWidget { background: #07070b; color: #f5f5fa; }
+QLabel, QSlider, QCheckBox { background: transparent; }
+QFrame#side { background: #0f0f16; }
+QFrame#player { background: #12121b; }
+QToolTip { background: #171722; color: #f5f5fa; border: 1px solid #2b2b3a; padding: 5px; }
+QLineEdit { background: #0f0f16; border: 1px solid #0f0f16; border-radius: 12px;
+            padding: 11px 14px; font-size: 15px; color: #f5f5fa; }
+QLineEdit:focus { border-color: #00e4fe; }
+QListWidget, QTableWidget { background: transparent; border: none; outline: 0; }
+QListWidget::item { padding: 6px 8px; border-radius: 8px; }
+QListWidget::item:selected, QTableWidget::item:selected { background: #26263a; color: #f5f5fa; }
+QHeaderView::section { background: #07070b; color: #8a8a9c; border: none; padding: 6px; font-size: 11px; }
+QScrollBar:vertical { background: transparent; width: 9px; margin: 0; }
+QScrollBar::handle:vertical { background: #2b2b3a; border-radius: 4px; min-height: 34px; }
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page { background: none; height: 0; }
+QPushButton { background: #171722; border: 1px solid #171722; border-radius: 12px;
+            padding: 10px 15px; color: #f5f5fa; font-size: 14px; font-weight: 600; }
+QPushButton:hover { background: #20202e; }
+QPushButton:checked { color: #00e4fe; }
+QPushButton:disabled { color: #5c5c6e; }
+QPushButton#primary { background: #00e5ff; border-color: #00e5ff; color: #001014; font-weight: 800; }
+QPushButton#primary:hover { background: #6ff0ff; }
+QPushButton#primary:disabled { background: #171722; border-color: #171722; color: #5c5c6e; }
+QPushButton#play, QPushButton#deck, QPushButton#stop, QPushButton#next {
+            border: none; border-radius: 16px; font-weight: 800; font-size: 16px; padding: 0 19px; }
+QPushButton#play { background: #00e5ff; color: #001014; }
+QPushButton#play:hover { background: #6ff0ff; }
+QPushButton#deck { background: #ffae1a; color: #1a0f00; }
+QPushButton#deck:hover { background: #ffc65c; }
+QPushButton#stop { background: #ff2bd6; color: #1c0017; }
+QPushButton#stop:hover { background: #ff74e4; }
+QPushButton#next { background: #c6ff1a; color: #101600; }
+QPushButton#next:hover { background: #d9ff6b; }
+QPushButton#deck:disabled, QPushButton#stop:disabled, QPushButton#next:disabled { background: #171722; color: #5c5c6e; }
+QPushButton#flat { background: transparent; border: none; padding: 4px; }
+QPushButton#flat:hover { background: #20202e; }
+QPushButton#dupes { background: transparent; border: none; padding: 0; color: #ffae1b; font-weight: 700; font-size: 15px; }
+QPushButton#mini { border-radius: 8px; padding: 5px 9px; font-size: 13px; }
+QPushButton#hl { background: transparent; border: 2px solid #3a3a48; border-radius: 16px; color: #8a8a9c;
+            font-weight: 800; font-size: 15px; padding: 0 14px; }
+QPushButton#hl:hover { border-color: #5c5c6e; }
+QPushButton#hl:checked { border-color: #c6ff1b; color: #c6ff1b; }
+QComboBox { background: #171722; border: 1px solid #171722; border-radius: 10px; padding: 7px 10px;
+            color: #c9c9d6; font-weight: 600; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox QAbstractItemView { background: #171722; color: #f5f5fa; selection-background-color: #26263a;
+            selection-color: #f5f5fa; border: 1px solid #2b2b3a; }
+QMenu { background: #171722; border: 1px solid #2b2b3a; padding: 5px; }
+QMenu::item { padding: 7px 22px; border-radius: 6px; background: transparent; }
+QMenu::item:selected { background: #26263a; }
+QLabel#fact { background: #171722; border-radius: 14px; color: #c9c9d6; font-size: 14px; padding: 12px 15px; }
+QLabel#remain, QLabel#pos { color: #f5f5fa; font-weight: 700; font-size: 15px; min-width: 50px; }
+QLabel#counter { color: #8a8a9c; font-size: 13px; }
+QLabel#sub { color: #8a8a9c; font-size: 15px; }
+QLabel#section { color: #8a8a9c; font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+QLabel#nowTitle { font-size: 20px; font-weight: 800; color: #f5f5fa; }
+QLabel#mixlen { color: #f5f5fa; font-weight: 700; }
+QLabel#slab { color: #8a8a9c; font-weight: 600; }
+QLabel#nowInfo { color: #8a8a9c; font-size: 13px; }
+QLabel#artist { color: #8a8a9c; font-size: 19px; }
+QLabel#transition { color: #ff2bd7; font-weight: 700; }
+QFrame#nextpl, QFrame#maj { background: #171722; border-radius: 12px; }
+QFrame#nextpl QLabel, QFrame#maj QLabel { background: transparent; }
+QFrame#nextpl QComboBox { border: none; padding: 4px 2px; }
+QProgressBar { background: #26263a; border: none; border-radius: 4px; height: 8px; }
+QProgressBar::chunk { border-radius: 4px;
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #00e3fd, stop:1 #c6ff1c); }
+QSlider::groove:horizontal { background: #3a3a48; height: 6px; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: #f5f5fa; height: 6px; border-radius: 3px; }
+QSlider#mix::sub-page:horizontal { background: #c6ff1b; }
+QSlider::handle:horizontal { background: #f5f5fa; width: 14px; margin: -5px 0; border-radius: 7px; }
+QSplitter::handle { background: transparent; }
 """
 
 
@@ -281,9 +300,9 @@ def _drag_pill(text):
     p = QPainter(pm)
     p.setRenderHint(QPainter.Antialiasing)
     p.setPen(Qt.NoPen)
-    p.setBrush(QColor(108, 140, 255, 235))
+    p.setBrush(QColor(0, 229, 255, 245))
     p.drawRoundedRect(QRectF(0, 0, w, h), 9, 9)
-    p.setPen(QColor("white"))
+    p.setPen(QColor("#001014"))
     p.setFont(f)
     p.drawText(QRectF(0, 0, w, h), Qt.AlignCenter, text)
     p.end()
@@ -389,10 +408,10 @@ class QueueList(QListWidget):
         if self.count() <= 1 and self._drop_at is None:
             r = self.viewport().rect().adjusted(8, 0, -8, -8)
             r.setTop(max(r.top(), r.bottom() - 64))
-            p.setPen(QPen(QColor(108, 140, 255, 140), 1.5, Qt.DashLine))
-            p.setBrush(QColor(108, 140, 255, 18))
+            p.setPen(QPen(QColor(tc("#3a3a48")), 1.5, Qt.DashLine))
+            p.setBrush(Qt.NoBrush)
             p.drawRoundedRect(QRectF(r), 10, 10)
-            p.setPen(QColor(tc("#8a90a0")))
+            p.setPen(QColor(tc("#8a8a9c")))
             fm = "Finder" if sys.platform == "darwin" else "l'Explorateur"
             p.drawText(QRectF(r), Qt.AlignCenter, f"Glisse ici des morceaux de la liste\nou des MP3 depuis {fm}")
         if self._drop_at is not None:
@@ -402,44 +421,12 @@ class QueueList(QListWidget):
                 y = self.visualItemRect(self.item(self._drop_at)).top()
             else:
                 y = self.visualItemRect(self.item(self.count() - 1)).bottom()
-            c = QColor("#6c8cff")
+            c = QColor(tc("#00e4fe"))
             p.setPen(QPen(c, 3))
             p.drawLine(10, y, self.viewport().width() - 6, y)
             p.setBrush(c)
             p.setPen(Qt.NoPen)
             p.drawEllipse(QPointF(10, y), 5, 5)
-        p.end()
-
-
-class AmbientFrame(QFrame):
-    """Cadre du lecteur teinté de la couleur de la pochette en cours
-    (couleur calculée une fois par morceau, dessin d'un simple dégradé)."""
-
-    def __init__(self):
-        super().__init__()
-        self.color = None
-        self.track_id = None
-
-    def set_color(self, color, track_id=None):
-        self.color, self.track_id = color, track_id
-        self.update()
-
-    def paintEvent(self, e):
-        super().paintEvent(e)
-        if self.color is None:
-            return
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        g = QLinearGradient(0, 0, self.width(), 0)
-        c0 = QColor(self.color)
-        c0.setAlpha(70 if not theme.is_light() else 45)
-        c1 = QColor(self.color)
-        c1.setAlpha(0)
-        g.setColorAt(0, c0)
-        g.setColorAt(0.6, c1)
-        path = QPainterPath()
-        path.addRoundedRect(QRectF(self.rect()), 12, 12)
-        p.fillPath(path, g)
         p.end()
 
 
@@ -452,6 +439,7 @@ class Bus(QObject):
     info_ready = Signal(str, object)      # clé du morceau, infos (année, anecdote…)
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
     prep = Signal(int, int, str)          # préparation : faits, total, état
+    update_found = Signal(str, str)       # nouvelle version : numéro, date
     after_used = Signal()                 # la playlist « choisie » a été enchaînée
     drop_ready = Signal(int, object, int)  # fichier glissé prêt : place, morceau, total
 
@@ -502,6 +490,8 @@ class MainWindow(QMainWindow):
         self.played_ids: set[int] = set()     # morceaux déjà joués pendant la session
         self.logos: set[str] = set()          # images « logo » partagées par plusieurs MP3
         self.cover_pix: dict[int, QPixmap] = {}
+        self.cover_full: dict = {}            # grandes pochettes gardées : les 12 dernières
+        self._full_wanted: set = set()
         self._cover_wanted: dict[int, dict] = {}
         self._cover_urgent: list[dict] = []
         self._cover_lock = threading.Lock()
@@ -522,24 +512,40 @@ class MainWindow(QMainWindow):
         root = QWidget()
         self.setCentralWidget(root)
         from . import version_text
+        neon.load_fonts()
         self.version_label = QLabel(version_text(), self)
         self.version_label.setObjectName("version")
-        self._ss(self.version_label, "color: #8a90a0; font-size: 10px; background: transparent;")
+        self._ss(self.version_label, "color: #5c5c6e; font-size: 10px; background: transparent;")
         self.version_label.setAttribute(Qt.WA_TransparentForMouseEvents)
+        root.setMinimumSize(1, 1)                    # c'est _arrange qui adapte tout à la taille
+        self.setMinimumSize(1000, 640)
         v = QVBoxLayout(root)
-        v.setContentsMargins(14, 14, 14, 14)
-        v.setSpacing(12)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(0)
+        body = QHBoxLayout()
+        body.setSpacing(0)
+        v.addLayout(body, 1)
+        main = QVBoxLayout()
+        main.setContentsMargins(24, 22, 22, 14)
+        main.setSpacing(14)
+        self.main_layout = main
+        body.addLayout(main, 1)
 
         # barre du haut
         top = QHBoxLayout()
+        top.setSpacing(9)
+        self.logo = QLabel()
+        self._update_logo()
+        top.addWidget(self.logo)
+        top.addSpacing(16)
         self.search_box = QLineEdit()
         self.search_box.setToolTip("Rechercher un titre ou un artiste (Ctrl/⌘ F), puis Entrée = « Jouer ensuite »\n"
                                    "Filtres possibles : bpm:120-128  cle:8A  genre:house")
-        self.search_box.setPlaceholderText(
-            "Rechercher un titre, un artiste…   (filtres : bpm:120-128  cle:8A  genre:house)")
+        self.search_box.setPlaceholderText("Rechercher un titre, un artiste…")
         self.search_box.setClearButtonEnabled(True)
+        self.search_box.setMinimumWidth(120)
         top.addWidget(self.search_box, 1)
-        self.btn_folders = QPushButton("Dossiers de musique…")
+        self.btn_folders = QPushButton("Dossiers")
         self.btn_folders.setToolTip("Tes dossiers de musique : ajouter, retirer, playlists retirées")
         top.addWidget(self.btn_folders)
         self.btn_view = QPushButton("◎  Platines")
@@ -547,83 +553,100 @@ class MainWindow(QMainWindow):
         self.btn_view.setToolTip("Vue Platines : pochettes, formes d'onde, platines, table de mixage\n"
                                  "et pads pour choisir la prochaine transition (V)")
         top.addWidget(self.btn_view)
+        self.deck = DeckView(self._deck_cover, lambda t: self.vocal_map(t, compute=False),
+                             self.settings.get("animations", "fluides"))
+        for wd in (self.deck.mode_box, self.deck.drawer_btn):       # réglages propres aux platines
+            top.addWidget(wd)
+            wd.hide()
         self.btn_full = QPushButton()
         self.btn_full.setObjectName("flat")
-        self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c8cdd8")))
+        self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c9c9d6")))
         self.btn_full.setIconSize(QSize(18, 18))
         self.btn_full.setToolTip("Plein écran (F11 · ⌃⌘F sur Mac) — Échap pour sortir")
         top.addWidget(self.btn_full)
         self.theme_switch = ThemeSwitch(theme.is_light())
         self.theme_switch.setToolTip("Thème clair ☀ / sombre ☾ (T)")
         top.addWidget(self.theme_switch)
-        v.addLayout(top)
+        main.addLayout(top)
 
-        # trois colonnes
-        split = QSplitter(Qt.Horizontal)
         # playlists
+        split = QSplitter(Qt.Horizontal)
+        split.setHandleWidth(18)
         left = QWidget()
         lv = QVBoxLayout(left)
-        lv.setContentsMargins(0, 0, 0, 0)
+        lv.setContentsMargins(0, 8, 0, 0)
         lab = QLabel("PLAYLISTS")
         lab.setObjectName("section")
         lv.addWidget(lab)
         self.playlist_list = QListWidget()
+        self.playlist_list.setItemDelegate(neon.PlaylistDelegate(self.playlist_list))
         self.playlist_list.setToolTip("Glisse ici un dossier de MP3 pour l'ajouter")
         self.playlist_list.setAcceptDrops(True)
         self.playlist_list.viewport().setAcceptDrops(True)
         self.playlist_list.viewport().installEventFilter(self)
         self.playlist_list.installEventFilter(self)
         self.playlist_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.playlist_list.setTextElideMode(Qt.ElideRight)
         lv.addWidget(self.playlist_list, 1)
         drop_hint = QLabel("↧ glisse un dossier de MP3 ici")
-        self._ss(drop_hint, "color:#6f7686; font-size:11px;")
+        self._ss(drop_hint, "color:#8a8a9c; font-size:12px;")
+        drop_hint.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         lv.addWidget(drop_hint)
+        left.setMinimumWidth(150)
         split.addWidget(left)
 
         # morceaux
         mid = QWidget()
         mv = QVBoxLayout(mid)
         mv.setContentsMargins(0, 0, 0, 0)
-        self.tracks_title = QLabel("MORCEAUX")
-        self.tracks_title.setObjectName("section")
+        mv.setSpacing(6)
+        self.mid_layout = mv
+        self.tracks_title = neon.BigTitle("Choisis une playlist", (54, 46, 38, 32, 26), lines=1)
+        mv.addWidget(self.tracks_title)
         th = QHBoxLayout()
-        th.addWidget(self.tracks_title, 1)
+        th.setSpacing(12)
+        self.tracks_sub = QLabel("")
+        self.tracks_sub.setObjectName("sub")
+        self.tracks_sub.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        th.addWidget(self.tracks_sub, 1)
         self.dupes_btn = QPushButton("")
-        self.dupes_btn.setObjectName("flat")
+        self.dupes_btn.setObjectName("dupes")
         self.dupes_btn.setCursor(Qt.PointingHandCursor)
         self.dupes_btn.setToolTip("Morceaux en double dans tes playlists : rien n'est supprimé de ton\n"
                                   "ordinateur, l'appli les masque seulement (tu peux tout réafficher)")
         self.dupes_btn.hide()
         th.addWidget(self.dupes_btn)
         mv.addLayout(th)
+        mv.addSpacing(4)
         self.table = DragTable(0, 7)
         self.table.rows_getter = self._selected_rows
+        self.table.setItemDelegate(neon.RowDelegate(self.table))
         self.table.setDragEnabled(True)
         self.table.setDragDropMode(QAbstractItemView.DragOnly)
         self.table.installEventFilter(self)
-        self.table.setToolTip("Gras ▶ : en cours · bleu : à venir · gris : déjà joué\n"
-                              "Pastille : vert = s'enchaîne parfaitement, orange = possible, rouge = difficile")
+        self.table.setToolTip("Cyan : en cours · grisé : déjà joué\n"
+                              "Tonalité en vert : s'enchaîne parfaitement avec le morceau en cours,\n"
+                              "en orange : possible, en gris : tempo trop éloigné (enchaînement en écho)")
         self.table.setHorizontalHeaderLabels(["", "Titre", "Artiste", "BPM", "Clé", "Durée", ""])
         self.table.verticalHeader().hide()
+        self.table.horizontalHeader().hide()
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.ExtendedSelection)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.table.setAlternatingRowColors(True)
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.table.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
         self.table.setShowGrid(False)
-        self.table.setIconSize(QSize(26, 26))
-        self.table.verticalHeader().setDefaultSectionSize(32)
+        self.table.verticalHeader().setDefaultSectionSize(60)
         h = self.table.horizontalHeader()
-        h.setSectionResizeMode(0, QHeaderView.Fixed)
-        self.table.setColumnWidth(0, 26)
-        h.setSectionResizeMode(1, QHeaderView.Stretch)
-        h.setSectionResizeMode(2, QHeaderView.Stretch)
-        for c, w in ((3, 64), (4, 70), (5, 60)):
+        h.setMinimumSectionSize(20)
+        for c, wdt in ((0, 46), (3, 60), (4, 74), (5, 72)):
             h.setSectionResizeMode(c, QHeaderView.Fixed)
-            self.table.setColumnWidth(c, w)
+            self.table.setColumnWidth(c, wdt)
+        h.setSectionResizeMode(1, QHeaderView.Stretch)
+        self.table.setColumnHidden(2, True)          # l'artiste est écrit sous le titre
         self.table.setColumnHidden(6, True)
         mv.addWidget(self.table, 1)
         actions = QHBoxLayout()
+        actions.setSpacing(9)
         self.btn_play_here = QPushButton("▶  Lancer la playlist ici")
         self.btn_play_here.setToolTip("Lance la playlist à partir du morceau sélectionné (Entrée ou double-clic)")
         self.btn_play_here.setObjectName("primary")
@@ -634,115 +657,12 @@ class MainWindow(QMainWindow):
         self.btn_enqueue.setToolTip("Ajoute les morceaux sélectionnés après les autres demandes\n"
                                     f"Sélection multiple : {MOD}+clic ou Maj+clic")
         actions.addWidget(self.btn_play_here)
-        actions.addStretch(1)
         actions.addWidget(self.btn_play_next)
         actions.addWidget(self.btn_enqueue)
+        actions.addStretch(1)
+        mv.addSpacing(4)
         mv.addLayout(actions)
-        split.addWidget(mid)
-
-        # file d'attente
-        right = QWidget()
-        rv = QVBoxLayout(right)
-        rv.setContentsMargins(0, 0, 0, 0)
-        lab = QLabel("À SUIVRE")
-        lab.setObjectName("section")
-        rv.addWidget(lab)
-        self.queue_list = QueueList(self._drop_rows, self._drop_files, self._drop_move)
-        self.queue_list.installEventFilter(self)
-        self.queue_list.setToolTip("Les prochains morceaux : 🔒 déjà préparé · ★ demande prioritaire")
-        self.queue_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.queue_list.setTextElideMode(Qt.ElideRight)
-        self.queue_list.setUniformItemSizes(True)
-        self.queue_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
-        self.queue_list.setIconSize(QSize(38, 38))
-        rv.addWidget(self.queue_list, 1)
-        # ce qui joue quand la playlist en cours est finie
-        nx = QFrame()
-        nx.setObjectName("nextpl")
-        nh = QHBoxLayout(nx)
-        nh.setContentsMargins(12, 6, 6, 6)
-        self.next_pl_label = QLabel("")
-        self.next_pl_label.setTextFormat(Qt.RichText)
-        self.next_pl_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.next_pl_label.setToolTip("Ce qui joue quand la playlist en cours est finie")
-        self.next_pl_mode = QComboBox()
-        for k, t in (("next", "Playlist suivante"), ("repeat", "Recommencer cette playlist"),
-                     ("stop", "S'arrêter à la fin"), ("choose", "Choisir une playlist…")):
-            self.next_pl_mode.addItem(t, k)
-        mode = self.settings.get("after_playlist", "next")
-        self.next_pl_mode.setCurrentIndex(max(0, self.next_pl_mode.findData(mode)))
-        self.next_pl_mode.activated.connect(self._on_next_mode)
-        self.next_pl_mode.setMaximumWidth(150)
-        self.next_pl_mode.setToolTip("Ce qui joue quand la playlist en cours est finie")
-        nh.addWidget(self.next_pl_label, 1)
-        nh.addWidget(self.next_pl_mode)
-        self._ss(nx, "QFrame#nextpl { background: #1f2229; border: 1px solid #353a46; border-radius: 10px; }"
-                     " QFrame#nextpl QLabel { background: transparent; }")
-        rv.addWidget(nx)
-        qa = QHBoxLayout()
-        self.btn_up = QPushButton("↑")
-        self.btn_up.setToolTip("Monter les morceaux choisis dans « À suivre »")
-        self.btn_down = QPushButton("↓")
-        self.btn_down.setToolTip("Descendre les morceaux choisis dans « À suivre »")
-        self.btn_remove = QPushButton("Retirer")
-        self.btn_remove.setToolTip("Retirer les morceaux choisis de « À suivre » (Suppr)\n"
-                                   f"Sélection multiple : {MOD}+clic ou Maj+clic")
-        for b in (self.btn_up, self.btn_down):
-            b.setFixedWidth(40)
-        qa.addWidget(self.btn_up)
-        qa.addWidget(self.btn_down)
-        qa.addStretch(1)
-        qa.addWidget(self.btn_remove)
-        rv.addLayout(qa)
-        hint = QLabel(f"🔒 déjà préparé   ★ prioritaire   {MOD}/Maj+clic : plusieurs à la fois")
-        self._ss(hint, "color:#6f7686; font-size:11px;")
-        rv.addWidget(hint)
-        split.addWidget(right)
-        self.queue_panel = right
-        self.split = split
-
-        split.setSizes([230, 700, 330])
-        self.stack = QStackedWidget()
-        self.stack.addWidget(split)
-        self.deck = DeckView(self._deck_cover, lambda t: self.vocal_map(t, compute=False),
-                             self.settings.get("animations", "fluides"))
-        # page Platines : la vue + le volet « À suivre » (le même panneau que la
-        # vue liste, déplacé ici : sélection multiple, Retirer, ↑↓ marchent pareil)
-        page = QWidget()
-        ph = QHBoxLayout(page)
-        ph.setContentsMargins(0, 0, 0, 0)
-        ph.setSpacing(12)
-        ph.addWidget(self.deck, 1)
-        self.drawer = QWidget()
-        self.drawer.setFixedWidth(330)
-        self.drawer_layout = QVBoxLayout(self.drawer)
-        self.drawer_layout.setContentsMargins(0, 0, 0, 0)
-        ph.addWidget(self.drawer)
-        self.drawer.setVisible(self.settings.get("drawer", True))
-        self.stack.addWidget(page)
-        v.addWidget(self.stack, 1)
-
-        # lecteur
-        player = AmbientFrame()
-        player.setObjectName("player")
-        self.player_frame = player
-        pv = QVBoxLayout(player)
-        pv.setContentsMargins(18, 14, 18, 14)
-        row1 = QHBoxLayout()
-        self.cover = QLabel()
-        self.cover.setToolTip("Pochette (cherchée sur internet si besoin)")
-        self.cover.setFixedSize(84, 84)
-        self.cover.setPixmap(self._placeholder(84))
-        row1.addWidget(self.cover)
-        row1.addSpacing(10)
-        col = QVBoxLayout()
-        self.now_title = QLabel("Rien en cours")
-        self.now_title.setObjectName("nowTitle")
-        self.now_info = QLabel("Choisis une playlist puis « Lancer la playlist ici ».")
-        self.now_info.setObjectName("nowInfo")
-        col.addWidget(self.now_title)
-        col.addWidget(self.now_info)
-        row1.addLayout(col, 2)
+        mv.addSpacing(4)
         self.fact_label = QLabel("")
         self.fact_label.setObjectName("fact")
         self.fact_label.setWordWrap(True)
@@ -751,33 +671,117 @@ class MainWindow(QMainWindow):
         self.fact_label.setAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.fact_label.setToolTip("Le saviez-vous ? Année de sortie (MusicBrainz) et anecdote tirée de "
                                    "Wikipédia, sans rien inventer")
-        row1.addWidget(self.fact_label, 3)
+        self.fact_label.hide()                       # montré dès qu'un morceau joue
+        mv.addWidget(self.fact_label)
+        split.addWidget(mid)
+        split.setStretchFactor(0, 0)
+        split.setStretchFactor(1, 1)
+        split.setSizes([200, 800])
+        split.setCollapsible(1, False)
+        self.split = split
+        self.stack = QStackedWidget()
+        self.stack.addWidget(split)
+        self.stack.addWidget(self.deck)
+        main.addWidget(self.stack, 1)
+
+        # panneau de droite : morceau en cours et « À suivre » (le même dans les deux vues)
+        side = QFrame()
+        side.setObjectName("side")
+        self.side = side
+        rv = QVBoxLayout(side)
+        rv.setSpacing(0)
+        self.side_layout = rv
+        self.cover = neon.CoverView()
+        self.cover.setToolTip("Pochette (cherchée sur internet si besoin)")
+        self.cover.setPixmap(self._placeholder(400))
+        rv.addWidget(self.cover)
+        rv.addSpacing(18)
+        self.now_title = neon.BigTitle("Rien en cours")
+        rv.addWidget(self.now_title)
+        self.now_info = ElideLabel("Choisis une playlist")
+        self.now_info.setObjectName("artist")
+        rv.addWidget(self.now_info)
+        rv.addSpacing(10)
+        self.chips = neon.Chips()
+        rv.addWidget(self.chips)
+        rv.addSpacing(16)
+        qh = QHBoxLayout()
+        qh.setSpacing(6)
+        lab = QLabel("À SUIVRE")
+        lab.setObjectName("section")
+        qh.addWidget(lab, 1)
+        self.btn_up = QPushButton("↑")
+        self.btn_up.setToolTip("Monter les morceaux choisis dans « À suivre »")
+        self.btn_down = QPushButton("↓")
+        self.btn_down.setToolTip("Descendre les morceaux choisis dans « À suivre »")
+        self.btn_remove = QPushButton("Retirer")
+        self.btn_remove.setToolTip("Retirer les morceaux choisis de « À suivre » (Suppr)\n"
+                                   f"Sélection multiple : {MOD}+clic ou Maj+clic")
+        for b in (self.btn_up, self.btn_down, self.btn_remove):
+            b.setObjectName("mini")
+            qh.addWidget(b)
+        rv.addLayout(qh)
+        rv.addSpacing(4)
         self.counter = StableLabel("")
         self.counter.setToolTip("Temps restant de la soirée, nombre de morceaux et heure de fin estimée")
         self.counter.setObjectName("counter")
-        self.counter.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.transition_label = StableLabel("")
         self.transition_label.setObjectName("transition")
-        rcol = QVBoxLayout()
-        rcol.addWidget(self.counter, alignment=Qt.AlignRight)
-        rcol.addWidget(self.transition_label, alignment=Qt.AlignRight)
-        row1.addLayout(rcol)
-        pv.addLayout(row1)
-        self.mix_badge = MixBadge()
-        self.mix_badge.setToolTip("Transition en cours : le curseur va du morceau A au morceau B")
-        # place toujours réservée : la fenêtre ne change plus de taille quand un mix commence
-        sp = self.mix_badge.sizePolicy()
-        sp.setRetainSizeWhenHidden(True)
-        self.mix_badge.setSizePolicy(sp)
-        pv.addWidget(self.mix_badge)
+        for lab in (self.counter, self.transition_label):
+            lab.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+            rv.addWidget(lab)
+        rv.addSpacing(4)
+        self.queue_list = QueueList(self._drop_rows, self._drop_files, self._drop_move)
+        self.queue_list.setItemDelegate(neon.QueueDelegate(self.queue_list))
+        self.queue_list.installEventFilter(self)
+        self.queue_list.setToolTip("Les prochains morceaux : ● déjà prêt · ★ demande prioritaire\n"
+                                   f"{MOD}/Maj+clic : plusieurs à la fois · glisse pour changer l'ordre")
+        self.queue_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.queue_list.setUniformItemSizes(True)
+        self.queue_list.setSelectionMode(QAbstractItemView.ExtendedSelection)
+        self.queue_list.setMinimumHeight(56)
+        rv.addWidget(self.queue_list, 1)
+        rv.addSpacing(10)
+        # ce qui joue quand la playlist en cours est finie
+        nx = QFrame()
+        nx.setObjectName("nextpl")
+        nh = QHBoxLayout(nx)
+        nh.setContentsMargins(13, 7, 9, 7)
+        nh.setSpacing(2)
+        self.next_pl_box = nh
+        self.next_pl_label = QLabel("")
+        self.next_pl_label.setTextFormat(Qt.RichText)
+        self.next_pl_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.next_pl_label.setToolTip("Ce qui joue quand la playlist en cours est finie")
+        self.next_pl_mode = Choice()
+        for k, t in (("next", "Playlist suivante"), ("repeat", "Recommencer cette playlist"),
+                     ("stop", "S'arrêter à la fin"), ("choose", "Choisir une playlist…")):
+            self.next_pl_mode.addItem(t, k)
+        mode = self.settings.get("after_playlist", "next")
+        self.next_pl_mode.setCurrentIndex(max(0, self.next_pl_mode.findData(mode)))
+        self.next_pl_mode.activated.connect(self._on_next_mode)
+        self.next_pl_mode.setMaximumWidth(160)
+        self.next_pl_mode.setToolTip("Ce qui joue quand la playlist en cours est finie")
+        nh.addWidget(self.next_pl_label, 1)
+        nh.addWidget(self.next_pl_mode)
+        rv.addWidget(nx)
+        body.addWidget(side)
+
+        # barre du bas : lecture
+        player = QFrame()
+        player.setObjectName("player")
+        player.setFixedHeight(132)
+        pv = QVBoxLayout(player)
+        pv.setContentsMargins(24, 12, 24, 17)
+        pv.setSpacing(11)
         row2 = QHBoxLayout()
+        row2.setSpacing(12)
         self.pos_label = StableLabel("0:00")
+        self.pos_label.setObjectName("pos")
         self.progress = SeekBar()
-        self.progress.setMaximumHeight(10)
+        self.progress.setFixedHeight(10)
         self.progress.setToolTip("Clique ou glisse pour avancer / reculer dans le morceau")
         self.progress.seek.connect(self._on_seek)
-        self.len_label = StableLabel("0:00")
-        self._ss(self.len_label, "color:#8a90a0;")
         self.remain_label = StableLabel("-0:00")
         self.remain_label.setObjectName("remain")
         self.remain_label.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
@@ -785,33 +789,50 @@ class MainWindow(QMainWindow):
         row2.addWidget(self.pos_label)
         row2.addWidget(self.progress, 1)
         row2.addWidget(self.remain_label)
-        row2.addWidget(self.len_label)
         pv.addLayout(row2)
         row3 = QHBoxLayout()
+        row3.setSpacing(9)
         self.btn_play = QPushButton("  Lecture")
         self.btn_play.setObjectName("play")
-        self.btn_play.setIcon(make_icon("play", 18))
-        self.btn_play.setIconSize(QSize(18, 18))
+        self.btn_play.setIcon(make_icon("play", 22, "#001014"))
         self.btn_play.setToolTip("Lecture / pause (espace) — la pause part en écho, la reprise repart au même endroit")
         self.btn_stop33 = QPushButton("  Stop 33 tours")
         self.btn_stop33.setObjectName("deck")
-        self.btn_stop33.setIcon(make_icon("turntable", 20))
-        self.btn_stop33.setIconSize(QSize(20, 20))
         self.btn_stop33.setToolTip("Arrêt : le disque ralentit jusqu'à l'arrêt (S) · 2e appui : arrêt immédiat")
         self.btn_pullup = QPushButton("  Stop pull-up")
         self.btn_pullup.setObjectName("stop")
-        self.btn_pullup.setIcon(make_icon("pullup", 20))
-        self.btn_pullup.setIconSize(QSize(20, 20))
         self.btn_pullup.setToolTip("Arrêt façon DJ : scratch, rembobinage, écho (P) · 2e appui : arrêt immédiat")
         self.btn_stop = self.btn_pullup         # compatibilité
         self.btn_next = QPushButton("  Suivant")
         self.btn_next.setObjectName("next")
-        self.btn_next.setIcon(make_icon("next", 18))
-        self.btn_next.setIconSize(QSize(18, 18))
         self.btn_next.setToolTip("Sortie en écho vers le morceau suivant (→) · 2 appuis rapides : coupe nette")
         for b in (self.btn_play, self.btn_stop33, self.btn_pullup, self.btn_next):
+            b.setIconSize(QSize(22, 22))
+            b.setFixedHeight(58)
             row3.addWidget(b)
-        row3.addSpacing(14)
+        # au milieu : l'égaliseur, remplacé par le curseur A → B pendant un mix ; messages dessous
+        cv = QVBoxLayout()
+        cv.setContentsMargins(14, 0, 14, 0)
+        cv.setSpacing(3)
+        self.eq = Equalizer(lambda: self.engine)
+        self.eq.setToolTip("Égaliseur : la musique en direct")
+        self.mix_badge = MixBadge()
+        self.live = QStackedWidget()
+        self.live.setFixedHeight(38)
+        for wd in (self.eq, self.mix_badge):
+            hold = QFrame()
+            hold.setObjectName("player")
+            hl = QHBoxLayout(hold)
+            hl.setContentsMargins(0, 0, 0, 0)
+            hl.addWidget(wd)
+            self.live.addWidget(hold)
+        self.mix_badge.active_changed.connect(lambda on: self.live.setCurrentIndex(1 if on else 0))
+        cv.addWidget(self.live)
+        self.status = ElideLabel("")
+        self.status.setAlignment(Qt.AlignCenter)
+        self._ss(self.status, "color:#8a8a9c; font-size:12px;")
+        cv.addWidget(self.status)
+        row3.addLayout(cv, 1)
         self.btn_hl = QPushButton("★ Temps forts")
         self.btn_hl.setObjectName("hl")
         self.btn_hl.setCheckable(True)
@@ -826,54 +847,55 @@ class MainWindow(QMainWindow):
                                "énergie qui monte. Les demandes « Jouer ensuite » restent prioritaires. (D)")
         self.btn_hl.setChecked(bool(self.settings.get("highlights")))
         self.btn_dj.setChecked(bool(self.settings.get("dj_order")))
-        row3.addWidget(self.btn_hl)
-        row3.addWidget(self.btn_dj)
-        row3.addSpacing(14)
-        mix_lab = QLabel("⇄")
-        mix_lab.setObjectName("mixlen")
-        mix_lab.setToolTip("Durée des transitions")
-        row3.addWidget(mix_lab)
-        self.mix_len = QSlider(Qt.Horizontal)
-        self.mix_len.setRange(1, 15)            # 1 = Auto, puis 2 à 15 secondes
-        ms = self.settings.get("mix_seconds")
-        self.mix_len.setValue(int(ms) if ms else 1)
-        self.mix_len.setFixedWidth(110)
-        self.mix_len.setPageStep(1)
+        for b in (self.btn_hl, self.btn_dj):
+            b.setFixedHeight(58)
+            row3.addWidget(b)
         tip = ("Durée des transitions : Auto (l'appli choisit selon les morceaux)\n"
                "ou de 2 à 15 secondes. L'appli garde des mesures entières pour rester\n"
                "dans le rythme, et raccourcit si des clés frottent ou s'il y a des paroles.")
-        self.mix_len.setToolTip(tip)
-        row3.addWidget(self.mix_len)
-        self.mix_len_label = QLabel("")
-        self.mix_len_label.setObjectName("mixlen")
-        self.mix_len_label.setToolTip(tip)
-        row3.addWidget(self.mix_len_label)
-        self._show_mix_len(self.mix_len.value())
-        row3.addSpacing(14)
-        row3.addWidget(QLabel("🔈"))
+        self.mix_len = QSlider(Qt.Horizontal)
+        self.mix_len.setObjectName("mix")
+        self.mix_len.setRange(1, 15)            # 1 = Auto, puis 2 à 15 secondes
+        ms = self.settings.get("mix_seconds")
+        self.mix_len.setValue(int(ms) if ms else 1)
+        self.mix_len.setPageStep(1)
         self.volume = QSlider(Qt.Horizontal)
-        self.volume.setToolTip("Volume")
         self.volume.setRange(0, 100)
         self.volume.setValue(int(self.settings.get("volume", 0.9) * 100))
-        self.volume.setFixedWidth(140)
-        row3.addWidget(self.volume)
-        row3.addSpacing(16)
-        self.eq = Equalizer(lambda: self.engine)
-        self.eq.setToolTip("Égaliseur : la musique en direct")
-        row3.addWidget(self.eq)
-        self.status = ElideLabel("")
-        self.status.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        self._ss(self.status, "color:#8a90a0;")
-        # les textes longs se coupent au lieu d'élargir la fenêtre (plein écran sur portable)
-        for lab in (self.now_title, self.now_info, self.fact_label):
-            lab.setSizePolicy(QSizePolicy.Ignored, lab.sizePolicy().verticalPolicy())
-            lab.setMinimumWidth(60)
-        row3.addSpacing(12)
-        row3.addWidget(self.status, 1)
-        pv.addLayout(row3)
+        self.mix_len_label = StableLabel("Auto")
+        self.volume_label = StableLabel(str(self.volume.value()))
+        self.slider_boxes = []
+        for name, sl, val, t in (("Transition", self.mix_len, self.mix_len_label, tip),
+                                 ("Volume", self.volume, self.volume_label, "Volume")):
+            box = QFrame()
+            box.setObjectName("player")
+            bv = QVBoxLayout(box)
+            bv.setContentsMargins(9, 6, 0, 6)
+            bv.setSpacing(5)
+            bh = QHBoxLayout()
+            nl = QLabel(name)
+            nl.setObjectName("slab")
+            val.setObjectName("mixlen")
+            val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            val.setMinimumWidth(34)
+            bh.addWidget(nl)
+            bh.addStretch(1)
+            bh.addWidget(val)
+            bv.addLayout(bh)
+            bv.addWidget(sl)
+            for x in (box, nl, val, sl):
+                x.setToolTip(t)
+            self.slider_boxes.append(box)
+            row3.addWidget(box)
+        self._show_mix_len(self.mix_len.value())
+        pv.addLayout(row3, 1)
         v.addWidget(player)
 
         self._update_buttons()
+
+    def _update_logo(self):
+        self.logo.setText("<span style='font-family:Inter Display;font-size:27px;font-weight:900;"
+                          f"letter-spacing:-1px'>MIX<span style='color:{tc('#00e4fe')}'>APP</span></span>")
 
     def _connect(self):
         self.search_box.textChanged.connect(self._on_search_changed)
@@ -901,6 +923,7 @@ class MainWindow(QMainWindow):
         self._build_prep_banner()
         self.bus.drop_ready.connect(self._on_drop_ready)
         self.bus.after_used.connect(self._on_after_used)
+        self.bus.update_found.connect(self._on_update_found)
         self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
         self._sc_diag.activated.connect(lambda: self.run_diagnostic())
         self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
@@ -967,6 +990,10 @@ class MainWindow(QMainWindow):
         self.ui_timer = QTimer(self, interval=200)
         self.ui_timer.timeout.connect(self.refresh_player)
         self.ui_timer.start()
+        self._session_timer = QTimer(self, interval=5000)
+        self._session_timer.timeout.connect(self._save_session)
+        self._session_timer.start()
+        QTimer.singleShot(6000, self._check_update)
 
     # ---------------------------------------------------------------- démarrage / dossiers
 
@@ -980,6 +1007,230 @@ class MainWindow(QMainWindow):
             self.choose_folders()
         else:
             self.start_library_tasks()
+            self._offer_resume()
+
+    # ------------------------------------------------------------ reprise après coupure
+
+    def _session_file(self):
+        return db.data_dir() / "soiree.json"
+
+    def _save_session(self):
+        """Toutes les 5 s pendant la musique : de quoi reprendre la soirée si
+        l'appli se ferme par accident. Effacé quand la musique s'arrête normalement."""
+        eng = self.engine
+        if eng is None or eng.finished or eng.stopping and not eng.pausing:
+            return
+        t, pos = eng.now_playing()
+        if t is None:
+            return
+        with eng.lock:
+            nxt = [eng.pending.b.row] if eng.pending is not None and eng.pending.b is not None else []
+            data = {"quand": time.time(), "id": t.id, "path": t.row["path"], "pos": round(pos, 1),
+                    "dossier": (t.row.get("_base") or t.row).get("folder"),
+                    "demandes": [r["id"] for r in nxt + list(eng.priority) if r["id"] != t.id],
+                    "suite": [r["id"] for r in eng.auto[eng.auto_idx:]],
+                    "joues": [r["id"] for r in eng.history]}
+        try:
+            tmp = self._session_file().with_suffix(".tmp")
+            tmp.write_text(json.dumps(data), "utf-8")
+            os.replace(tmp, self._session_file())       # jamais de fichier à moitié écrit
+        except OSError:
+            pass
+
+    def _clear_session(self):
+        try:
+            self._session_file().unlink()
+        except OSError:
+            pass
+
+    def _load_session(self):
+        """La soirée interrompue (moins de 12 h), avec ses morceaux encore présents."""
+        try:
+            d = json.loads(self._session_file().read_text("utf-8"))
+            if time.time() - d["quand"] > 12 * 3600:
+                raise ValueError("trop ancienne")
+            ids = [d["id"], *d["demandes"], *d["suite"], *d["joues"]]
+            rows = {}
+            for i in dict.fromkeys(ids):
+                r = self.conn.execute("SELECT * FROM tracks WHERE id=?", (i,)).fetchone()
+                if r is not None:
+                    rows[i] = dict(r)
+            cur = rows.get(d["id"])
+            if cur is None or cur["path"] != d["path"] or not Path(cur["path"]).exists():
+                raise ValueError("morceau absent")
+        except (OSError, ValueError, KeyError, TypeError):
+            self._clear_session()
+            return None
+        for k in ("demandes", "suite", "joues"):
+            d[k] = [rows[i] for i in d[k] if i in rows]
+        d["row"] = cur
+        return d
+
+    def _offer_resume(self):
+        if self.engine is not None or os.environ.get("MIXAPP_TOUR"):
+            return
+        d = self._load_session()
+        if d is None:
+            return
+        from PySide6.QtWidgets import QCheckBox, QDialog
+        dlg = QDialog(self)
+        dlg.setWindowTitle(APP_NAME)
+        dlg.setModal(True)
+        v = QVBoxLayout(dlg)
+        v.setContentsMargins(24, 22, 24, 20)
+        head = QHBoxLayout()
+        head.setSpacing(18)
+        r = d["row"]
+        cov = neon.CoverView()
+        cov.setFixedSize(96, 96)
+        data = None
+        try:
+            data = covers.get_cover(r, self.logos, online=False)
+        except Exception:
+            pass
+        pm = QPixmap()
+        if not (data and pm.loadFromData(data)):
+            pm = artwork.generate(r.get("title") or r["filename"], r.get("artist") or "", 300)
+        cov.setPixmap(pm)
+        head.addWidget(cov, alignment=Qt.AlignTop)
+        col = QVBoxLayout()
+        col.setSpacing(4)
+        title = QLabel("La soirée s'est interrompue")
+        title.setObjectName("nowTitle")
+        col.addWidget(title)
+        h = time.localtime(d["quand"])
+        n = len(d["demandes"]) + len(d["suite"])
+        art = f" · {r['artist']}" if r.get("artist") else ""
+        txt = f"À {h.tm_hour} h {h.tm_min:02d}, pendant « {r.get('title') or r['filename']} »{art}"
+        if d.get("dossier"):
+            txt += f"\nPlaylist « {self._display_name(d['dossier'])} »"
+            txt += f" · encore {_plural(n)} à suivre" if n else " · c'était le dernier morceau"
+        sub = QLabel(txt)
+        sub.setObjectName("nowInfo")
+        sub.setWordWrap(True)
+        col.addWidget(sub)
+        q = QLabel("Reprendre là où la musique s'est arrêtée ?")
+        q.setContentsMargins(0, 8, 0, 2)
+        col.addWidget(q)
+        soft = QCheckBox("Reprendre 10 s avant, en fondu")
+        soft.setChecked(True)
+        col.addWidget(soft)
+        head.addLayout(col, 1)
+        v.addLayout(head)
+        v.addSpacing(12)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        new, go = QPushButton("Nouvelle soirée"), QPushButton("Reprendre la soirée")
+        go.setObjectName("primary")
+        go.setDefault(True)
+        new.setAutoDefault(False)
+        new.clicked.connect(dlg.reject)
+        go.clicked.connect(dlg.accept)
+        row.addWidget(new)
+        row.addWidget(go)
+        v.addLayout(row)
+        dlg.setFixedWidth(600)
+        self._resume_dialog = dlg
+        ok = dlg.exec()
+        self._resume_dialog = None
+        if ok:
+            self._resume(d, soft.isChecked())
+        else:
+            self._clear_session()
+
+    def _resume(self, d, soft):
+        rows = [d["row"]] + [r for r in d["suite"] if r["id"] != d["id"]]
+        self.now_info.setText("Reprise de la soirée…")
+        for i in range(self.playlist_list.count()):            # rouvre la playlist en cours
+            if self.playlist_list.item(i).data(Qt.UserRole) == d.get("dossier"):
+                self.playlist_list.setCurrentRow(i)
+        self.played_ids |= {r["id"] for r in d["joues"]} - {d["id"]}
+
+        def setup(eng):
+            with eng.lock:
+                eng.history[:0] = [r for r in d["joues"] if r["id"] != d["id"]]
+                eng.priority.extend(d["demandes"])
+            eng.seek(max(0.0, d["pos"] - (10.0 if soft else 0.0)))
+            if soft:
+                eng.volume = 0.0                               # le son remonte en 3 s (voir _fade_in)
+        self._launch(rows, 0, setup, soft)
+
+    def _fade_in(self):
+        """Remonte le volume de zéro à la réglette en 3 s."""
+        t0, eng = time.time(), self.engine
+
+        def step():
+            if self.engine is not eng or eng is None:
+                return
+            k = min(1.0, (time.time() - t0) / 3.0)
+            eng.volume = self.volume.value() / 100 * k
+            if k < 1.0:
+                QTimer.singleShot(40, step)
+        step()
+
+    # ------------------------------------------------------------ nouvelle version
+
+    def _check_update(self):
+        from . import BUILD_DATE, __version__, updates
+        if not BUILD_DATE:
+            return                                    # version de développement
+
+        def work():
+            try:
+                res = updates.check(__version__)
+            except Exception:
+                return                                # pas d'internet : tant pis, sans rien dire
+            if res:
+                self.bus.update_found.emit(*res)
+        threading.Thread(target=work, daemon=True, name="mise-a-jour").start()
+
+    def _on_update_found(self, version, date):
+        """Bandeau discret en haut, jamais pendant la musique."""
+        if self.settings.get("maj_ignoree") == version or getattr(self, "_maj", None):
+            return
+        if self.engine is not None:
+            self._maj_later = (version, date)         # montré quand la musique s'arrête
+            return
+        from . import __version__, updates
+        from PySide6.QtCore import QUrl
+        from PySide6.QtGui import QDesktopServices
+        mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+                "septembre", "octobre", "novembre", "décembre"]
+        try:
+            _y, m, j = (int(x) for x in date.split("-"))
+            quand = f"du {j} {mois[m - 1]} · "
+        except ValueError:
+            quand = ""
+        f = QFrame()
+        f.setObjectName("maj")
+        h = QHBoxLayout(f)
+        h.setContentsMargins(16, 7, 8, 7)
+        h.setSpacing(8)
+        lab = QLabel(f"<b>Nouvelle version {version}</b> disponible")
+        info = ElideLabel(f"{quand}ta version : {__version__}")
+        info.setObjectName("nowInfo")
+        h.addWidget(lab)
+        h.addWidget(info, 1)
+
+        def close():
+            self.main_layout.removeWidget(f)
+            f.deleteLater()
+            self._maj = None
+
+        def later():
+            self.settings["maj_ignoree"] = version    # plus rien jusqu'à la version suivante
+            save_settings(self.settings)
+            close()
+        for name, fn in (("Quoi de neuf ?", lambda: QDesktopServices.openUrl(QUrl(updates.RELEASES + "v" + version))),
+                         ("Télécharger", lambda: QDesktopServices.openUrl(QUrl(updates.SITE))),
+                         ("Plus tard", later)):
+            b = QPushButton(name)
+            if name == "Télécharger":
+                b.setObjectName("primary")
+            b.clicked.connect(fn)
+            h.addWidget(b)
+        self._maj = f
+        self.main_layout.insertWidget(0, f)
 
     def choose_folders(self):
         d = QFileDialog.getExistingDirectory(self, "Dossier de musique à ajouter",
@@ -1126,7 +1377,7 @@ class MainWindow(QMainWindow):
         v.setContentsMargins(22, 20, 22, 18)
         head = QHBoxLayout()
         ic = QLabel()
-        ic.setPixmap(make_icon(icon, 30, tc("#6c8cff")).pixmap(30, 30))
+        ic.setPixmap(make_icon(icon, 30, tc("#00e4fe")).pixmap(30, 30))
         head.addWidget(ic, alignment=Qt.AlignTop)
         col = QVBoxLayout()
         t = QLabel(title)
@@ -1323,7 +1574,7 @@ class MainWindow(QMainWindow):
                     fr.setObjectName("frow")
                     h = QHBoxLayout(fr)
                     h.setContentsMargins(14, 6, 10, 6)
-                    lb = QLabel(f"{self._display_name(f)}  <span style='color:{tc('#8a90a0')}'>· {short(f)}</span>")
+                    lb = QLabel(f"{self._display_name(f)}  <span style='color:{tc('#8a8a9c')}'>· {short(f)}</span>")
                     h.addWidget(lb, 1)
                     b = QPushButton("Remettre")
                     b.setAutoDefault(False)
@@ -1355,13 +1606,13 @@ class MainWindow(QMainWindow):
         dlg.setStyleSheet(theme.css("""
             QDialog { background: #1b1e24; }
             QWidget#fbody, QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
-            QFrame#frow, QFrame#frowLost { background: #1f2229; border: 1px solid #353a46; border-radius: 10px; }
-            QFrame#frowLost { border-color: #e0b341; }
+            QFrame#frow, QFrame#frowLost { background: #171722; border: 1px solid #2b2b3a; border-radius: 10px; }
+            QFrame#frowLost { border-color: #ffae1b; }
             QFrame#frow QLabel, QFrame#frowLost QLabel { background: transparent; border: none; }
             QLabel#fTitle { font-weight: 600; }
-            QLabel#fPath, QLabel#fInfo { color: #8a90a0; font-size: 12px; }
-            QLabel#fWarn { color: #e0b341; font-size: 12px; }
-            QLabel#fSec { color: #8a90a0; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+            QLabel#fPath, QLabel#fInfo { color: #8a8a9c; font-size: 12px; }
+            QLabel#fWarn { color: #ffae1b; font-size: 12px; }
+            QLabel#fSec { color: #8a8a9c; font-size: 11px; font-weight: 600; letter-spacing: 1px; }
         """))
         build()
         self._folders_dialog = dlg
@@ -1429,7 +1680,7 @@ class MainWindow(QMainWindow):
                 md = ev.mimeData()
                 if md.hasUrls() and any(Path(u.toLocalFile()).is_dir() for u in md.urls()):
                     ev.acceptProposedAction()
-                    self.playlist_list.setStyleSheet("QListWidget { border: 2px dashed #6c8cff; }")
+                    self.playlist_list.setStyleSheet("QListWidget { border: 2px dashed #00e5ff; border-radius: 10px; }")
                     return True
             elif t == ev.Type.DragLeave:
                 self.playlist_list.setStyleSheet("")
@@ -1528,9 +1779,9 @@ class MainWindow(QMainWindow):
         p = QPainter(pm)
         p.setRenderHint(QPainter.Antialiasing)
         path = QPainterPath()
-        path.addRoundedRect(0, 0, size, size, size * 0.12, size * 0.12)
-        p.fillPath(path, QColor(tc("#2a2e38")))
-        p.setPen(QColor(tc("#5c6375")))
+        path.addRoundedRect(0, 0, size, size, size * 0.05, size * 0.05)
+        p.fillPath(path, QColor(tc("#171722")))
+        p.setPen(QColor(tc("#5c5c6e")))
         f = QFont()
         f.setPixelSize(int(size * 0.45))
         p.setFont(f)
@@ -1579,7 +1830,7 @@ class MainWindow(QMainWindow):
                 else:
                     self._cover_event.clear()
                     continue
-            if r["id"] in done:
+            if r["id"] in done and r["id"] not in self._full_wanted:
                 continue
             try:
                 data = covers.get_cover(r, self.logos,
@@ -1622,10 +1873,10 @@ class MainWindow(QMainWindow):
         du morceau tirée de l'analyse de MixApp."""
         import html
         from . import trackinfo
-        src_css = f'style="color:{tc("#6f7686")}; font-size:11px;"'
-        link = lambda: (f'<a style="color:{tc("#6c8cff")};" href="{e.get("url", "")}">'
+        src_css = f'style="color:{tc("#8a8a9c")}; font-size:11px;"'
+        link = lambda: (f'<a style="color:{tc("#00e4fe")};" href="{e.get("url", "")}">'
                         f'{html.escape(e.get("source", "Wikipédia"))}</a>')
-        parts = [f'<span style="color:{tc("#e0b341")}; font-size:11px; font-weight:700; letter-spacing:1px;">'
+        parts = [f'<span style="color:{tc("#ffae1b")}; font-size:11px; font-weight:700; letter-spacing:1px;">'
                  'LE SAVIEZ-VOUS ?</span>']
         if e.get("year"):
             parts.append(f"<b>{html.escape(r.get('artist') or '')}</b> · sorti en {e['year']}")
@@ -1649,6 +1900,7 @@ class MainWindow(QMainWindow):
             parts.append(html.escape(txt))
             parts.append(f'<span {src_css}>Source : analyse du morceau par MixApp</span>')
         self.fact_label.setText("<br>".join(parts))
+        self.fact_label.show()
 
     def _generated(self, row: dict, size: int) -> QPixmap:
         """Pochette créée par l'appli (en attendant la vraie, ou si elle n'existe pas)."""
@@ -1673,13 +1925,17 @@ class MainWindow(QMainWindow):
         return self._small_ph
 
     def _on_cover_ready(self, track_id, data):
-        full = self.__dict__.setdefault("cover_full", {})
-        if data:                                  # pleine définition (vue Platines)
+        if track_id in self._full_wanted:         # grande pochette (en cours / à suivre)
+            self._full_wanted.discard(track_id)
             big = QPixmap()
-            if big.loadFromData(data) and not big.isNull():
+            if data and big.loadFromData(data) and not big.isNull():
                 if max(big.width(), big.height()) > 900:
                     big = big.scaled(900, 900, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-                full[track_id] = big
+            else:
+                big = None
+            self.cover_full[track_id] = big
+            while len(self.cover_full) > 12:
+                self.cover_full.pop(next(iter(self.cover_full)))
         pm = self._rounded(data, 168) if data else None
         if pm is None:                            # aucune image : pochette créée par l'appli
             row = self._row_of(track_id) or {"id": track_id, "title": "", "artist": ""}
@@ -1696,14 +1952,11 @@ class MainWindow(QMainWindow):
     def _show_current_cover(self):
         t = self.engine.now_playing()[0] if self.engine else None
         if t is None:
-            self.cover.setPixmap(self._placeholder(84))
+            self.cover.setPixmap(self._placeholder(400))
             return
-        pm = self.cover_pix.get(t.id)
-        if pm is None:
+        if self.cover_pix.get(t.id) is None:
             self.want_cover(t.row, urgent=True)
-            self.cover.setPixmap(self._generated(t.row, 84))
-        else:
-            self.cover.setPixmap(pm.scaled(84, 84, Qt.KeepAspectRatio, Qt.SmoothTransformation))
+        self.cover.setPixmap(self._deck_cover(t))
 
     # ---------------------------------------------------------------- playlists / morceaux
 
@@ -1745,6 +1998,7 @@ class MainWindow(QMainWindow):
                           f"{pl['analyzed']}/{pl['count']} analysés"
                           + (" · prête pour la soirée" if ready else " · clic droit › Préparer"))
             it.setData(Qt.UserRole, pl["folder"])
+            it.setData(neon.ROW, {"name": self._display_name(pl["folder"]), "count": pl["count"], "ready": ready})
             self.playlist_list.addItem(it)
             if keep and pl["folder"] == cur:
                 self.playlist_list.setCurrentItem(it)
@@ -1807,12 +2061,10 @@ class MainWindow(QMainWindow):
         todo = len(res["versions"]) + len(res["cross"])
         if todo:
             self.dupes_btn.setText(f"⚠  {todo} doublon{'s' if todo > 1 else ''} à vérifier")
-            self.dupes_btn.setStyleSheet("color:#e0a84a; font-weight:600;")
             self.dupes_btn.show()
         elif res["auto"]:
             n = sum(len(a["hide"]) for a in res["auto"])
             self.dupes_btn.setText(f"{n} doublon{'s' if n > 1 else ''} masqué{'s' if n > 1 else ''}")
-            self.dupes_btn.setStyleSheet("")
             self.dupes_btn.show()
         else:
             self.dupes_btn.hide()
@@ -1829,7 +2081,7 @@ class MainWindow(QMainWindow):
         dlg.setModal(True)
         dlg.setStyleSheet(theme.css("""
             QDialog { background:#15171c; }
-            QFrame#card { background:#1f2229; border-radius:10px; }
+            QFrame#card { background:#171722; border-radius:10px; }
             QFrame#card QLabel, QRadioButton, QCheckBox { background: transparent; }
             QLabel#h { font-size:15px; font-weight:700; color:#f2f2f2; }
             QLabel#tag { font-size:11px; font-weight:700; letter-spacing:1px; }
@@ -1837,11 +2089,11 @@ class MainWindow(QMainWindow):
             QLabel#hint { color:#e0a84a; font-size:12px; }
             QRadioButton, QCheckBox { spacing:8px; padding:3px 0; color:#e6e6e6; }
             QRadioButton::indicator, QCheckBox::indicator { width:14px; height:14px;
-                border:2px solid #6f7686; background:#15171c; }
+                border:2px solid #8a8a9c; background:#15171c; }
             QRadioButton::indicator { border-radius:9px; }
             QCheckBox::indicator { border-radius:4px; }
             QRadioButton::indicator:checked, QCheckBox::indicator:checked {
-                background:#6c8cff; border-color:#6c8cff; }"""))
+                background:#00e4fe; border-color:#00e4fe; }"""))
         outer = QVBoxLayout(dlg)
         outer.setContentsMargins(24, 22, 24, 20)
         t = QLabel("Doublons trouvés dans tes playlists")
@@ -2000,12 +2252,13 @@ class MainWindow(QMainWindow):
         mode = self._hl_mode()
         if mode:
             total = self.mix_duration(rows, mode)
-            extra = " EN TEMPS FORTS"
+            extra = " en temps forts"
         else:
             total = sum(effective_duration(r, i == len(rows) - 1) for i, r in enumerate(rows))
-            extra = " EN MIX"
-        self.tracks_title.setText(f"PLAYLIST · {self._display_name(self.current_folder).upper()} · "
-                                  f"{len(rows)} MORCEAUX · {_fmt_long(total)}{extra}")
+            extra = " en mix"
+        self.tracks_title.setText(self._display_name(self.current_folder))
+        n = len(rows)
+        self.tracks_sub.setText(f"<b style='color:{tc('#c6ff1b')}'>{_plural(n)}</b> · {_fmt_long(total)}{extra}")
 
     def _on_search_changed(self, _text):
         self._search_timer.start()
@@ -2020,7 +2273,8 @@ class MainWindow(QMainWindow):
             return
         self.mode = "search"
         rows = [dict(r) for r in search.search(self.conn, q, limit=200)]
-        self.tracks_title.setText(f"RECHERCHE · {len(rows)} RÉSULTAT{'S' if len(rows) > 1 else ''}")
+        self.tracks_title.setText("Recherche")
+        self.tracks_sub.setText(f"<b style='color:{tc('#c6ff1b')}'>{len(rows)} résultat{'s' if len(rows) > 1 else ''}</b>")
         self._fill_table(rows)
 
     def _current_track_row(self):
@@ -2034,41 +2288,26 @@ class MainWindow(QMainWindow):
         self.shown_rows = rows
         cur = self._current_track_row()
         cur_id = cur["id"] if cur else None
-        bold = QFont()
-        bold.setBold(True)
         self.table.setRowCount(len(rows))
         for i, r in enumerate(rows):
             is_cur = r["id"] == cur_id
             played = r["id"] in self.played_ids and not is_cur
             comp = search.compatibility(cur, r) if (cur and not is_cur) else "inconnu"
-            dot = QTableWidgetItem("▶" if is_cur else "●")
-            dot.setForeground(QColor("#3ecf6e" if is_cur else COMPAT_COLORS[comp]))
-            dot.setTextAlignment(Qt.AlignCenter)
-            dot.setToolTip({"vert": "S'enchaîne parfaitement avec le morceau en cours",
-                            "orange": "S'enchaîne avec un tempo un peu différent",
-                            "rouge": "Tempo trop éloigné : enchaînement en écho",
-                            "inconnu": ""}[comp])
-            cells = [dot,
-                     QTableWidgetItem(r.get("title") or r["filename"]),
-                     QTableWidgetItem(r.get("artist") or ""),
-                     QTableWidgetItem(f"{r['bpm']:.0f}" if r.get("bpm") else "…"),
-                     QTableWidgetItem(f"{r['camelot']}  {r['key_name']}" if r.get("camelot") else ""),
-                     QTableWidgetItem(_fmt(r.get("duration"))),
+            data = {"cur": is_cur, "played": played, "comp": comp,
+                    "title": r.get("title") or r["filename"], "artist": r.get("artist") or "",
+                    "bpm": f"{r['bpm']:.0f}" if r.get("bpm") else "…", "key": r.get("camelot") or "",
+                    "dur": _fmt(r.get("duration"))}
+            cells = [QTableWidgetItem("▶" if is_cur else ""), QTableWidgetItem(data["title"]),
+                     QTableWidgetItem(data["artist"]), QTableWidgetItem(data["bpm"]),
+                     QTableWidgetItem(data["key"]), QTableWidgetItem(data["dur"]),
                      QTableWidgetItem(str(r["id"]))]
-            # en cours : blanc et gras · déjà joué : grisé · pas encore joué : bleu
-            if is_cur:
-                title_col, artist_col, info_col = "#ffffff", "#ffffff", "#e6e6e6"
-            elif played:
-                title_col, artist_col, info_col = "#646a78", "#585e6b", "#555b67"
-            else:
-                title_col, artist_col, info_col = "#8fb3ff", "#7891c9", "#9aa3b5"
-            cells[1].setForeground(QColor(tc(title_col)))
-            cells[2].setForeground(QColor(tc(artist_col)))
-            for c in (3, 4, 5):
-                cells[c].setForeground(QColor(tc(info_col)))
-            if is_cur:
-                for c in range(1, 6):
-                    cells[c].setFont(bold)
+            for it in cells:
+                it.setData(neon.ROW, data)
+            if r.get("camelot"):
+                cells[4].setToolTip(f"{r['camelot']} · {r['key_name']}" + {
+                    "vert": "\nS'enchaîne parfaitement avec le morceau en cours",
+                    "orange": "\nS'enchaîne avec un tempo un peu différent",
+                    "rouge": "\nTempo trop éloigné : enchaînement en écho"}.get(comp, ""))
             pm = self.cover_pix.get(r["id"])
             if pm is None:
                 self.want_cover(r)                 # chargée au fil de l'eau (internet)
@@ -2104,11 +2343,16 @@ class MainWindow(QMainWindow):
         self.btn_next.setEnabled(playing)
         self.btn_stop33.setEnabled(playing)
         self.btn_pullup.setEnabled(playing)
+        for b, icon, col in ((self.btn_stop33, "turntable", "#1a0f00"), (self.btn_pullup, "pullup", "#1c0017"),
+                             (self.btn_next, "next", "#101600")):
+            if b.property("lit") != (playing, theme.is_light()):
+                b.setProperty("lit", (playing, theme.is_light()))
+                b.setIcon(make_icon(icon, 22, col if playing else tc("#5c5c6e")))
         self._update_play_icon()
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        self._set_compact(self._want_compact())
+        self._arrange()
         self._place_version()
         self._place_prep()
 
@@ -2122,33 +2366,49 @@ class MainWindow(QMainWindow):
 
     def showEvent(self, e):
         super().showEvent(e)
-        self._set_compact(self._want_compact())
+        self._arrange()
 
-    def _want_compact(self) -> bool:
-        scr = self.screen()
-        small_screen = (scr is not None and scr.availableGeometry().width() < 1600
-                        and not os.environ.get("MIXAPP_TOUR"))      # tutoriels : boutons avec leur nom
-        return self.width() < 1460 or small_screen
-
-    def _set_compact(self, on: bool):
-        """Fenêtre étroite (portable) : boutons du lecteur en icônes seules
-        (leur nom reste en info-bulle), égaliseur masqué."""
-        if getattr(self, "_compact", None) == on:
+    def _arrange(self):
+        """Adapte le panneau de droite et la barre du bas à la taille de la fenêtre."""
+        W, H = self.width(), self.height()
+        decks = self.btn_view.isChecked()
+        small = H < 880
+        sw = (304 if W >= 1240 else 264) if decks else int(min(490, max(290, W * 0.306)))
+        m = 20 if decks or W < 1240 else 30
+        key = (W, H, decks)
+        if getattr(self, "_arranged", None) == key:
             return
-        self._compact = on
-        full = {self.btn_stop33: "  Stop 33 tours", self.btn_pullup: "  Stop pull-up",
-                self.btn_next: "  Suivant", self.btn_hl: "★ Temps forts", self.btn_dj: "⇅ Flow DJ"}
-        short = {self.btn_stop33: "", self.btn_pullup: "", self.btn_next: "",
-                 self.btn_hl: "★", self.btn_dj: "⇅"}
-        for b, t in full.items():
-            b.setText(short[b] if on else t)
-            if on and not b.property("tip0"):
+        self._arranged = key
+        self.side.setFixedWidth(sw)
+        self.side_layout.setContentsMargins(m, 22 if decks or small else 28, m, 14)
+        for wd in (self.cover, self.now_title, self.now_info, self.chips):
+            wd.setVisible(not decks)
+        for i in (1, 4, 6):                                 # espaces entre ces éléments
+            it = self.side_layout.itemAt(i)
+            it.changeSize(0, 0 if decks else (18, 0, 0, 0, 10, 0, 16)[i])
+        self.side_layout.invalidate()
+        self.transition_label.setVisible(not decks and not small)
+        self.now_title.set_sizes((32, 28, 24, 21) if small else (40, 34, 29, 25))
+        if not decks:
+            room = H - 132 - (374 if small else 470)
+            self.cover.setFixedHeight(int(max(110, min(sw - 2 * m, room))))
+        self.next_pl_box.setDirection(QHBoxLayout.TopToBottom if sw < 360 else QHBoxLayout.LeftToRight)
+        self.tracks_title.set_sizes((40, 34, 28, 24) if small else (54, 46, 38, 32, 26))
+        level = 0 if W >= 1530 else 1 if W >= 1240 else 2
+        for box in self.slider_boxes:
+            box.setFixedWidth((158, 112, 104)[level])
+        for b, names in ((self.btn_stop33, ("  Stop 33 tours", "  33 tours", "")),
+                         (self.btn_pullup, ("  Stop pull-up", "  Pull-up", "")),
+                         (self.btn_next, ("  Suivant", "  Suivant", "")),
+                         (self.btn_hl, ("★ Temps forts", "★", "★")), (self.btn_dj, ("⇅ Flow DJ", "⇅", "⇅"))):
+            b.setText(names[level])
+            if b.property("tip0") is None:
                 b.setProperty("tip0", b.toolTip())
-                b.setToolTip(t.strip() + "\n" + b.toolTip())
-            elif not on and b.property("tip0"):
-                b.setToolTip(b.property("tip0"))
-                b.setProperty("tip0", None)
-        self.eq.setVisible(not on)
+            tip = b.property("tip0")
+            b.setToolTip(names[0].strip() + "\n" + tip if level else tip)
+        self.deck.mode_box.setVisible(decks and level < 2)
+        self.logo.setVisible(not decks or level < 2)
+        self._compact = level == 2
         self._play_icon = None
         self._update_play_icon()
 
@@ -2158,7 +2418,7 @@ class MainWindow(QMainWindow):
         want = "pause" if running else "play"
         if getattr(self, "_play_icon", None) != want:
             self._play_icon = want
-            self.btn_play.setIcon(make_icon(want, 18))
+            self.btn_play.setIcon(make_icon(want, 22, "#001014"))
             self.btn_play.setText("" if getattr(self, "_compact", False) else
                                   ("  Pause" if running else "  Lecture"))
 
@@ -2191,9 +2451,15 @@ class MainWindow(QMainWindow):
             self._queue_sig = None
             self.refresh_queue()
             return
+        self._launch(rows, start)
+
+    def _launch(self, rows, start, setup=None, fade=False):
+        """Démarre un nouveau moteur sur ces morceaux. `setup(moteur)` : réglages
+        juste avant que le son parte (reprise de soirée)."""
         self.stop()
         self.now_title.setText(rows[start].get("title") or rows[start]["filename"])
         self.now_info.setText("Préparation…")
+        self._fade_wanted = fade
 
         def on_analyzed(row):
             c = db.connect(self.db_path)
@@ -2217,6 +2483,8 @@ class MainWindow(QMainWindow):
                     eng.vocal_provider = self.vocal_map
                 eng.continue_fn = self._continue_playlist
                 eng.load_playlist(rows, start)
+                if setup is not None:
+                    setup(eng)
                 self.bus.playback_ready.emit(eng)
             except Exception as e:
                 self.bus.playback_ready.emit(e)
@@ -2236,6 +2504,9 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, APP_NAME, f"Sortie audio impossible :\n{e}")
             return
         eng.start_worker()
+        if getattr(self, "_fade_wanted", False):
+            self._fade_wanted = False
+            self._fade_in()
         self.deck.set_engine(eng)
         self._update_buttons()
         self.refresh_player()
@@ -2244,43 +2515,46 @@ class MainWindow(QMainWindow):
     # ------------------------------------------------------------ vue Platines et pads
 
     def _deck_cover(self, track):
-        full = self.__dict__.get("cover_full", {}).get(track.id)
+        full = self.cover_full.get(track.id)
         if full is not None:
             return full
-        if self.cover_pix.get(track.id) is None:
-            self.want_cover(track.row)
+        if track.id not in self.cover_full and track.id not in self._full_wanted:
+            self._full_wanted.add(track.id)
+            with self._cover_lock:
+                self._cover_urgent.append(track.row)
+            self._cover_event.set()
         cache = self.__dict__.setdefault("_gen_big", {})
         pm = cache.get(track.id)
+        if len(cache) > 12:
+            cache.clear()
+            pm = None
         if pm is None:                            # pochette créée, en grand et carrée (la vue arrondit)
             pm = cache[track.id] = artwork.generate(track.row.get("title") or track.row.get("filename") or "",
                                                     track.row.get("artist") or "", 600, radius=0.0)
         return pm
 
     def _on_view(self, on):
-        if on:
-            self._split_sizes = self.split.sizes()
-            self.drawer_layout.addWidget(self.queue_panel)
-        else:
-            self.split.insertWidget(2, self.queue_panel)
-            if getattr(self, "_split_sizes", None):
-                self.split.setSizes(self._split_sizes)
-        self.queue_panel.show()
         self.btn_view.setText("☰  Playlists" if on else "◎  Platines")
         self.btn_view.setToolTip("Revenir aux playlists et aux morceaux (V)" if on else
                                  "Vue Platines : pochettes, formes d'onde, platines, table de mixage\n"
                                  "et pads pour choisir la prochaine transition (V)")
-        self.deck.drawer_btn.setChecked(self.settings.get("drawer", True))
-        self.stack.setCurrentIndex(1 if on else 0)
-        # les platines ont leur propre vumètre : le petit égaliseur se repose
-        (self.eq.timer.stop if on else self.eq.timer.start)()
+        # « Le saviez-vous ? » suit la vue : sous la liste, ou dans le panneau de droite
+        shown = bool(self.fact_label.text())
         if on:
-            self.eq.levels[:] = 0
-            self.eq.update()
+            self.side_layout.insertWidget(self.side_layout.count() - 2, self.fact_label)
+        else:
+            self.mid_layout.addWidget(self.fact_label)
+        self.fact_label.setVisible(shown)
+        self.deck.drawer_btn.setChecked(self.settings.get("drawer", True))
+        self.deck.drawer_btn.setVisible(on)
+        self.side.setVisible(not on or self.settings.get("drawer", True))
+        self._arrange()
+        self.stack.setCurrentIndex(1 if on else 0)
         self.settings["view"] = "platines" if on else "liste"
         save_settings(self.settings)
 
     def _on_drawer(self, on):
-        self.drawer.setVisible(on)
+        self.side.setVisible(on or not self.btn_view.isChecked())
         self.settings["drawer"] = on
         save_settings(self.settings)
 
@@ -2559,11 +2833,11 @@ class MainWindow(QMainWindow):
             h.addWidget(b)
         self._prep_pause.clicked.connect(self._toggle_prep_pause)
         hide.clicked.connect(ban.hide)
-        self._ss(ban, """QFrame#prep { background: #1f2229; border: 1px solid #6c8cff; border-radius: 12px; }
+        self._ss(ban, """QFrame#prep { background: #171722; border: 1px solid #00e4fe; border-radius: 12px; }
             QFrame#prep QLabel { background: transparent; }
-            QLabel#pnote { color: #8a90a0; font-size: 12px; }
-            QProgressBar { background: #353a46; border: none; border-radius: 3px; }
-            QProgressBar::chunk { background: #6c8cff; border-radius: 3px; }""")
+            QLabel#pnote { color: #8a8a9c; font-size: 12px; }
+            QProgressBar { background: #2b2b3a; border: none; border-radius: 3px; }
+            QProgressBar::chunk { background: #00e4fe; border-radius: 3px; }""")
         ban.hide()
         self._prep_banner = ban
         self._prep = {}
@@ -2712,18 +2986,25 @@ class MainWindow(QMainWindow):
         if self.engine:
             self.engine.stop()
             self.engine = None
+            self._clear_session()                     # arrêt voulu : rien à reprendre
+            if getattr(self, "_maj_later", None):
+                QTimer.singleShot(1500, lambda v=self._maj_later: self._on_update_found(*v))
+                self._maj_later = None
         self.deck.set_engine(None)
         self.deck.set_style_state(None)
         self._shown_track_id = None
-        self.player_frame.set_color(None)
+        self.chips.set_items(())
+        self.fact_label.setText("")
+        self.fact_label.hide()
         self.now_title.setText("Rien en cours")
         self.now_info.setText("")
         self.transition_label.setText("")
         self.progress.setValue(0)
+        self.pos_label.setText("0:00")
         self.remain_label.setText("-0:00")
         self.mix_badge.set_state(None)
         self.counter.setText("")
-        self.cover.setPixmap(self._placeholder(84))
+        self.cover.setPixmap(self._placeholder(400))
         self.queue_list.clear()
         self._queue_sig = None
         self._update_buttons()
@@ -2805,7 +3086,7 @@ class MainWindow(QMainWindow):
             txt = "fin de la musique après cette playlist"
         else:
             txt = f"<b>{self._display_name(nxt)}</b>"
-        self.next_pl_label.setText(f"<span style='color:{tc('#8a90a0')};font-size:11px;"
+        self.next_pl_label.setText(f"<span style='color:{tc('#8a8a9c')};font-size:11px;"
                                    f"letter-spacing:1px'>ENSUITE</span>&nbsp;&nbsp;{txt}")
 
     def _drop_rows(self, ids, at):
@@ -3010,15 +3291,20 @@ class MainWindow(QMainWindow):
             sheet = w.property("css0")
             if sheet:
                 w.setStyleSheet(theme.css(sheet))
-        self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c8cdd8")))
+        self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c9c9d6")))
         if hasattr(self, "_small_ph"):
             del self._small_ph
+        self._update_logo()
+        self._update_next_label()
+        self._update_playlist_header()
+        self._update_buttons()
+        self.deck.restyle()
         if self.shown_rows:
             self._fill_table(self.shown_rows, keep_selection=True)
         self._show_current_cover()
         self._queue_sig = None
         self.refresh_queue()
-        self.mix_badge.update()
+        self.live.update()
         t = self.engine.now_playing()[0] if self.engine else None
         if t is not None:
             self._show_info(t.row.get("_base") or t.row)
@@ -3026,6 +3312,7 @@ class MainWindow(QMainWindow):
     def _on_volume(self, v):
         if self.engine:
             self.engine.volume = v / 100
+        self.volume_label.setText(str(v))
         self.settings["volume"] = v / 100
         save_settings(self.settings)
 
@@ -3033,7 +3320,9 @@ class MainWindow(QMainWindow):
 
     def _update_play_here(self):
         playing = self._is_playing()
-        txt = "⇄  Enchaîner cette playlist" if playing else "▶  Lancer la playlist ici"
+        short = getattr(self, "_compact", False)
+        txt = (("⇄  Enchaîner" if short else "⇄  Enchaîner cette playlist") if playing
+               else "▶  Lancer" if short else "▶  Lancer la playlist ici")
         if self.btn_play_here.text() != txt:
             self.btn_play_here.setText(txt)
             self.btn_play_here.setToolTip(
@@ -3092,17 +3381,9 @@ class MainWindow(QMainWindow):
             self._refill_dots()
             self._show_current_cover()
             self._show_info(t.row.get("_base") or t.row)
-        if self.player_frame.track_id != t.id or self.player_frame.color is None:
-            pm = self.cover_pix.get(t.id)
-            if pm is not None:
-                self.player_frame.set_color(dominant_color(pm), t.id)
         self._update_counter(eng, t, pos)
-        info = t.row.get("artist") or ""
-        if t.analyzed:
-            info += f"   ·   {t.bpm:.0f} BPM   ·   {t.row.get('camelot')} ({t.row.get('key_name')})"
-        self.now_info.setText(info)
+        self.now_info.setText(t.row.get("artist") or "")
         self.pos_label.setText(_fmt(pos))
-        self.len_label.setText(_fmt(t.length))
         self.remain_label.setText("-" + _fmt(max(0.0, t.length - pos)))
         self.progress.seekable = not (eng.in_transition() or eng.stopping)
         win = self._hl_cache.get((t.id, eng.hl_mode)) if eng.hl_mode else None
@@ -3114,6 +3395,12 @@ class MainWindow(QMainWindow):
                 except Exception:
                     pass
             threading.Thread(target=calc, daemon=True).start()
+        chips = []
+        if t.analyzed:
+            chips = [(f"{t.bpm:.0f} BPM", neon.CYAN), (f"{t.row.get('camelot')} · {t.row.get('key_name')}", neon.LIME)]
+            if win:
+                chips.append((f"★ {_fmt(win['entry'])}", neon.MAGENTA))
+        self.chips.set_items(chips)
         self.progress.zone = ((win["entry"] / t.length, win["exit"] / t.length) if win else None)
         if self.progress.dragging:
             pos = self.progress.value() / 1000 * t.length      # aperçu pendant le glisser
@@ -3140,7 +3427,7 @@ class MainWindow(QMainWindow):
                 secs, k, _why, fb = nt
                 m, sec = divmod(int(max(0, secs)), 60)
                 self.transition_label.setText(
-                    f"prochain enchaînement dans {m}:{sec:02d} · " +
+                    f"Enchaînement dans {m}:{sec:02d} · " +
                     {"beatmatch": "mix calé", "echo": "écho", "filtre": "filtre + écho",
                      "pullup": "pull-up", "fade": "fondu"}.get(k, k) + (" ⚠" if fb else ""))
                 self.transition_label.setToolTip(fb or _why)
@@ -3194,16 +3481,16 @@ class MainWindow(QMainWindow):
         self.queue_list.blockSignals(True)
         self.queue_list.clear()
         for pos, (kind, r) in enumerate(items):
-            label = f"{r.get('title') or r['filename']}\n{r.get('artist') or ''}"
-            icon = {"figé": "🔒 ", "prioritaire": "★ ", "playlist": ""}[kind]
-            it = QListWidgetItem(icon + label)
+            it = QListWidgetItem(f"{r.get('title') or r['filename']}\n{r.get('artist') or ''}")
+            it.setData(neon.ROW, {"kind": kind, "title": r.get("title") or r["filename"],
+                                  "artist": r.get("artist") or "",
+                                  "bpm": f"{r['bpm']:.0f}" if r.get("bpm") else ""})
             pm = self.cover_pix.get(r["id"])
             if pm is None:
                 self.want_cover(r)
                 pm = self._generated(r, 76)
             it.setIcon(QIcon(pm))
             it.setData(Qt.UserRole, (kind, pos))
-            it.setForeground(QColor(tc("#ffd479" if kind == "prioritaire" else "#8fb3ff")))
             self.queue_list.addItem(it)
         first = True
         for pos in sorted(cur_sel):
@@ -3229,7 +3516,7 @@ class MainWindow(QMainWindow):
         v.setSpacing(6)
         head = QHBoxLayout()
         icon = QLabel()
-        icon.setPixmap(make_icon("turntable", 30, tc("#6c8cff")).pixmap(30, 30))
+        icon.setPixmap(make_icon("turntable", 30, tc("#00e4fe")).pixmap(30, 30))
         head.addWidget(icon, alignment=Qt.AlignTop)
         col = QVBoxLayout()
         title = QLabel("La musique joue encore")
@@ -3351,6 +3638,7 @@ def main(argv=None):
     app = QApplication(sys.argv if argv is None else argv)
     app.setApplicationName(APP_NAME)
     app.setStyle(_TooltipDelay(app.style().name()))
+    neon.load_fonts()
     app.setStyleSheet(STYLE)
     w = MainWindow(os.environ.get("MIXAPP_DB"))
     w.show()

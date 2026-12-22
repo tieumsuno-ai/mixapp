@@ -4,12 +4,11 @@ badge « mix en cours »."""
 from __future__ import annotations
 
 import math
-import time
 
 import numpy as np
 from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import QProgressBar, QWidget
+from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import QComboBox, QProgressBar, QWidget
 
 from .theme import c as tc
 
@@ -100,31 +99,35 @@ def make_icon(kind: str, size: int = 28, color: str = "#ffffff") -> QIcon:
 # ------------------------------------------------------------------ égaliseur
 
 class Equalizer(QWidget):
-    """Petites barres qui dansent avec la musique (discret)."""
+    """Barres qui dansent avec la musique. Se redessine seulement si une barre bouge."""
 
-    BANDS = 12
+    BANDS = 16
 
     def __init__(self, engine_getter, parent=None):
         super().__init__(parent)
         self._get = engine_getter
-        self.setFixedSize(64, 26)
+        self.setMinimumSize(80, 38)
+        self.setMaximumWidth(260)
         self.levels = np.zeros(self.BANDS)
+        self._drawn = None
         edges = np.geomspace(40, 14000, self.BANDS + 1)
         freqs = np.fft.rfftfreq(2048, 1 / 44100)
         self._bins = [(np.searchsorted(freqs, lo), max(np.searchsorted(freqs, hi),
                                                        np.searchsorted(freqs, lo) + 1))
                       for lo, hi in zip(edges[:-1], edges[1:])]
         self._win = np.hanning(2048)
-        self.timer = QTimer(self, interval=40)
+        self.timer = QTimer(self, interval=50)
         self.timer.timeout.connect(self._tick)
         self.timer.start()
 
     def _tick(self):
+        if not self.isVisible():
+            return
         eng = self._get()
         target = np.zeros(self.BANDS)
-        if eng is not None:
+        if eng is not None and not eng.paused:
             blk = eng.last_block
-            if len(blk) >= 256 and not eng.paused:
+            if len(blk) >= 256:
                 x = blk.mean(1)
                 x = np.pad(x, (0, max(0, 2048 - len(x))))[:2048] * self._win
                 mag = np.abs(np.fft.rfft(x))
@@ -132,104 +135,80 @@ class Equalizer(QWidget):
                     db = 20 * np.log10(mag[a:b].mean() + 1e-9)
                     target[i] = np.clip((db + 10) / 50, 0, 1)
         # monte vite, redescend doucement
-        self.levels = np.where(target > self.levels, target, self.levels * 0.82)
-        self.update()
+        self.levels = np.where(target > self.levels, target, self.levels * 0.80)
+        h = (np.maximum(self.levels, 0.08) * self.height()).astype(int)
+        if self._drawn is None or not np.array_equal(h, self._drawn):
+            self._drawn = h
+            self.update()
 
     def paintEvent(self, _e):
         p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
         w, h = self.width(), self.height()
-        bw = w / self.BANDS
+        bw = min(13.0, w / self.BANDS)
+        x0 = (w - bw * self.BANDS) / 2
+        g = QLinearGradient(0, h, 0, 0)
+        g.setColorAt(0, QColor(tc("#00e3fd")))
+        g.setColorAt(1, QColor(tc("#c6ff1c")))
         for i, lv in enumerate(self.levels):
-            bh = max(2.0, lv * h)
-            col = QColor("#6c8cff")
-            col.setAlphaF(0.45 + 0.5 * lv)
-            p.setPen(Qt.NoPen)
-            p.setBrush(col)
-            p.drawRoundedRect(QRectF(i * bw + 1, h - bh, bw - 2, bh), 1.5, 1.5)
+            bh = max(3, int(max(lv, 0.08) * h))
+            p.fillRect(QRectF(x0 + i * bw, h - bh, bw * 0.62, bh), g)
         p.end()
 
 
 # ------------------------------------------------------------------ mix en cours
 
 class MixBadge(QWidget):
-    """Bandeau animé pendant une transition : deux disques qui tournent, le
-    curseur d'un crossfader qui glisse de A vers B, et ce que fait l'appli."""
+    """Prend la place de l'égaliseur pendant une transition : ce que fait l'appli
+    et un curseur qui va du morceau A au morceau B. Rien ne clignote."""
 
     KINDS = {"beatmatch": "MIX EN COURS", "echo": "SORTIE EN ÉCHO", "fade": "FONDU ENCHAÎNÉ",
              "filtre": "FILTRE + ÉCHO", "pullup": "PULL-UP",
              "stop": "ARRÊT", "pause": "PAUSE"}
+    active_changed = Signal(bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setFixedHeight(46)
+        self.setMinimumSize(80, 38)
+        self.setMaximumWidth(260)
         self.kind = None
         self.progress = 0.0
         self.text = ""
-        self._t0 = time.time()
-        self.timer = QTimer(self, interval=33)
-        self.timer.timeout.connect(self.update)
-        self.hide()
 
     def set_state(self, kind, progress=0.0, text=""):
-        if kind is None:
-            if self.isVisible():
-                self.hide()
-                self.timer.stop()
+        was = self.kind is not None
+        if (kind, round(float(progress), 3), text) == (self.kind, round(self.progress, 3), self.text):
             return
         self.kind, self.progress, self.text = kind, float(progress), text
-        if not self.isVisible():
-            self.show()
-            self.timer.start()
+        if was != (kind is not None):
+            self.active_changed.emit(kind is not None)
+        self.setToolTip(text)
+        self.update()
 
     def paintEvent(self, _e):
+        if self.kind is None:
+            return
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
-        w, h = self.width(), self.height()
-        t = time.time() - self._t0
-        accent = QColor("#f0a43a") if self.kind != "beatmatch" else QColor("#6c8cff")
-        bg = QColor(accent)
-        bg.setAlpha(int(34 + 18 * (0.5 + 0.5 * math.sin(t * 4))))     # pulsation douce
-        p.setPen(Qt.NoPen)
-        p.setBrush(bg)
-        p.drawRoundedRect(QRectF(0, 0, w, h), 10, 10)
-        # deux disques qui tournent
-        r = h * 0.32
-        speed = 200 if self.kind in ("beatmatch", "echo", "fade", "filtre", "pullup") else 60
-        _vinyl(p, 22, h / 2, r, QColor("#d8dce6"), angle=-t * speed)
-        _vinyl(p, 22 + 2.4 * r, h / 2, r, accent, angle=-t * speed * 1.03)
-        x0 = 22 + 3.6 * r + 8
-        # texte
-        f = QFont()
+        w = self.width()
+        f = QFont("Inter")
         f.setPixelSize(12)
-        f.setBold(True)
+        f.setWeight(QFont.ExtraBold)
         f.setLetterSpacing(QFont.AbsoluteSpacing, 1.2)
         p.setFont(f)
-        p.setPen(accent.lighter(130))
-        title = self.KINDS.get(self.kind, "")
-        p.drawText(QRectF(x0, 4, w - x0 - 170, h / 2), Qt.AlignVCenter | Qt.AlignLeft, title)
-        f2 = QFont()
-        f2.setPixelSize(12)
-        p.setFont(f2)
-        p.setPen(QColor(tc("#c8cdd8")))
-        p.drawText(QRectF(x0, h / 2 - 2, w - x0 - 170, h / 2), Qt.AlignVCenter | Qt.AlignLeft,
-                   p.fontMetrics().elidedText(self.text, Qt.ElideRight, int(w - x0 - 175)))
-        # crossfader A → B
-        cw, cx = 140, w - 154
-        cy = h / 2
-        p.setPen(QPen(QColor(tc("#596074")), 3, Qt.SolidLine, Qt.RoundCap))
-        p.drawLine(QPointF(cx, cy), QPointF(cx + cw, cy))
-        f3 = QFont()
-        f3.setPixelSize(10)
-        p.setFont(f3)
-        p.setPen(QColor(tc("#8a90a0")))
-        p.drawText(QRectF(cx - 14, cy - 8, 12, 16), Qt.AlignCenter, "A")
-        p.drawText(QRectF(cx + cw + 2, cy - 8, 12, 16), Qt.AlignCenter, "B")
-        k = self.progress if self.kind in ("beatmatch", "echo", "fade", "filtre", "pullup") else 0.0
-        knob = cx + cw * min(max(k, 0.0), 1.0)
+        p.setPen(QColor(tc("#ff2bd7")))
+        p.drawText(QRectF(0, 0, w, 18), Qt.AlignCenter,
+                   p.fontMetrics().elidedText(self.KINDS.get(self.kind, ""), Qt.ElideRight, w))
+        p.setPen(QColor(tc("#00e4fe")))
+        p.drawText(QRectF(0, 20, 14, 18), Qt.AlignCenter, "A")
+        p.setPen(QColor(tc("#c6ff1b")))
+        p.drawText(QRectF(w - 14, 20, 14, 18), Qt.AlignCenter, "B")
+        x0, x1, y = 22.0, w - 22.0, 29.0
         p.setPen(Qt.NoPen)
-        p.setBrush(accent)
-        p.drawRoundedRect(QRectF(knob - 6, cy - 10, 12, 20), 3, 3)
+        p.setBrush(QColor(tc("#3a3a48")))
+        p.drawRoundedRect(QRectF(x0, y - 3, x1 - x0, 6), 3, 3)
+        k = self.progress if self.kind in ("beatmatch", "echo", "fade", "filtre", "pullup") else 0.0
+        p.setBrush(QColor(tc("#f5f5fa")))
+        p.drawRoundedRect(QRectF(x0 + (x1 - x0) * min(max(k, 0.0), 1.0) - 4, y - 9, 8, 18), 3, 3)
         p.end()
 
 
@@ -257,8 +236,7 @@ class SeekBar(QProgressBar):
             a, b = self.zone
             p = QPainter(self)
             p.setRenderHint(QPainter.Antialiasing)
-            col = QColor("#e0a526")
-            col.setAlpha(150)
+            col = QColor(tc("#ff2bd7"))
             p.setPen(Qt.NoPen)
             p.setBrush(col)
             w, h = self.width(), self.height()
@@ -326,7 +304,7 @@ class ThemeSwitch(QWidget):
         p.setRenderHint(QPainter.Antialiasing)
         w, h = self.width(), self.height()
         k = self._pos
-        track = QColor("#2a2e38") if k < 0.5 else QColor("#d6dbe5")
+        track = QColor("#171722") if k < 0.5 else QColor("#ffffff")
         p.setPen(Qt.NoPen)
         p.setBrush(track)
         p.drawRoundedRect(QRectF(0.5, 0.5, w - 1, h - 1), h / 2, h / 2)
@@ -347,6 +325,20 @@ class ThemeSwitch(QWidget):
             path.addEllipse(QPointF(cx, cy), r * 0.8, r * 0.8)
             cut = QPainterPath()
             cut.addEllipse(QPointF(cx + r * 0.42, cy - r * 0.3), r * 0.7, r * 0.7)
-            p.setBrush(QColor("#c8cdd8"))
+            p.setBrush(QColor("#c9c9d6"))
             p.drawPath(path.subtracted(cut))
+        p.end()
+
+
+class Choice(QComboBox):
+    """Liste déroulante plate avec une flèche dessinée (celle du système
+    disparaît dès qu'on change les couleurs)."""
+
+    def paintEvent(self, e):
+        super().paintEvent(e)
+        p = QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(QColor(tc("#8a8a9c")), 2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        x, y = self.width() - 14.0, self.height() / 2 - 2
+        p.drawPolyline([QPointF(x - 4, y), QPointF(x, y + 4), QPointF(x + 4, y)])
         p.end()
