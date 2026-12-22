@@ -443,15 +443,23 @@ class Engine:
         if self._cont_checked == len(self.auto) or not self.auto:
             return
         self._cont_checked = len(self.auto)
-        try:
-            res = self.continue_fn(self.auto[-1].get("folder"))
-        except Exception as e:
-            self.log(f"⚠ playlist suivante : {e}")
-            return
-        if not res:
-            return
-        folder, rows = res
-        rows = [dict(r) for r in rows]
+        played = {r.get("id") for r in self.history} | {r.get("id") for r in self.auto}
+        folder = self.auto[-1].get("folder")
+        rows = []
+        for _ in range(50):                      # au pire, on fait le tour des playlists
+            try:
+                res = self.continue_fn(folder)
+            except Exception as e:
+                self.log(f"⚠ playlist suivante : {e}")
+                return
+            if not res:
+                return
+            folder, cand, repeat = res
+            # pas de répétition dans la soirée (sauf « Recommencer cette playlist »)
+            rows = [dict(r) for r in cand if repeat or r.get("id") not in played]
+            if rows or repeat:
+                break
+            self.log(f"↷ {Path(folder).name} : déjà tout joué ce soir, playlist suivante")
         if not rows:
             return
         if self.dj_order:

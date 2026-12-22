@@ -2766,7 +2766,7 @@ class MainWindow(QMainWindow):
             conn.close()
         if self.settings.get("after_playlist") == "choose":
             self.bus.after_used.emit()          # « Choisir » vaut pour une fois
-        return (nxt, rows) if rows else None
+        return (nxt, rows, self.settings.get("after_playlist") == "repeat") if rows else None
 
     def _on_after_used(self):
         self.settings["after_playlist"] = "next"
