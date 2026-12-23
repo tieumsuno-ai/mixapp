@@ -23,7 +23,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS mood_no (     -- « Pas ce mood » : choix de l'utilisateur
     path TEXT NOT NULL, mood TEXT NOT NULL, PRIMARY KEY (path, mood)
 );
-CREATE TABLE IF NOT EXISTS genre_net (   -- genre / année trouvés sur internet
+CREATE TABLE IF NOT EXISTS genre_net2 (   -- genre / année trouvés sur internet
     key TEXT PRIMARY KEY, genre TEXT, year INTEGER, t REAL NOT NULL
 );
 """
@@ -40,7 +40,7 @@ def norm(s) -> str:
 FAMILIES = {
     "latino": "latin latino latinos latine latines salsa bachata merengue cumbia reggaeton regueton samba "
               "bossa mambo rumba flamenco dembow kizomba zouk kompa konpa soca brasil brazil bresil cuba "
-              "cubano tropical caraibes antilles lambada",
+              "cubano tropical tropiques caraibes antilles lambada",
     "reggae": "reggae ragga dancehall dub ska raggamuffin",
     "afro": "afro afrobeat afrobeats amapiano coupe decale africa afrique ndombolo raï rai",
     "funk": "funk funky boogie groove",
@@ -226,7 +226,7 @@ def load(conn: sqlite3.Connection, hidden: dict | None = None, only=None, max_s:
     conn.executescript(SCHEMA)
     conn.executescript(vibe.SCHEMA)
     hidden = hidden or {}
-    net = {r["key"]: (r["genre"], r["year"]) for r in conn.execute("SELECT * FROM genre_net")}
+    net = {r["key"]: (r["genre"], r["year"]) for r in conn.execute("SELECT * FROM genre_net2")}
     rows = [dict(r) for r in conn.execute(
         "SELECT t.*, v.energy AS _vibe FROM tracks t LEFT JOIN vibe v "
         "ON v.track_id = t.id AND v.mtime = t.mtime ORDER BY t.id")]
@@ -341,7 +341,7 @@ def _no_same_artist(rows, gap=6):
 def missing_genres(conn) -> list[tuple]:
     """(clé, artiste, titre) à chercher : ni genre dans le MP3, ni recherche déjà faite."""
     conn.executescript(SCHEMA)
-    done = {r["key"] for r in conn.execute("SELECT key FROM genre_net")}
+    done = {r["key"] for r in conn.execute("SELECT key FROM genre_net2")}
     out = []
     for r in conn.execute("SELECT artist, title, genre, year FROM tracks WHERE duration <= 600"):
         if (real_genre(r["genre"]) and _year(r["year"])) or not r["artist"] or not r["title"]:
@@ -353,8 +353,18 @@ def missing_genres(conn) -> list[tuple]:
     return out
 
 
+def sure_year(years: list[int]) -> int | None:
+    """Année de sortie la plus ancienne confirmée par au moins deux fiches : une
+    seule fiche peut être fausse (« Billie Jean » datée de 1966). Sans accord
+    entre les fiches, on préfère ne rien dire."""
+    if len(years) == 1:
+        return years[0]
+    twice = [y for y in set(years) if years.count(y) >= 2]
+    return min(twice) if twice else None
+
+
 def lookup_genre(artist: str, title: str, fetch=None):
-    """(genre, année la plus ancienne) d'après iTunes, si l'artiste ET le titre
+    """(genre, année de sortie) d'après iTunes, si l'artiste ET le titre
     correspondent ; (None, None) sinon. Lève une exception sans réseau."""
     import urllib.parse
     from . import covers
@@ -368,10 +378,10 @@ def lookup_genre(artist: str, title: str, fetch=None):
             y = _year(x.get("releaseDate"))
             if y:
                 years.append(y)
-    return genre or None, (min(years) if years else None)
+    return genre or None, sure_year(years)
 
 
 def save_genre(conn, key, genre, year):
     import time
-    conn.execute("INSERT OR REPLACE INTO genre_net VALUES (?,?,?,?)", (key, genre, year, time.time()))
+    conn.execute("INSERT OR REPLACE INTO genre_net2 VALUES (?,?,?,?)", (key, genre, year, time.time()))
     conn.commit()
