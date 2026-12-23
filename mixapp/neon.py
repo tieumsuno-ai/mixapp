@@ -226,7 +226,7 @@ class RowDelegate(QStyledItemDelegate):
         sel, cur = bool(opt.state & QStyle.State_Selected), d["cur"]
         if sel or cur:
             path = QPainterPath()
-            first, last = col == 0, col == 5
+            first, last = col == 0, col == (6 if d.get("why") else 5)
             box = QRectF(r).adjusted(0 if first else -14, 1, 0 if last else 14, -1)
             path.addRoundedRect(box, 12, 12)
             p.setClipRect(r)
@@ -253,6 +253,29 @@ class RowDelegate(QStyledItemDelegate):
                   QFont.DemiBold if d["played"] else QFont.Bold, main)
             _text(p, QRectF(x, R.center().y() + 1, R.right() - x - 6, 20), d["artist"], 14,
                   QFont.Normal, MUTED)
+        elif col == 2 and d.get("why"):                   # mood : pourquoi ce morceau
+            head, txt = d["why"]
+            p.setFont(font(13, QFont.Bold))
+            adv = p.fontMetrics().horizontalAdvance
+            while ", " in txt and adv(head + " · " + txt) > R.width() - 20:     # trop long : l'essentiel
+                txt = txt.rsplit(", ", 1)[0]
+            _text(p, R.adjusted(0, 0, -12, 0), txt, 13, QFont.DemiBold, MUTED, Qt.AlignRight)
+            if head:
+                w = min(p.fontMetrics().horizontalAdvance(txt), int(R.width()) - 12)
+                p.setFont(font(13, QFont.Bold))
+                sep = " · " if txt else ""
+                room = R.width() - 14 - w
+                if room > 40:
+                    _text(p, QRectF(R.left(), R.top(), room, R.height()), head + sep, 13, QFont.Bold, LIME,
+                          Qt.AlignRight)
+        elif col == 6 and d.get("why"):
+            box = QRectF(R.left() + 6, R.center().y() - 15, R.width() - 16, 30)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QColor(tc("#20202e" if cur or sel else SURF)))
+            p.drawRoundedRect(box, 8, 8)
+            p.setFont(font(12, QFont.Bold))
+            p.setPen(QColor(tc(MUTED)))
+            p.drawText(box, Qt.AlignCenter, "Pas ce mood")
         elif col == 3:
             _text(p, R.adjusted(0, 0, -10, 0), d["bpm"], 16, QFont.Bold, main, Qt.AlignRight)
         elif col == 4 and d["key"]:

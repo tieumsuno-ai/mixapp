@@ -39,7 +39,8 @@ from .engine import Engine
 from . import theme
 from .theme import c as tc
 from . import artwork
-from . import neon
+from . import moods, neon
+from .moodview import MoodsMixin
 from .deckview import DeckView
 from .widgets import Choice, Equalizer, MixBadge, SeekBar, ThemeSwitch, make_icon
 from .transitions import SR
@@ -86,6 +87,10 @@ QPushButton#deck:disabled, QPushButton#stop:disabled, QPushButton#next:disabled 
 QPushButton#flat { background: transparent; border: none; padding: 4px; }
 QPushButton#flat:hover { background: #20202e; }
 QPushButton#dupes { background: transparent; border: none; padding: 0; color: #ffae1b; font-weight: 700; font-size: 15px; }
+QPushButton#tab { background: transparent; border: none; padding: 2px 6px 8px 0; font-size: 18px;
+            font-weight: 800; color: #8a8a9c; }
+QPushButton#tab:hover { color: #c9c9d6; }
+QPushButton#tab:checked { color: #00e4fe; }
 QPushButton#mini { border-radius: 8px; padding: 5px 9px; font-size: 13px; }
 QPushButton#hl { background: transparent; border: 2px solid #3a3a48; border-radius: 16px; color: #8a8a9c;
             font-weight: 800; font-size: 15px; padding: 0 14px; }
@@ -440,13 +445,16 @@ class Bus(QObject):
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
     prep = Signal(int, int, str)          # préparation : faits, total, état
     update_found = Signal(str, str)       # nouvelle version : numéro, date
+    mood_counts = Signal(object)         # {mood: nombre de morceaux}
+    mood_next = Signal(str, object)      # le mood repart pour un tour : nouveaux morceaux
+    vibe_progress = Signal(int, int)     # écoute des ambiances
     after_used = Signal()                 # la playlist « choisie » a été enchaînée
     drop_ready = Signal(int, object, int)  # fichier glissé prêt : place, morceau, total
 
 
 # ------------------------------------------------------------------ fenêtre principale
 
-class MainWindow(QMainWindow):
+class MainWindow(MoodsMixin, QMainWindow):
     def __init__(self, db_path=None):
         # curseur de texte fixe : son clignotement faisait redessiner toute la
         # fenêtre deux fois par seconde (coûteux sur les grands écrans Retina)
@@ -575,9 +583,7 @@ class MainWindow(QMainWindow):
         left = QWidget()
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 8, 0, 0)
-        lab = QLabel("PLAYLISTS")
-        lab.setObjectName("section")
-        lv.addWidget(lab)
+        self._build_moods(lv)
         self.playlist_list = QListWidget()
         self.playlist_list.setItemDelegate(neon.PlaylistDelegate(self.playlist_list))
         self.playlist_list.setToolTip("Glisse ici un dossier de MP3 pour l'ajouter")
@@ -587,10 +593,12 @@ class MainWindow(QMainWindow):
         self.playlist_list.installEventFilter(self)
         self.playlist_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         lv.addWidget(self.playlist_list, 1)
+        lv.addWidget(self.mood_list, 1)
         drop_hint = QLabel("↧ glisse un dossier de MP3 ici")
         self._ss(drop_hint, "color:#8a8a9c; font-size:12px;")
         drop_hint.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         lv.addWidget(drop_hint)
+        self.drop_hint = drop_hint
         left.setMinimumWidth(150)
         split.addWidget(left)
 
@@ -638,13 +646,14 @@ class MainWindow(QMainWindow):
         self.table.verticalHeader().setDefaultSectionSize(60)
         h = self.table.horizontalHeader()
         h.setMinimumSectionSize(20)
-        for c, wdt in ((0, 46), (3, 60), (4, 74), (5, 72)):
+        for c, wdt in ((0, 46), (2, 230), (3, 60), (4, 74), (5, 72), (6, 116)):
             h.setSectionResizeMode(c, QHeaderView.Fixed)
             self.table.setColumnWidth(c, wdt)
         h.setSectionResizeMode(1, QHeaderView.Stretch)
         self.table.setColumnHidden(2, True)          # l'artiste est écrit sous le titre
         self.table.setColumnHidden(6, True)
         mv.addWidget(self.table, 1)
+        self._build_mood_page(mv)
         actions = QHBoxLayout()
         actions.setSpacing(9)
         self.btn_play_here = QPushButton("▶  Lancer la playlist ici")
@@ -659,6 +668,13 @@ class MainWindow(QMainWindow):
         actions.addWidget(self.btn_play_here)
         actions.addWidget(self.btn_play_next)
         actions.addWidget(self.btn_enqueue)
+        self.btn_mix_again = QPushButton("Autre mélange")
+        self.btn_mix_again.setToolTip("D'autres morceaux du même mood, sans couper celui qui joue")
+        self.btn_keep = QPushButton("Garder comme playlist")
+        self.btn_keep.setToolTip("Enregistre ces morceaux comme playlist dans MixApp (aucun fichier n'est touché)")
+        for b in (self.btn_mix_again, self.btn_keep):
+            b.hide()
+            actions.addWidget(b)
         actions.addStretch(1)
         mv.addSpacing(4)
         mv.addLayout(actions)
@@ -921,6 +937,9 @@ class MainWindow(QMainWindow):
         self.btn_view.toggled.connect(self._on_view)
         QShortcut(QKeySequence(Qt.Key_V), self, activated=self.btn_view.toggle)
         self._build_prep_banner()
+        self._connect_moods()
+        self.bus.vibe_progress.connect(self._on_vibe_progress)
+        QShortcut(QKeySequence(Qt.Key_M), self, activated=lambda: self.tab_mood.setChecked(True))
         self.bus.drop_ready.connect(self._on_drop_ready)
         self.bus.after_used.connect(self._on_after_used)
         self.bus.update_found.connect(self._on_update_found)
@@ -1026,7 +1045,7 @@ class MainWindow(QMainWindow):
         with eng.lock:
             nxt = [eng.pending.b.row] if eng.pending is not None and eng.pending.b is not None else []
             data = {"quand": time.time(), "id": t.id, "path": t.row["path"], "pos": round(pos, 1),
-                    "dossier": (t.row.get("_base") or t.row).get("folder"),
+                    "dossier": eng.source_of(t.row),
                     "demandes": [r["id"] for r in nxt + list(eng.priority) if r["id"] != t.id],
                     "suite": [r["id"] for r in eng.auto[eng.auto_idx:]],
                     "joues": [r["id"] for r in eng.history]}
@@ -1145,6 +1164,11 @@ class MainWindow(QMainWindow):
             if self.playlist_list.item(i).data(Qt.UserRole) == d.get("dossier"):
                 self.playlist_list.setCurrentRow(i)
         self.played_ids |= {r["id"] for r in d["joues"]} - {d["id"]}
+        for r in rows:
+            r["_src"] = d.get("dossier") or r["folder"]
+        if str(d.get("dossier")).startswith("mood:") and d["dossier"][5:] in moods.BY_ID:
+            self.tab_mood.setChecked(True)
+            self.show_mood(d["dossier"][5:], rows)
 
         def setup(eng):
             with eng.lock:
@@ -1410,6 +1434,25 @@ class MainWindow(QMainWindow):
         self.remove_playlists([folder])
 
     def remove_playlists(self, folders):
+        saved = [f for f in folders if f.startswith(library.SAVED)]
+        if saved:                               # playlists de MixApp : la liste seulement
+            names = ", ".join(f"« {self._display_name(f)} »" for f in saved)
+            if not self._ask("Supprimer cette playlist de MixApp ?" if len(saved) == 1 else
+                             f"Supprimer ces {len(saved)} playlists de MixApp ?",
+                             f"{names}\nSeule la liste est oubliée : les morceaux restent dans leurs playlists\n"
+                             "d'origine et aucun fichier n'est touché.", "Supprimer la liste"):
+                return
+            for f in saved:
+                library.delete_list(self.conn, f)
+            if self.current_folder in saved:
+                self.current_folder = None
+                self._fill_table([], False)
+            self.refresh_playlists(keep=True)
+            if self.current_folder is None and self.playlist_list.count():
+                self.playlist_list.setCurrentRow(0)
+            folders = [f for f in folders if f not in saved]
+            if not folders:
+                return
         n = sum(len(library.playlist_tracks(self.conn, f)) for f in folders)
         mx = f"{n} morceau{'x' if n > 1 else ''}"
         if len(folders) == 1:
@@ -1738,6 +1781,8 @@ class MainWindow(QMainWindow):
                     analysis.analyze_library(
                         conn, progress=lambda d, t: self.bus.analysis_progress.emit(d, t),
                         should_stop=lambda: bool(self._prep.get("running")))
+                    self._start_genres()
+                    self._measure_vibes(conn)
                     conn.close()
                     self.bus.library_changed.emit()
                     if not self._analysis_again:
@@ -1765,7 +1810,9 @@ class MainWindow(QMainWindow):
         self.refresh_playlists(keep=True)
         if self.mode == "search":
             self.run_search()
-        elif self.current_folder:
+        elif self.mode == "moods":
+            self.count_moods()
+        elif self.mode == "playlist" and self.current_folder:
             self.show_playlist(self.current_folder, keep_selection=True)
 
     def _on_log(self, msg):
@@ -1964,6 +2011,10 @@ class MainWindow(QMainWindow):
         return self._raw_display_name(folder).replace("_", " ")
 
     def _raw_display_name(self, folder: str) -> str:
+        if folder.startswith("mood:"):
+            return moods.BY_ID[folder[5:]].name if folder[5:] in moods.BY_ID else "Mood"
+        if folder.startswith(library.SAVED):
+            return folder[len(library.SAVED):]
         for r in self.settings.get("roots", []):
             try:
                 rel = Path(folder).relative_to(r)
@@ -2018,6 +2069,8 @@ class MainWindow(QMainWindow):
     def show_playlist(self, folder, keep_selection=False):
         self.mode = "playlist"
         self.current_folder = folder
+        if not self.table.isVisibleTo(self) or self.btn_keep.isVisibleTo(self):
+            self._set_mid("table")
         rows = self._visible_rows(folder)
         if self.btn_dj.isChecked() and rows:
             from . import ordering
@@ -2265,6 +2318,13 @@ class MainWindow(QMainWindow):
 
     def run_search(self):
         q = self.search_box.text().strip()
+        if q and self.mode in ("mood", "moods"):
+            self._before_search = self.current_mood or ""
+        elif not q and getattr(self, "_before_search", None) is not None:
+            k, self._before_search = self._before_search, None
+            if self.tab_mood.isChecked():
+                self.show_mood(k) if k else self.show_moods()
+                return
         if not q:
             if self.current_folder:
                 self.show_playlist(self.current_folder)
@@ -2272,6 +2332,7 @@ class MainWindow(QMainWindow):
                 self._fill_table([])
             return
         self.mode = "search"
+        self._set_mid("table")
         rows = [dict(r) for r in search.search(self.conn, q, limit=200)]
         self.tracks_title.setText("Recherche")
         self.tracks_sub.setText(f"<b style='color:{tc('#c6ff1b')}'>{len(rows)} résultat{'s' if len(rows) > 1 else ''}</b>")
@@ -2296,7 +2357,8 @@ class MainWindow(QMainWindow):
             data = {"cur": is_cur, "played": played, "comp": comp,
                     "title": r.get("title") or r["filename"], "artist": r.get("artist") or "",
                     "bpm": f"{r['bpm']:.0f}" if r.get("bpm") else "…", "key": r.get("camelot") or "",
-                    "dur": _fmt(r.get("duration"))}
+                    "dur": _fmt(r.get("duration")),
+                    "why": r.get("_why") if self.mode == "mood" else None}
             cells = [QTableWidgetItem("▶" if is_cur else ""), QTableWidgetItem(data["title"]),
                      QTableWidgetItem(data["artist"]), QTableWidgetItem(data["bpm"]),
                      QTableWidgetItem(data["key"]), QTableWidgetItem(data["dur"]),
@@ -2337,7 +2399,7 @@ class MainWindow(QMainWindow):
     def _update_buttons(self):
         has_sel = self._selected_row() is not None
         playing = self.engine is not None
-        self.btn_play_here.setEnabled(has_sel or (self.mode == "playlist" and bool(self.shown_rows)))
+        self.btn_play_here.setEnabled(has_sel or (self.mode in ("playlist", "mood") and bool(self.shown_rows)))
         self.btn_play_next.setEnabled(has_sel and playing)
         self.btn_enqueue.setEnabled(has_sel and playing)
         self.btn_next.setEnabled(playing)
@@ -2409,6 +2471,9 @@ class MainWindow(QMainWindow):
         self.deck.mode_box.setVisible(decks and level < 2)
         self.logo.setVisible(not decks or level < 2)
         self._compact = level == 2
+        self.mood_page.from_lab.setVisible(W >= 1240)
+        if self.mode == "mood":
+            QTimer.singleShot(0, lambda: self._mood_columns(self.mode == "mood"))
         self._play_icon = None
         self._update_play_icon()
 
@@ -2432,6 +2497,13 @@ class MainWindow(QMainWindow):
 
     def play_from_selection(self):
         sel = self._selected_row()
+        if self.mode == "mood":
+            if self._current_source() == "mood:" + self.current_mood and sel is None:
+                self.show_moods()                      # « Changer d'ambiance »
+                return
+            start = next((i for i, r in enumerate(self.shown_rows) if sel and r["id"] == sel["id"]), 0)
+            self.play_mood(self.current_mood, start)
+            return
         if self.mode == "playlist" and self.current_folder:
             rows = self._visible_rows(self.current_folder)
             start = next((i for i, r in enumerate(rows) if sel and r["id"] == sel["id"]), 0)
@@ -2443,11 +2515,17 @@ class MainWindow(QMainWindow):
             return
         if not rows:
             return
+        src = self.current_folder if self.mode == "playlist" else sel["folder"]
+        for r in rows:
+            r["_src"] = src
+        self._start_rows(rows, start, f"la playlist « {self._display_name(src)} »")
+
+    def _start_rows(self, rows, start, what):
+        """Lance ces morceaux, ou y passe en fondu si la musique joue déjà."""
         if self._is_playing():
             secs = self._mix_seconds() or 6.0
             self.engine.switch_playlist(rows, start, secs)
-            self.status.setText(f"Fondu vers la playlist « {self._display_name(rows[start]['folder'])} »"
-                                f" · {secs:.0f} s")
+            self.status.setText(f"Fondu vers {what} · {secs:.0f} s")
             self._queue_sig = None
             self.refresh_queue()
             return
@@ -2701,8 +2779,9 @@ class MainWindow(QMainWindow):
         return r["bpm"] is None or self._hl_key(dict(r)) in self._hl_store
 
     def _folder_ready(self, folder):
-        rows = self.conn.execute("SELECT path, mtime, bpm, analyzed_mtime FROM tracks WHERE folder=?",
-                                 (folder,)).fetchall()
+        rows = library.playlist_tracks(self.conn, folder) if folder.startswith(library.SAVED) else \
+            self.conn.execute("SELECT path, mtime, bpm, analyzed_mtime FROM tracks WHERE folder=?",
+                              (folder,)).fetchall()
         return bool(rows) and all(self._row_ready(r) for r in rows)
 
     def _is_playing(self):
@@ -2726,7 +2805,10 @@ class MainWindow(QMainWindow):
             rows = self.conn.execute("SELECT * FROM tracks").fetchall()
         else:
             rows = [r for f in folders for r in library.playlist_tracks(self.conn, f)]
-        todo = [dict(r) for r in rows if not self._row_ready(r)]
+        from . import analysis, vibe
+        missing = {r["id"] for r in vibe.todo(self.conn, analysis.MAX_ANALYSIS_S)}
+        rows = {r["id"]: dict(r, _vibe_todo=r["id"] in missing) for r in rows}.values()
+        todo = [r for r in rows if r["_vibe_todo"] or not self._row_ready(r)]
         if not todo:
             self.status.setText("Déjà prêt : tout est analysé")
             self.refresh_playlists(keep=True)
@@ -2740,7 +2822,7 @@ class MainWindow(QMainWindow):
 
     def _prep_run(self, todo):
         from concurrent.futures import ThreadPoolExecutor
-        from . import analysis, qos
+        from . import analysis, qos, vibe
         workers = max(1, min(6, (os.cpu_count() or 2) - 2))
         conn = db.connect(self.db_path, shared=True)
         lock = threading.Lock()
@@ -2791,6 +2873,10 @@ class MainWindow(QMainWindow):
                         conn.execute("UPDATE tracks SET analyzed_mtime=? WHERE id=?", (r["mtime"], r["id"]))
                         conn.commit()
                     r["bpm"] = None
+            if r.get("_vibe_todo"):
+                m = vibe.measure_file(r["path"])
+                with lock:
+                    vibe.store(conn, r, m)
             if r.get("bpm") and self._hl_key(r) not in self._hl_store and wait_turn():
                 self._compute_hl(r)
             with lock:
@@ -3022,13 +3108,17 @@ class MainWindow(QMainWindow):
         """Playlist qui suivra `folder` selon le choix « Ensuite » (ou None)."""
         mode = self.settings.get("after_playlist", "next")
         order = list(getattr(self, "_playlist_order", []))
+        if str(folder).startswith("mood:"):
+            if self._mood_after == "choose":
+                return self.settings.get("after_playlist_folder")
+            return folder if self._mood_after == "stay" else None
         if mode == "stop" or not folder:
             return None
         if mode == "repeat":
             return folder
         if mode == "choose":
             f = self.settings.get("after_playlist_folder")
-            if f in order:
+            if f in order or str(f).startswith("mood:"):
                 return f
         if folder in order and len(order) > 1:
             return order[(order.index(folder) + 1) % len(order)]
@@ -3041,33 +3131,61 @@ class MainWindow(QMainWindow):
             return None
         conn = db.connect(self.db_path)
         try:
-            hidden = set(self.settings.get("hidden", {}).get(nxt, []))
-            rows = [dict(r) for r in library.playlist_tracks(conn, nxt) if r["path"] not in hidden]
+            if nxt.startswith("mood:"):
+                rows = self._next_mood_rows(nxt[5:], conn)
+            else:
+                hidden = set(self.settings.get("hidden", {}).get(nxt, []))
+                rows = [dict(r, _src=nxt) for r in library.playlist_tracks(conn, nxt) if r["path"] not in hidden]
         finally:
             conn.close()
-        if self.settings.get("after_playlist") == "choose":
+        mood = str(folder).startswith("mood:")
+        if (self._mood_after if mood else self.settings.get("after_playlist")) == "choose":
             self.bus.after_used.emit()          # « Choisir » vaut pour une fois
-        return (nxt, rows, self.settings.get("after_playlist") == "repeat") if rows else None
+        return (nxt, rows, not mood and self.settings.get("after_playlist") == "repeat") if rows else None
 
     def _on_after_used(self):
-        self.settings["after_playlist"] = "next"
+        self._mood_after = "stay"
+        if self.settings.get("after_playlist") == "choose":
+            self.settings["after_playlist"] = "next"
         save_settings(self.settings)
-        self.next_pl_mode.setCurrentIndex(self.next_pl_mode.findData("next"))
+        self._sync_next_mode()
+
+    def _sync_next_mode(self):
+        """Choix proposés dans « Ensuite » : ceux d'une playlist ou ceux d'un mood."""
+        mood = str(self._current_source() or "").startswith("mood:")
+        items = [("stay", "Rester dans ce mood"), ("stop", "S'arrêter à la fin"), ("choose", "Choisir la suite…")] \
+            if mood else [("next", "Playlist suivante"), ("repeat", "Recommencer cette playlist"),
+                          ("stop", "S'arrêter à la fin"), ("choose", "Choisir la suite…")]
+        box = self.next_pl_mode
+        if [box.itemData(i) for i in range(box.count())] != [k for k, _ in items]:
+            box.clear()
+            for k, t in items:
+                box.addItem(t, k)
+        want = self._mood_after if mood else self.settings.get("after_playlist", "next")
+        box.setCurrentIndex(max(0, box.findData(want)))
 
     def _on_next_mode(self, i):
         mode = self.next_pl_mode.itemData(i)
         if mode == "choose":
             menu = QMenu(self)
+            sub = menu.addMenu("Un mood")
+            for m in moods.MOODS:
+                sub.addAction(m.name).setData("mood:" + m.id)
+            menu.addSeparator()
             for f in getattr(self, "_playlist_order", []):
                 a = menu.addAction(self._display_name(f))
                 a.setData(f)
             act = menu.exec(self.next_pl_mode.mapToGlobal(self.next_pl_mode.rect().bottomLeft()))
-            if act is None:
-                self.next_pl_mode.setCurrentIndex(
-                    self.next_pl_mode.findData(self.settings.get("after_playlist", "next")))
+            if act is None or not act.data():
+                self._sync_next_mode()
                 return
             self.settings["after_playlist_folder"] = act.data()
-        self.settings["after_playlist"] = mode
+            if act.data().startswith("mood:"):
+                self._prefetch_mood(act.data()[5:])
+        if str(self._current_source() or "").startswith("mood:"):
+            self._mood_after = mode
+        else:
+            self.settings["after_playlist"] = mode
         save_settings(self.settings)
         if self.engine is not None:
             self.engine.reset_continue()
@@ -3076,14 +3194,19 @@ class MainWindow(QMainWindow):
     def _current_playing_folder(self):
         cur = self._current_track_row()
         if cur:
-            return (cur.get("_base") or cur).get("folder")
+            return (cur.get("_base") or cur).get("_src") or (cur.get("_base") or cur).get("folder")
         return None
+
+    _current_source = _current_playing_folder
 
     def _update_next_label(self):
         folder = self._current_playing_folder() or self.current_folder
         nxt = self._following_folder(folder)
-        if self.settings.get("after_playlist") == "stop" or not nxt:
-            txt = "fin de la musique après cette playlist"
+        self._sync_next_mode()
+        if not nxt:
+            txt = "fin de la musique"
+        elif nxt == folder and nxt.startswith("mood:"):
+            txt = f"<b>{self._display_name(nxt)}</b>, sans fin"
         else:
             txt = f"<b>{self._display_name(nxt)}</b>"
         self.next_pl_label.setText(f"<span style='color:{tc('#8a8a9c')};font-size:11px;"
@@ -3321,18 +3444,24 @@ class MainWindow(QMainWindow):
     def _update_play_here(self):
         playing = self._is_playing()
         short = getattr(self, "_compact", False)
-        txt = (("⇄  Enchaîner" if short else "⇄  Enchaîner cette playlist") if playing
-               else "▶  Lancer" if short else "▶  Lancer la playlist ici")
+        what, here = ("ce mood", "ce mood") if self.mode == "mood" else ("cette playlist", "la playlist ici")
+        txt = (("⇄  Enchaîner" if short else f"⇄  Enchaîner {what}") if playing
+               else "▶  Lancer" if short else f"▶  Lancer {here}")
+        if self.mode == "mood" and self._current_source() == "mood:" + self.current_mood \
+                and self._selected_row() is None:
+            txt = "⇄  Changer d'ambiance"
         if self.btn_play_here.text() != txt:
             self.btn_play_here.setText(txt)
             self.btn_play_here.setToolTip(
                 "Passe à cette playlist en fondu, sans couper la musique (durée : réglette ⇄)"
                 if playing else "Lance la playlist à partir du morceau sélectionné (Entrée ou double-clic)")
-        key = (self._current_playing_folder(), self.settings.get("after_playlist"),
+        key = (self._current_playing_folder(), self.settings.get("after_playlist"), self._mood_after,
                self.settings.get("after_playlist_folder"))
         if key != getattr(self, "_next_key", None):
             self._next_key = key
             self._update_next_label()
+            if self.mode == "moods":
+                self._refresh_cards()
 
     def refresh_player(self):
         eng = self.engine
@@ -3463,6 +3592,10 @@ class MainWindow(QMainWindow):
     def _refill_dots(self):
         if self.mode == "search":
             self.run_search()
+        elif self.mode == "mood":
+            self._fill_table(self.shown_rows, keep_selection=True)
+        elif self.mode == "moods":
+            self._refresh_cards()
         elif self.current_folder:
             self.show_playlist(self.current_folder, keep_selection=True)
 

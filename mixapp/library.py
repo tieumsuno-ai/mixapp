@@ -21,6 +21,34 @@ from . import db
 
 AUDIO_EXTS = {".mp3"}
 
+# Playlists enregistrées dans l'appli (« Garder comme playlist ») : elles se
+# comportent comme un dossier dont le nom commence par « liste: ».
+SAVED = "liste:"
+SAVED_SCHEMA = """
+CREATE TABLE IF NOT EXISTS saved_list (
+    name TEXT NOT NULL, pos INTEGER NOT NULL, path TEXT NOT NULL, PRIMARY KEY (name, pos)
+);
+"""
+
+
+def save_list(conn: sqlite3.Connection, name: str, paths) -> str:
+    """Enregistre une playlist (jamais par-dessus une autre). Renvoie son nom."""
+    conn.executescript(SAVED_SCHEMA)
+    taken = {r[0] for r in conn.execute("SELECT DISTINCT name FROM saved_list")}
+    base, k = name, 2
+    while name in taken:
+        name, k = f"{base} ({k})", k + 1
+    conn.executemany("INSERT INTO saved_list VALUES (?,?,?)", [(name, i, p) for i, p in enumerate(paths)])
+    conn.commit()
+    return name
+
+
+def delete_list(conn: sqlite3.Connection, key: str):
+    """Oublie une playlist enregistrée ; les morceaux et leurs dossiers restent."""
+    conn.executescript(SAVED_SCHEMA)
+    conn.execute("DELETE FROM saved_list WHERE name = ?", (key[len(SAVED):],))
+    conn.commit()
+
 
 @dataclass
 class ScanResult:
@@ -139,8 +167,14 @@ def playlists(conn: sqlite3.Connection) -> list[dict]:
         "SELECT folder, COUNT(*) AS n, SUM(duration) AS total, "
         "SUM(analyzed_mtime IS NOT NULL) AS analyzed "
         "FROM tracks GROUP BY folder ORDER BY folder COLLATE NOCASE").fetchall()
-    return [dict(name=Path(r["folder"]).name, folder=r["folder"], count=r["n"],
-                 duration=r["total"] or 0, analyzed=r["analyzed"]) for r in rows]
+    out = [dict(name=Path(r["folder"]).name, folder=r["folder"], count=r["n"],
+                duration=r["total"] or 0, analyzed=r["analyzed"]) for r in rows]
+    conn.executescript(SAVED_SCHEMA)
+    out += [dict(name=r["name"], folder=SAVED + r["name"], count=r["n"], duration=r["total"] or 0,
+                 analyzed=r["analyzed"]) for r in conn.execute(
+        "SELECT s.name, COUNT(*) AS n, SUM(t.duration) AS total, SUM(t.analyzed_mtime IS NOT NULL) AS analyzed "
+        "FROM saved_list s JOIN tracks t ON t.path = s.path GROUP BY s.name ORDER BY s.name COLLATE NOCASE")]
+    return out
 
 
 def _natural_key(name: str):
@@ -155,6 +189,10 @@ def playlist_tracks(conn: sqlite3.Connection, folder: str) -> list[sqlite3.Row]:
     Le numéro de piste des tags vient souvent de l'album d'origine et ne
     reflète pas l'ordre voulu dans le dossier : on ne l'utilise pas.
     """
+    if folder.startswith(SAVED):
+        conn.executescript(SAVED_SCHEMA)
+        return conn.execute("SELECT t.* FROM saved_list s JOIN tracks t ON t.path = s.path "
+                            "WHERE s.name = ? ORDER BY s.pos", (folder[len(SAVED):],)).fetchall()
     rows = conn.execute("SELECT * FROM tracks WHERE folder = ?", (folder,)).fetchall()
     return sorted(rows, key=lambda r: _natural_key(r["filename"]))
 

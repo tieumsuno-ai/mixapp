@@ -100,7 +100,7 @@ class Engine:
         if not rows:
             raise ValueError("playlist vide")
         self._folder_order = [r["id"] for r in rows]
-        if self.dj_order:
+        if self.dj_order and not self._is_mood(rows):
             rows = ordering.dj_order(rows, rows[start]["id"])
             start = 0
         first = self._get_track(rows[start])
@@ -112,6 +112,38 @@ class Engine:
             self.finished = False
             self.history.append(first.row)
         self.log(f"▶ {first.label}")
+
+    @staticmethod
+    def source_of(row):
+        """D'où vient ce morceau : dossier, playlist enregistrée ou mood."""
+        base = row.get("_base") or row
+        return base.get("_src") or base.get("folder")
+
+    @staticmethod
+    def _is_mood(rows):
+        """Un mood est déjà dans un ordre étudié : Flow DJ n'y retouche pas."""
+        return bool(rows) and str(rows[0].get("_src") or "").startswith("mood:")
+
+    def replace_rest(self, rows: list[dict]):
+        """Remplace la suite (« Autre mélange ») sans toucher au morceau en
+        cours, aux demandes ni à un enchaînement déjà commencé."""
+        with self.lock:
+            tr = self.pending
+            if tr is not None and self._cancel_pending(requeue=False):
+                base = tr.b.row.get("_base") or tr.b.row
+                if tr.b.row.get("_from_priority") or base.get("_from_priority"):
+                    self.priority.appendleft(dict(base))
+            self.auto[self.auto_idx:] = [dict(r) for r in rows]
+            self._folder_order = [r["id"] for r in self.auto]
+            self._cont_checked = -1
+
+    def drop_from_rest(self, track_id: int):
+        """Retire un morceau de la suite automatique (« Pas ce mood »)."""
+        with self.lock:
+            tr = self.pending
+            if tr is not None and tr.b is not None and tr.b.id == track_id:
+                self._cancel_pending(requeue=False)
+            self.auto[self.auto_idx:] = [r for r in self.auto[self.auto_idx:] if r["id"] != track_id]
 
     def play_next(self, row: dict):
         """« Jouer ensuite » : en tête de la file prioritaire."""
@@ -444,7 +476,7 @@ class Engine:
             return
         self._cont_checked = len(self.auto)
         played = {r.get("id") for r in self.history} | {r.get("id") for r in self.auto}
-        folder = self.auto[-1].get("folder")
+        folder = self.source_of(self.auto[-1])
         rows, seen, first = [], set(), None
         while True:                              # au pire, un seul tour des playlists
             try:
@@ -468,7 +500,7 @@ class Engine:
             self.log(f"↷ {Path(folder).name} : déjà tout joué ce soir, playlist suivante")
         if not rows:
             return
-        if self.dj_order:
+        if self.dj_order and not self._is_mood(rows):
             rows = ordering.dj_order(rows, rows[0]["id"])
         self.auto.extend(rows)
         self._cont_checked = len(self.auto)
@@ -484,7 +516,7 @@ class Engine:
         demandes « À suivre » restent devant) et enchaîne tout de suite en fondu."""
         rows = [dict(r) for r in rows]
         self._folder_order = [r["id"] for r in rows]
-        if self.dj_order:
+        if self.dj_order and not self._is_mood(rows):
             rows = ordering.dj_order(rows, rows[start]["id"])
             start = 0
         with self.lock:

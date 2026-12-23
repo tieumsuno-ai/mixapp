@@ -91,6 +91,13 @@ def main(argv=None):
             info = trackinfo.lookup(art, tit)
             ok += bool(info.get("fact") or info.get("year"))
             print(f"{tit[:30]:30} → {info}")
+        from . import moods
+        for art, tit in cases + [("Bob Marley", "Three Little Birds"), ("Marc Anthony", "Vivir Mi Vida")]:
+            try:
+                g = moods.lookup_genre(art, tit)
+            except Exception as e:
+                g = f"⚠ {e}"
+            print(f"genre iTunes : {tit[:30]:30} → {g}")
         return 0 if ok >= 3 else 1
 
     if a.cmd == "vocaltest":
