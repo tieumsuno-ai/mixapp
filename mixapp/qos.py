@@ -31,5 +31,63 @@ def set_level(level: str = "fond"):
         pass
 
 
+def ram_gb() -> float | None:
+    """Mémoire de l'ordinateur, en Go (None si inconnue)."""
+    try:
+        if sys.platform.startswith("win"):
+            import ctypes
+
+            class St(ctypes.Structure):
+                _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + \
+                    [(n, ctypes.c_ulonglong) for n in ("total", "avail", "pt", "pa", "vt", "va", "ve")]
+            s = St()
+            s.len = ctypes.sizeof(St)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)):
+                return None
+            return s.total / 2 ** 30
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2 ** 30
+    except Exception:
+        return None
+
+
+def prep_workers() -> int:
+    """Morceaux préparés en même temps : selon les cœurs, et selon la mémoire
+    (environ 1 Go par morceau, en laissant 4 Go au système et aux autres applis)."""
+    n = min(6, (os.cpu_count() or 2) - 2)
+    gb = ram_gb()
+    if gb:
+        n = min(n, int(round(gb)) - 4)
+    return max(1, n)
+
+
+class Awake:
+    """Empêche la mise en veille automatique pendant un long calcul (l'écran peut
+    s'éteindre). À utiliser avec `with`, dans le fil qui fait le travail."""
+
+    def __enter__(self):
+        self.p = None
+        try:
+            if sys.platform == "darwin":
+                import subprocess
+                self.p = subprocess.Popen(["/usr/bin/caffeinate", "-i", "-w", str(os.getpid())])
+            elif sys.platform.startswith("win"):
+                import ctypes
+                ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+        except Exception:
+            pass
+        return self
+
+    def __exit__(self, *a):
+        try:
+            if self.p:
+                self.p.terminate()
+                self.p.wait(2)
+            elif sys.platform.startswith("win"):
+                import ctypes
+                ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
+        except Exception:
+            pass
+
+
 def background():
     set_level("fond")

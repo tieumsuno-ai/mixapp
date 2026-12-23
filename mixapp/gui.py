@@ -2823,10 +2823,21 @@ class MainWindow(MoodsMixin, QMainWindow):
     def _prep_run(self, todo):
         from concurrent.futures import ThreadPoolExecutor
         from . import analysis, qos, vibe
-        workers = max(1, min(6, (os.cpu_count() or 2) - 2))
+        workers = qos.prep_workers()
         conn = db.connect(self.db_path, shared=True)
         lock = threading.Lock()
         st = self._prep
+
+        saved = [time.time()]
+
+        def save_hl():
+            # au fil de l'eau : une coupure ne fait perdre que la dernière minute
+            try:
+                tmp = self._hl_file.with_suffix(".tmp")
+                tmp.write_text(json.dumps(dict(self._hl_store)))
+                os.replace(tmp, self._hl_file)
+            except Exception:
+                pass
 
         def wait_turn():
             while st["running"] and (st["paused"] or self._is_playing()):
@@ -2882,14 +2893,14 @@ class MainWindow(MoodsMixin, QMainWindow):
             with lock:
                 st["done"] += 1
                 st["busy_s"] += time.perf_counter() - t0
+                if time.time() - saved[0] > 60:
+                    save_hl()
+                    saved[0] = time.time()
             self.bus.prep.emit(st["done"], st["total"], "")
 
-        with ThreadPoolExecutor(max_workers=workers) as pool:
+        with qos.Awake(), ThreadPoolExecutor(max_workers=workers) as pool:
             list(pool.map(one, todo))
-        try:
-            self._hl_file.write_text(json.dumps(self._hl_store))
-        except Exception:
-            pass
+        save_hl()
         conn.close()
         st["running"] = False
         self.bus.prep.emit(st["done"], st["total"], "fini")

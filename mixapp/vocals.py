@@ -55,12 +55,13 @@ def _stft_mag(x: np.ndarray) -> np.ndarray:
     """|STFT| (frames, F_BINS, 2) comme Spleeter (fenêtre de Hann, 4096 / 1024)."""
     win = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(N_FFT) / N_FFT)).astype(np.float32)
     pad = np.pad(x, ((N_FFT, N_FFT), (0, 0)))
+    # fenêtres glissantes sans copie (une table d'indices prenait 340 Mo par morceau de 4 min)
+    view = np.lib.stride_tricks.sliding_window_view(pad, N_FFT, axis=0)[::HOP]
     n = 1 + (len(pad) - N_FFT) // HOP
     out = np.empty((n, F_BINS, 2), np.float32)
     for c in range(2):
-        idx = np.arange(N_FFT)[None, :] + HOP * np.arange(n)[:, None]
         for i0 in range(0, n, 256):                   # petits blocs : l'interface reste fluide
-            fr = pad[idx[i0:i0 + 256], c] * win
+            fr = view[i0:i0 + 256, c] * win
             out[i0:i0 + 256, :, c] = np.abs(np.fft.rfft(fr, axis=1))[:, :F_BINS]
             time.sleep(0)
     return out
