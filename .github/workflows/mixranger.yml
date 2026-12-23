@@ -1,0 +1,67 @@
+# Fabrique MixRanger.app sur de vrais Mac et publie les installateurs.
+# Branche « mixranger » seulement : MixApp et ses versions ne sont pas concernés.
+name: Installateurs MixRanger
+on:
+  push:
+    branches: [mixranger]
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: macos-15, label: AppleSilicon}
+          - {runner: macos-15-intel, label: Intel}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Bibliothèques
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ matrix.label }}" = Intel ]; then printf 'numba==0.62.1\nllvmlite==0.45.1\n' > /tmp/c.txt; else : > /tmp/c.txt; fi
+          python -m pip install -r requirements.txt pyinstaller -c /tmp/c.txt
+          python -m pip install --no-deps imageio-ffmpeg
+          mkdir -p /tmp/ff && ln -sf "$(python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/ff/ffmpeg
+          echo /tmp/ff >> "$GITHUB_PATH"
+      - name: Essais sur un vrai Mac (analyse, doublons, copie, corbeille, annulation, fenêtre)
+        timeout-minutes: 25
+        env: {PYTHONPATH: ., QT_QPA_PLATFORM: offscreen}
+        run: |
+          python tests/make_test_tracks.py /tmp/tt
+          python tests/test_names.py
+          python tests/test_engine.py /tmp/tt
+          python tests/demo.py /tmp/tt /tmp/demo
+          python tests/test_gui.py /tmp/demo /tmp/shots
+      - name: Construction
+        run: |
+          printf 'VERSION = "1.0.%s"\n' "${{ github.run_number }}" > mixranger/_build.py
+          python -m PyInstaller MixRanger.spec --noconfirm --log-level WARN
+          codesign --force --deep --sign - dist/MixRanger.app
+          codesign --verify --deep --strict dist/MixRanger.app
+      - name: Essai de l'appli construite
+        timeout-minutes: 10
+        run: |
+          dist/MixRanger.app/Contents/MacOS/MixRanger --test /tmp/tt | tee r.txt
+          test "$(grep -c '|' r.txt)" -ge 8
+          QT_QPA_PLATFORM=offscreen dist/MixRanger.app/Contents/MacOS/MixRanger & sleep 25; kill -0 $! && kill $!
+      - name: Image disque
+        run: |
+          mkdir dmg && cp -R dist/MixRanger.app dmg/ && ln -s /Applications dmg/Applications
+          for i in 1 2 3 4 5; do hdiutil create -volname MixRanger -srcfolder dmg -ov -format UDZO "MixRanger-Mac-${{ matrix.label }}.dmg" && break; sleep 15; done
+          test -f "MixRanger-Mac-${{ matrix.label }}.dmg"
+      - uses: actions/upload-artifact@v4
+        with: {name: "MixRanger-${{ matrix.label }}", path: "*.dmg"}
+  publication:
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: f, merge-multiple: true}
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: |
+          gh release create "mixranger-1.0.${{ github.run_number }}" f/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --latest=false --title "MixRanger 1.0.${{ github.run_number }}" \
+            --notes "Mac M1 et plus récents : AppleSilicon. Mac Intel (macOS 14 ou plus) : Intel. Premier lancement : Réglages Système > Confidentialité et sécurité > Ouvrir quand même."

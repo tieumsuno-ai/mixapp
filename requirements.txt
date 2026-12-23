@@ -1,0 +1,7 @@
+PySide6-Essentials>=6.6
+librosa>=0.10
+mutagen>=1.47
+numpy
+scipy>=1.10
+soundfile>=0.12.1
+soxr>=0.3
