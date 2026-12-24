@@ -6,9 +6,9 @@ from __future__ import annotations
 import math
 
 import numpy as np
-from PySide6.QtCore import QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
-from PySide6.QtWidgets import QComboBox, QProgressBar, QWidget
+from PySide6.QtWidgets import QComboBox, QLineEdit, QProgressBar, QSplitter, QSplitterHandle, QWidget
 
 from .theme import c as tc
 
@@ -51,6 +51,10 @@ def make_icon(kind: str, size: int = 28, color: str = "#ffffff") -> QIcon:
         path.lineTo(s * 0.82, s * 0.5)
         path.closeSubpath()
         p.drawPath(path)
+    elif kind == "check":
+        p.setPen(QPen(c, s * 0.12, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(Qt.NoBrush)
+        p.drawPolyline([QPointF(s * 0.2, s * 0.54), QPointF(s * 0.42, s * 0.74), QPointF(s * 0.8, s * 0.28)])
     elif kind == "pause":
         p.drawRoundedRect(QRectF(s * 0.26, s * 0.2, s * 0.17, s * 0.6), s * 0.04, s * 0.04)
         p.drawRoundedRect(QRectF(s * 0.57, s * 0.2, s * 0.17, s * 0.6), s * 0.04, s * 0.04)
@@ -327,6 +331,38 @@ class ThemeSwitch(QWidget):
             cut.addEllipse(QPointF(cx + r * 0.42, cy - r * 0.3), r * 0.7, r * 0.7)
             p.setBrush(QColor("#c9c9d6"))
             p.drawPath(path.subtracted(cut))
+        p.end()
+
+
+class FindEdit(QLineEdit):
+    """Champ de recherche qui garde pour lui Entrée et Échap (ailleurs dans la
+    fenêtre, ces touches sont des raccourcis)."""
+
+    def event(self, e):
+        if e.type() == QEvent.ShortcutOverride and (
+                e.key() in (Qt.Key_Return, Qt.Key_Enter) or (e.key() == Qt.Key_Escape and self.text())):
+            e.accept()
+            return True
+        return super().event(e)
+
+    def keyPressEvent(self, e):
+        if e.key() == Qt.Key_Escape and self.text():
+            self.clear()
+            return
+        super().keyPressEvent(e)
+
+
+class LineSplitter(QSplitter):
+    """Séparateur entre deux colonnes : un trait fin, au milieu de la zone à glisser."""
+
+    def createHandle(self):
+        return _LineHandle(self.orientation(), self)
+
+
+class _LineHandle(QSplitterHandle):
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.fillRect(self.width() // 2, 6, 1, self.height() - 10, QColor(tc("#2b2b3a")))
         p.end()
 
 

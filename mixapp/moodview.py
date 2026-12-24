@@ -291,6 +291,7 @@ class MoodsMixin:
     def _on_mood_tab(self, on):
         self.mood_list.setVisible(on)
         self.playlist_list.setVisible(not on)
+        self.pl_tools.setVisible(not on)
         self.drop_hint.setVisible(not on)
         if on:
             self.show_moods()

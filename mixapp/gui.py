@@ -25,13 +25,13 @@ import threading
 import time
 from pathlib import Path
 
-from PySide6.QtCore import QItemSelectionModel, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QItemSelectionModel, QObject, QPoint, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (QColor, QFont, QIcon, QKeySequence, QPainter,
                            QPainterPath, QPen, QPixmap, QShortcut)
 from PySide6.QtWidgets import (QAbstractItemView, QApplication, QFileDialog, QFrame,
                                QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMainWindow, QMenu, QMessageBox, QProgressBar,
-                               QProxyStyle, QPushButton, QSizePolicy, QSlider, QSplitter, QStackedWidget, QStyle, QTableWidget,
+                               QProxyStyle, QPushButton, QSizePolicy, QSlider, QStackedWidget, QStyle, QTableWidget,
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 from . import analysis, covers, db, library, search
@@ -42,7 +42,7 @@ from . import artwork
 from . import moods, neon
 from .moodview import MoodsMixin
 from .deckview import DeckView
-from .widgets import Choice, Equalizer, MixBadge, SeekBar, ThemeSwitch, make_icon
+from .widgets import Choice, Equalizer, FindEdit, LineSplitter, MixBadge, SeekBar, ThemeSwitch, make_icon
 from .transitions import SR
 
 APP_NAME = "MixApp"
@@ -52,7 +52,7 @@ STYLE = """
 * { font-family: "Inter", -apple-system, "Segoe UI", "Helvetica Neue", Arial; font-size: 13px; }
 QMainWindow, QDialog, QWidget { background: #07070b; color: #f5f5fa; }
 QLabel, QSlider, QCheckBox { background: transparent; }
-QFrame#side { background: #0f0f16; }
+QFrame#side { background: #0f0f16; border-left: 1px solid #2b2b3a; }
 QFrame#player { background: #12121b; }
 QToolTip { background: #171722; color: #f5f5fa; border: 1px solid #2b2b3a; padding: 5px; }
 QLineEdit { background: #0f0f16; border: 1px solid #0f0f16; border-radius: 12px;
@@ -578,12 +578,13 @@ class MainWindow(MoodsMixin, QMainWindow):
         main.addLayout(top)
 
         # playlists
-        split = QSplitter(Qt.Horizontal)
-        split.setHandleWidth(18)
+        split = LineSplitter(Qt.Horizontal)
+        split.setHandleWidth(30)
         left = QWidget()
         lv = QVBoxLayout(left)
         lv.setContentsMargins(0, 8, 0, 0)
         self._build_moods(lv)
+        lv.addWidget(self._build_playlist_tools())
         self.playlist_list = QListWidget()
         self.playlist_list.setItemDelegate(neon.PlaylistDelegate(self.playlist_list))
         self.playlist_list.setToolTip("Glisse ici un dossier de MP3 pour l'ajouter")
@@ -693,6 +694,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         split.setSizes([200, 800])
+        split.splitterMoved.connect(lambda *_: setattr(self, "_split_moved", True))
         split.setCollapsible(1, False)
         self.split = split
         self.stack = QStackedWidget()
@@ -1666,7 +1668,8 @@ class MainWindow(MoodsMixin, QMainWindow):
         it = self.playlist_list.itemAt(pos)
         if it is None:
             return
-        sel = self.playlist_list.selectedItems()
+        # jamais une playlist que la recherche cache
+        sel = [x for x in self.playlist_list.selectedItems() if not x.isHidden()]
         if it in sel and len(sel) > 1:                  # plusieurs playlists sélectionnées
             folders = [x.data(Qt.UserRole) for x in sel]
             n = len(folders)
@@ -2028,11 +2031,14 @@ class MainWindow(MoodsMixin, QMainWindow):
 
     def refresh_playlists(self, keep=False):
         cur = self.current_folder
+        bar = self.playlist_list.verticalScrollBar()
+        at = bar.value()
         self.playlist_list.blockSignals(True)
         self.playlist_list.clear()
         external = {library.nfc(f) for f in self.settings.get("external", [])}
         try:
-            pls = library.playlists(self.conn)
+            pls = library.sort_playlists(library.playlists(self.conn), self.settings.get("pl_sort", "nom"),
+                                         lambda p: self._display_name(p["folder"]))
         except Exception:
             sys.excepthook(*sys.exc_info())
             pls = []
@@ -2056,7 +2062,97 @@ class MainWindow(MoodsMixin, QMainWindow):
         self.playlist_list.blockSignals(False)
         self._playlist_order = [self.playlist_list.item(i).data(Qt.UserRole)
                                 for i in range(self.playlist_list.count())]
+        self._filter_playlists()
+        self.playlist_list.doItemsLayout()
+        bar.setValue(at)                        # la liste ne saute pas pendant l'analyse
         self._update_next_label()
+
+    def _build_playlist_tools(self):
+        """Au-dessus des playlists : recherche dans les noms, nombre et tri."""
+        box = QWidget()
+        v = QVBoxLayout(box)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(5)
+        self.pl_find = FindEdit()
+        self.pl_find.setPlaceholderText("Chercher une playlist")
+        self.pl_find.setToolTip("Cherche dans les noms de tes playlists\nEntrée : ouvre la première trouvée · Échap : efface")
+        self.pl_find.setClearButtonEnabled(True)
+        self.pl_find.setFixedHeight(38)
+        self._ss(self.pl_find, "QLineEdit { background:#171722; padding:0 10px; font-size:14px; border-radius:11px; }")
+        self.pl_find.textChanged.connect(self._filter_playlists)
+        self.pl_find.returnPressed.connect(self._open_first_found)
+        v.addWidget(self.pl_find)
+        h = QHBoxLayout()
+        h.setContentsMargins(4, 0, 0, 0)
+        h.setSpacing(4)
+        self.pl_count = ElideLabel("")
+        self._ss(self.pl_count, "color:#8a8a9c; font-size:12px;")
+        self.btn_sort = QPushButton("")
+        self.btn_sort.setCursor(Qt.PointingHandCursor)
+        self.btn_sort.setToolTip("Trier les playlists\n« Playlist suivante » suit l'ordre affiché")
+        self._ss(self.btn_sort, "QPushButton { background:transparent; border:none; padding:3px 2px; color:#c9c9d6; "
+                                "font-size:13px; font-weight:600; } QPushButton:hover { color:#f5f5fa; }")
+        self.btn_sort.clicked.connect(self._sort_menu)
+        h.addWidget(self.pl_count, 1)
+        h.addWidget(self.btn_sort)
+        v.addLayout(h)
+        self.pl_tools = box
+        self._sort_label()
+        return box
+
+    def _sort_label(self):
+        names = dict(library.SORTS)
+        self.btn_sort.setText(names.get(self.settings.get("pl_sort", "nom"), names["nom"]) + "  ▾")
+
+    def _sort_menu(self):
+        menu = QMenu(self)
+        now = self.settings.get("pl_sort", "nom")
+        for i, (key, text) in enumerate(library.SORTS):
+            if i in (2, 4):
+                menu.addSeparator()
+            act = menu.addAction(make_icon("check" if key == now else "none", 16, tc("#00e4fe")), text)
+            act.setIconVisibleInMenu(True)
+            act.setData(key)
+        r = self.btn_sort.rect()
+        pos = self.btn_sort.mapToGlobal(r.bottomRight())
+        pos.setX(pos.x() - menu.sizeHint().width())
+        pos.setX(max(pos.x(), self.mapToGlobal(QPoint(8, 0)).x()))
+        act = menu.exec(pos)
+        if act is not None:
+            self.sort_playlists(act.data())
+
+    def sort_playlists(self, how):
+        self.settings["pl_sort"] = how
+        save_settings(self.settings)
+        self._sort_label()
+        self.refresh_playlists(keep=True)
+        self.playlist_list.scrollToTop()
+
+    def _filter_playlists(self, *_):
+        """Cache les playlists dont le nom ne contient pas tous les mots tapés.
+        L'ordre des enchaînements, lui, ne change pas."""
+        words = library.plain(self.pl_find.text()).split()
+        n = self.playlist_list.count()
+        seen = 0
+        for i in range(n):
+            it = self.playlist_list.item(i)
+            name = library.plain(it.data(neon.ROW)["name"]) if words else ""
+            ok = all(x in name for x in words)
+            it.setHidden(not ok)
+            seen += ok
+        if words:
+            txt = f"{seen} trouvée{'s' if seen > 1 else ''}" if seen else "Aucune trouvée"
+        else:
+            txt = f"{n} playlist{'s' if n > 1 else ''}"
+        self.pl_count.setText(txt)
+
+    def _open_first_found(self):
+        for i in range(self.playlist_list.count()):
+            it = self.playlist_list.item(i)
+            if not it.isHidden():
+                self.playlist_list.setCurrentItem(it)
+                self.show_playlist(it.data(Qt.UserRole))
+                return
 
     def _on_playlist_selected(self, item, _prev=None):
         if item is None:
@@ -2442,6 +2538,9 @@ class MainWindow(MoodsMixin, QMainWindow):
             return
         self._arranged = key
         self.side.setFixedWidth(sw)
+        if not getattr(self, "_split_moved", False):       # largeur choisie à la souris : on n'y touche plus
+            left = 200 if W < 1100 else 232
+            self.split.setSizes([left, max(300, W - sw - 76 - left)])
         self.side_layout.setContentsMargins(m, 22 if decks or small else 28, m, 14)
         for wd in (self.cover, self.now_title, self.now_info, self.chips):
             wd.setVisible(not decks)

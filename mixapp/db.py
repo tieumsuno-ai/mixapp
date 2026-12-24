@@ -36,7 +36,8 @@ CREATE TABLE IF NOT EXISTS tracks (
     mix_in       REAL,                   -- secondes : point d'entrée conseillé
     intro_end    REAL,                   -- secondes : fin de l'intro
     outro_start  REAL,                   -- secondes : début de l'outro
-    energy       REAL                    -- 0..1, énergie moyenne relative
+    energy       REAL,                   -- 0..1, énergie moyenne relative
+    added        REAL                    -- date d'arrivée du fichier dans le dossier
 );
 
 CREATE INDEX IF NOT EXISTS idx_tracks_folder ON tracks(folder);
@@ -71,6 +72,11 @@ def connect(path: str | Path | None = None, shared: bool = False) -> sqlite3.Con
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.executescript(SCHEMA)
+    if "added" not in {r[1] for r in conn.execute("PRAGMA table_info(tracks)")}:
+        try:                                     # base d'une version précédente
+            conn.execute("ALTER TABLE tracks ADD COLUMN added REAL")
+        except sqlite3.OperationalError:
+            pass                                 # ajoutée entre-temps par un autre fil
     return conn
 
 

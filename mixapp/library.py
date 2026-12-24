@@ -8,6 +8,7 @@ fichiers (« 2_… » avant « 10_… »).
 from __future__ import annotations
 
 import os
+import time
 import unicodedata
 import sqlite3
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ SAVED_SCHEMA = """
 CREATE TABLE IF NOT EXISTS saved_list (
     name TEXT NOT NULL, pos INTEGER NOT NULL, path TEXT NOT NULL, PRIMARY KEY (name, pos)
 );
+CREATE TABLE IF NOT EXISTS saved_date (name TEXT PRIMARY KEY, added REAL NOT NULL);
 """
 
 
@@ -39,6 +41,7 @@ def save_list(conn: sqlite3.Connection, name: str, paths) -> str:
     while name in taken:
         name, k = f"{base} ({k})", k + 1
     conn.executemany("INSERT INTO saved_list VALUES (?,?,?)", [(name, i, p) for i, p in enumerate(paths)])
+    conn.execute("INSERT OR REPLACE INTO saved_date VALUES (?,?)", (name, time.time()))
     conn.commit()
     return name
 
@@ -47,6 +50,7 @@ def delete_list(conn: sqlite3.Connection, key: str):
     """Oublie une playlist enregistrée ; les morceaux et leurs dossiers restent."""
     conn.executescript(SAVED_SCHEMA)
     conn.execute("DELETE FROM saved_list WHERE name = ?", (key[len(SAVED):],))
+    conn.execute("DELETE FROM saved_date WHERE name = ?", (key[len(SAVED):],))
     conn.commit()
 
 
@@ -119,17 +123,20 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
             spath = str(path)
             seen.add(spath)
             try:
-                mtime = path.stat().st_mtime
+                st = path.stat()
+                mtime = st.st_mtime
             except OSError as e:
                 res.errors.append(f"{spath}: {e}")
                 continue
-            row = conn.execute("SELECT id, mtime FROM tracks WHERE path = ?", (spath,)).fetchone()
+            row = conn.execute("SELECT id, mtime, added FROM tracks WHERE path = ?", (spath,)).fetchone()
+            if row and row["added"] is None:         # base d'une version précédente
+                conn.execute("UPDATE tracks SET added = ? WHERE id = ?", (st.st_ctime, row["id"]))
             if row and abs(row["mtime"] - mtime) < 1e-6:
                 res.unchanged += 1
                 continue
             tags = read_tags(path)
             values = dict(path=spath, folder=str(path.parent), filename=path.name,
-                          mtime=mtime, **tags)
+                          mtime=mtime, added=st.st_ctime, **tags)
             if row:
                 conn.execute(
                     "UPDATE tracks SET folder=:folder, filename=:filename, title=:title, "
@@ -141,8 +148,8 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
             else:
                 cur = conn.execute(
                     "INSERT INTO tracks(path, folder, filename, title, artist, album, genre, "
-                    "year, track_no, duration, mtime) VALUES (:path, :folder, :filename, "
-                    ":title, :artist, :album, :genre, :year, :track_no, :duration, :mtime)",
+                    "year, track_no, duration, mtime, added) VALUES (:path, :folder, :filename, "
+                    ":title, :artist, :album, :genre, :year, :track_no, :duration, :mtime, :added)",
                     values)
                 values["id"] = cur.lastrowid
                 res.added += 1
@@ -165,16 +172,39 @@ def playlists(conn: sqlite3.Connection) -> list[dict]:
     """Une playlist par dossier contenant des MP3."""
     rows = conn.execute(
         "SELECT folder, COUNT(*) AS n, SUM(duration) AS total, "
-        "SUM(analyzed_mtime IS NOT NULL) AS analyzed "
+        "SUM(analyzed_mtime IS NOT NULL) AS analyzed, MAX(added) AS added "
         "FROM tracks GROUP BY folder ORDER BY folder COLLATE NOCASE").fetchall()
     out = [dict(name=Path(r["folder"]).name, folder=r["folder"], count=r["n"],
-                duration=r["total"] or 0, analyzed=r["analyzed"]) for r in rows]
+                duration=r["total"] or 0, analyzed=r["analyzed"], added=r["added"] or 0) for r in rows]
     conn.executescript(SAVED_SCHEMA)
     out += [dict(name=r["name"], folder=SAVED + r["name"], count=r["n"], duration=r["total"] or 0,
-                 analyzed=r["analyzed"]) for r in conn.execute(
-        "SELECT s.name, COUNT(*) AS n, SUM(t.duration) AS total, SUM(t.analyzed_mtime IS NOT NULL) AS analyzed "
+                 analyzed=r["analyzed"], added=r["added"] or 0) for r in conn.execute(
+        "SELECT s.name, COUNT(*) AS n, SUM(t.duration) AS total, SUM(t.analyzed_mtime IS NOT NULL) AS analyzed, "
+        "COALESCE((SELECT d.added FROM saved_date d WHERE d.name = s.name), MAX(t.added)) AS added "
         "FROM saved_list s JOIN tracks t ON t.path = s.path GROUP BY s.name ORDER BY s.name COLLATE NOCASE")]
     return out
+
+
+def plain(s: str) -> str:
+    """Sans accents ni majuscules : « Été » = « ete »."""
+    s = unicodedata.normalize("NFKD", str(s or "")).casefold()
+    return "".join(ch for ch in s if not unicodedata.combining(ch))
+
+
+# tris de la colonne des playlists : (clé, texte du menu)
+SORTS = (("nom", "Nom A → Z"), ("nom-", "Nom Z → A"),
+         ("date-", "Plus récentes"), ("date", "Plus anciennes"),
+         ("nombre-", "Plus de morceaux"), ("nombre", "Moins de morceaux"))
+
+
+def sort_playlists(pls: list[dict], how: str, name=lambda p: p["name"]) -> list[dict]:
+    """Trie les playlists ; à égalité, toujours par nom."""
+    pls = sorted(pls, key=lambda p: _natural_key(plain(name(p))), reverse=how == "nom-")
+    if how.startswith("date"):
+        pls.sort(key=lambda p: p.get("added") or 0, reverse=how.endswith("-"))
+    elif how.startswith("nombre"):
+        pls.sort(key=lambda p: p["count"], reverse=how.endswith("-"))
+    return pls
 
 
 def _natural_key(name: str):
