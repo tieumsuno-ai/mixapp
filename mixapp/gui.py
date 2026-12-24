@@ -41,6 +41,7 @@ from .theme import c as tc
 from . import artwork
 from . import moods, neon
 from .moodview import MoodsMixin
+from .updateview import UpdateMixin
 from .deckview import DeckView
 from .widgets import Choice, Equalizer, FindEdit, LineSplitter, MixBadge, SeekBar, ThemeSwitch, make_icon
 from .transitions import SR
@@ -115,8 +116,8 @@ QLabel#slab { color: #8a8a9c; font-weight: 600; }
 QLabel#nowInfo { color: #8a8a9c; font-size: 13px; }
 QLabel#artist { color: #8a8a9c; font-size: 19px; }
 QLabel#transition { color: #ff2bd7; font-weight: 700; }
-QFrame#nextpl, QFrame#maj { background: #171722; border-radius: 12px; }
-QFrame#nextpl QLabel, QFrame#maj QLabel { background: transparent; }
+QFrame#nextpl { background: #171722; border-radius: 12px; }
+QFrame#nextpl QLabel { background: transparent; }
 QFrame#nextpl QComboBox { border: none; padding: 4px 2px; }
 QProgressBar { background: #26263a; border: none; border-radius: 4px; height: 8px; }
 QProgressBar::chunk { border-radius: 4px;
@@ -444,7 +445,7 @@ class Bus(QObject):
     info_ready = Signal(str, object)      # clé du morceau, infos (année, anecdote…)
     hl_ready = Signal()                   # un passage « temps forts » de plus est calculé
     prep = Signal(int, int, str)          # préparation : faits, total, état
-    update_found = Signal(str, str)       # nouvelle version : numéro, date
+    update = Signal(dict)                 # nouvelle version : étape, téléchargement…
     mood_counts = Signal(object)         # {mood: nombre de morceaux}
     mood_next = Signal(str, object)      # le mood repart pour un tour : nouveaux morceaux
     vibe_progress = Signal(int, int)     # écoute des ambiances
@@ -454,7 +455,7 @@ class Bus(QObject):
 
 # ------------------------------------------------------------------ fenêtre principale
 
-class MainWindow(MoodsMixin, QMainWindow):
+class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
     def __init__(self, db_path=None):
         # curseur de texte fixe : son clignotement faisait redessiner toute la
         # fenêtre deux fois par seconde (coûteux sur les grands écrans Retina)
@@ -566,6 +567,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         for wd in (self.deck.mode_box, self.deck.drawer_btn):       # réglages propres aux platines
             top.addWidget(wd)
             wd.hide()
+        top.addWidget(self._build_update_button())
         self.btn_full = QPushButton()
         self.btn_full.setObjectName("flat")
         self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c9c9d6")))
@@ -944,7 +946,6 @@ class MainWindow(MoodsMixin, QMainWindow):
         QShortcut(QKeySequence(Qt.Key_M), self, activated=lambda: self.tab_mood.setChecked(True))
         self.bus.drop_ready.connect(self._on_drop_ready)
         self.bus.after_used.connect(self._on_after_used)
-        self.bus.update_found.connect(self._on_update_found)
         self._sc_diag = QShortcut(QKeySequence("Ctrl+Shift+D"), self, context=Qt.ApplicationShortcut)
         self._sc_diag.activated.connect(lambda: self.run_diagnostic())
         self._sc_diag2 = QShortcut(QKeySequence("F12"), self, context=Qt.ApplicationShortcut)
@@ -1194,70 +1195,6 @@ class MainWindow(MoodsMixin, QMainWindow):
                 QTimer.singleShot(40, step)
         step()
 
-    # ------------------------------------------------------------ nouvelle version
-
-    def _check_update(self):
-        from . import BUILD_DATE, __version__, updates
-        if not BUILD_DATE:
-            return                                    # version de développement
-
-        def work():
-            try:
-                res = updates.check(__version__)
-            except Exception:
-                return                                # pas d'internet : tant pis, sans rien dire
-            if res:
-                self.bus.update_found.emit(*res)
-        threading.Thread(target=work, daemon=True, name="mise-a-jour").start()
-
-    def _on_update_found(self, version, date):
-        """Bandeau discret en haut, jamais pendant la musique."""
-        if self.settings.get("maj_ignoree") == version or getattr(self, "_maj", None):
-            return
-        if self.engine is not None:
-            self._maj_later = (version, date)         # montré quand la musique s'arrête
-            return
-        from . import __version__, updates
-        from PySide6.QtCore import QUrl
-        from PySide6.QtGui import QDesktopServices
-        mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
-                "septembre", "octobre", "novembre", "décembre"]
-        try:
-            _y, m, j = (int(x) for x in date.split("-"))
-            quand = f"du {j} {mois[m - 1]} · "
-        except ValueError:
-            quand = ""
-        f = QFrame()
-        f.setObjectName("maj")
-        h = QHBoxLayout(f)
-        h.setContentsMargins(16, 7, 8, 7)
-        h.setSpacing(8)
-        lab = QLabel(f"<b>Nouvelle version {version}</b> disponible")
-        info = ElideLabel(f"{quand}ta version : {__version__}")
-        info.setObjectName("nowInfo")
-        h.addWidget(lab)
-        h.addWidget(info, 1)
-
-        def close():
-            self.main_layout.removeWidget(f)
-            f.deleteLater()
-            self._maj = None
-
-        def later():
-            self.settings["maj_ignoree"] = version    # plus rien jusqu'à la version suivante
-            save_settings(self.settings)
-            close()
-        for name, fn in (("Quoi de neuf ?", lambda: QDesktopServices.openUrl(QUrl(updates.RELEASES + "v" + version))),
-                         ("Télécharger", lambda: QDesktopServices.openUrl(QUrl(updates.SITE))),
-                         ("Plus tard", later)):
-            b = QPushButton(name)
-            if name == "Télécharger":
-                b.setObjectName("primary")
-            b.clicked.connect(fn)
-            h.addWidget(b)
-        self._maj = f
-        self.main_layout.insertWidget(0, f)
-
     def choose_folders(self):
         d = QFileDialog.getExistingDirectory(self, "Dossier de musique à ajouter",
                                              str(Path.home() / "Music"))
@@ -1428,7 +1365,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         cancel.clicked.connect(dlg.reject)
         ok.clicked.connect(dlg.accept)
         v.addLayout(row)
-        dlg.setStyleSheet(theme.css("QDialog { background: #1b1e24; }"))
+        dlg.setStyleSheet(theme.css("QDialog { background: #0f0f16; }"))
         cancel.setFocus()
         return dlg.exec() == QDialog.Accepted
 
@@ -1518,7 +1455,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         from PySide6.QtWidgets import QDialog, QScrollArea
         dlg = QDialog(self)
         dlg.setWindowTitle("Dossiers de musique")
-        dlg.setMinimumWidth(640)
+        dlg.setMinimumWidth(750)
         outer = QVBoxLayout(dlg)
         outer.setContentsMargins(24, 22, 24, 20)
         outer.setSpacing(10)
@@ -1649,7 +1586,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         clean.clicked.connect(forget_missing)
         close.clicked.connect(dlg.accept)
         dlg.setStyleSheet(theme.css("""
-            QDialog { background: #1b1e24; }
+            QDialog { background: #0f0f16; }
             QWidget#fbody, QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }
             QFrame#frow, QFrame#frowLost { background: #171722; border: 1px solid #2b2b3a; border-radius: 10px; }
             QFrame#frowLost { border-color: #ffae1b; }
@@ -2229,16 +2166,16 @@ class MainWindow(MoodsMixin, QMainWindow):
         dlg.setWindowTitle(APP_NAME)
         dlg.setModal(True)
         dlg.setStyleSheet(theme.css("""
-            QDialog { background:#15171c; }
+            QDialog, QScrollArea, QWidget#dbody { background:#0f0f16; }
             QFrame#card { background:#171722; border-radius:10px; }
             QFrame#card QLabel, QRadioButton, QCheckBox { background: transparent; }
-            QLabel#h { font-size:15px; font-weight:700; color:#f2f2f2; }
+            QLabel#h { font-size:15px; font-weight:700; color:#f5f5fa; }
             QLabel#tag { font-size:11px; font-weight:700; letter-spacing:1px; }
-            QLabel#sub { color:#9aa3b5; }
-            QLabel#hint { color:#e0a84a; font-size:12px; }
-            QRadioButton, QCheckBox { spacing:8px; padding:3px 0; color:#e6e6e6; }
+            QLabel#sub { color:#a4a4b4; }
+            QLabel#hint { color:#ffae1b; font-size:12px; }
+            QRadioButton, QCheckBox { spacing:8px; padding:3px 0; color:#c9c9d6; }
             QRadioButton::indicator, QCheckBox::indicator { width:14px; height:14px;
-                border:2px solid #8a8a9c; background:#15171c; }
+                border:2px solid #8a8a9c; background:#0f0f16; }
             QRadioButton::indicator { border-radius:9px; }
             QCheckBox::indicator { border-radius:4px; }
             QRadioButton::indicator:checked, QCheckBox::indicator:checked {
@@ -2256,6 +2193,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         area.setWidgetResizable(True)
         area.setFrameShape(QFrame.NoFrame)
         inner = QWidget()
+        inner.setObjectName("dbody")
         v = QVBoxLayout(inner)
         v.setContentsMargins(0, 6, 8, 6)
         v.setSpacing(12)
@@ -2275,7 +2213,7 @@ class MainWindow(MoodsMixin, QMainWindow):
                 lab = QLabel(txt)
                 lab.setObjectName(obj)
                 if css:
-                    lab.setStyleSheet(css)
+                    lab.setStyleSheet(theme.css(css))
                 lab.setWordWrap(True)
                 l.addWidget(lab)
             v.addWidget(f)
@@ -2295,7 +2233,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         unhide = []
         for a in res["auto"]:
             k = a["keep"]
-            l = card("COPIES IDENTIQUES · MASQUÉES AUTOMATIQUEMENT", "#7f8aa3",
+            l = card("COPIES IDENTIQUES · MASQUÉES AUTOMATIQUEMENT", "#8a8a9c",
                      (k.get("title") or k.get("filename") or "") + " — " + (k.get("artist") or ""),
                      f"{name(a['folder'])} · {len(a['hide']) + 1} fichiers identiques")
             row = QHBoxLayout()
@@ -2310,7 +2248,7 @@ class MainWindow(MoodsMixin, QMainWindow):
             unhide.append((a, b))
         for g in res["versions"]:
             r0 = g["suggest"]
-            l = card("PLUSIEURS VERSIONS · À TOI DE CHOISIR", "#f0a43a",
+            l = card("PLUSIEURS VERSIONS · À TOI DE CHOISIR", "#ffae1b",
                      short(r0.get("title")) + " — " + (r0.get("artist") or ""),
                      f"{name(g['folder'])} · {len(g['rows'])} versions")
             grp = QButtonGroup(dlg)
@@ -2335,7 +2273,7 @@ class MainWindow(MoodsMixin, QMainWindow):
                         lst.append(r["path"])
             actions.append((g["key"], act))
         for c in res["cross"]:
-            l = card("DANS PLUSIEURS PLAYLISTS · À VALIDER", "#5aa9ff",
+            l = card("DANS PLUSIEURS PLAYLISTS · À VALIDER", "#00e4fe",
                      short(c["title"]) + " — " + (c["artist"] or ""),
                      f"présent dans {len(c['folders'])} playlists · coche celles où il reste")
             boxes = []
@@ -2570,6 +2508,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         self.deck.mode_box.setVisible(decks and level < 2)
         self.logo.setVisible(not decks or level < 2)
         self._compact = level == 2
+        self._sync_update_button()
         self.mood_page.from_lab.setVisible(W >= 1240)
         if self.mode == "mood":
             QTimer.singleShot(0, lambda: self._mood_columns(self.mode == "mood"))
@@ -3183,9 +3122,6 @@ class MainWindow(MoodsMixin, QMainWindow):
             self.engine.stop()
             self.engine = None
             self._clear_session()                     # arrêt voulu : rien à reprendre
-            if getattr(self, "_maj_later", None):
-                QTimer.singleShot(1500, lambda v=self._maj_later: self._on_update_found(*v))
-                self._maj_later = None
         self.deck.set_engine(None)
         self.deck.set_style_state(None)
         self._shown_track_id = None
@@ -3525,6 +3461,7 @@ class MainWindow(MoodsMixin, QMainWindow):
             if sheet:
                 w.setStyleSheet(theme.css(sheet))
         self.btn_full.setIcon(make_icon("fullscreen", 18, tc("#c9c9d6")))
+        self._sync_update_button()
         if hasattr(self, "_small_ph"):
             del self._small_ph
         self._update_logo()
@@ -3798,7 +3735,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         keep.setAutoDefault(True)
         v.addSpacing(8)
         v.addLayout(row)
-        dlg.setStyleSheet(theme.css("QDialog { background: #1b1e24; }"))
+        dlg.setStyleSheet(theme.css("QDialog { background: #0f0f16; }"))
         keep.setFocus()
         self._quit_dialog = dlg
         dlg.exec()                     # Échap ferme la fenêtre = on continue
@@ -3810,6 +3747,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         if eng is not None and not eng.finished and not getattr(self, "_quitting", False):
             choice = self._confirm_quit()
             if choice == "continue":
+                self._install = None
                 e.ignore()
                 return
             if choice == "echo" and not eng.paused:
@@ -3830,6 +3768,7 @@ class MainWindow(MoodsMixin, QMainWindow):
         self.deck.shutdown()
         if self.observer:
             self.observer.stop()
+        self._open_installer()
         super().closeEvent(e)
 
 

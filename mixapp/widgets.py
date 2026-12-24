@@ -51,6 +51,13 @@ def make_icon(kind: str, size: int = 28, color: str = "#ffffff") -> QIcon:
         path.lineTo(s * 0.82, s * 0.5)
         path.closeSubpath()
         p.drawPath(path)
+    elif kind == "download":
+        p.setPen(QPen(c, s * 0.09, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+        p.setBrush(Qt.NoBrush)
+        p.drawLine(QPointF(s * 0.5, s * 0.14), QPointF(s * 0.5, s * 0.62))
+        p.drawPolyline([QPointF(s * 0.3, s * 0.44), QPointF(s * 0.5, s * 0.64), QPointF(s * 0.7, s * 0.44)])
+        p.drawPolyline([QPointF(s * 0.16, s * 0.66), QPointF(s * 0.16, s * 0.86),
+                        QPointF(s * 0.84, s * 0.86), QPointF(s * 0.84, s * 0.66)])
     elif kind == "check":
         p.setPen(QPen(c, s * 0.12, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         p.setBrush(Qt.NoBrush)
