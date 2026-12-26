@@ -101,6 +101,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .moods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
 .moods div{border-radius:16px;padding:20px 22px;color:#0a0a10}.moods b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.02em}.moods span{font-size:15px}
 .new{display:inline-block;background:var(--accent2);color:#0a0a10;font-weight:600;font-size:13px;padding:3px 10px;border-radius:7px;margin-bottom:14px}
+.mr-head{display:flex;align-items:center;gap:20px;margin-bottom:12px}.mr-head img{width:72px;height:72px;border-radius:17px;box-shadow:0 0 0 1px #3a3a48}.mr-head h2{margin:0}
+.dl.two{grid-template-columns:1fr 1fr;margin-top:70px;max-width:720px}
+@media (max-width:560px){.dl.two{grid-template-columns:1fr}}
 @media (max-width:900px){.moods{grid-template-columns:1fr 1fr}section{padding:64px 0}}
 @media (max-width:560px){.moods{gap:10px}.moods div:last-child{grid-column:1/-1}.moods div{padding:15px 16px}.moods b{font-size:18px}.moods span{font-size:14px}}
 </style>
@@ -109,7 +112,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <nav><div class="wrap">
   <a class="brand" href="#"><img src="img/icon.png" alt="">MixApp</a>
-  <div class="links"><a href="#demo">Démo</a><a href="#moods">Moods</a><a href="#fonctions">Fonctions</a><a href="#telecharger">Télécharger</a><a href="#tutos">Tutos</a><a href="#contact">Contact</a></div>
+  <div class="links"><a href="#demo">Démo</a><a href="#moods">Moods</a><a href="#fonctions">Fonctions</a><a href="#telecharger">Télécharger</a><a href="#mixranger">MixRanger</a><a href="#tutos">Tutos</a><a href="#contact">Contact</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -217,6 +220,35 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <p class="note">Ces alertes sont normales : MixApp est une appli personnelle, pas publiée sur l'App Store ni le Microsoft Store.</p>
 </div></section>
 
+<section id="mixranger"><div class="wrap">
+  <span class="new">Nouvelle appli</span>
+  <div class="mr-head"><img src="img/mixranger-icon.png" alt=""><h2>MixRanger range ta musique</h2></div>
+  <p class="sub">La petite sœur de MixApp, pour Mac : elle analyse tes MP3, nettoie les noms, repère les doublons et prépare tes dossiers pour Serato. Gratuite elle aussi.</p>
+  <div class="split" style="margin-top:0">
+    <img src="img/mixranger-doublons.jpg" alt="MixRanger compare les doublons et garde le meilleur fichier" loading="lazy">
+    <div><h3>Un seul fichier par morceau, le meilleur</h3>
+      <ul><li>Les doublons sont repérés au son, pas seulement au nom du fichier.</li>
+          <li>Les faux « 320 kb/s », gonflés à partir d'un MP3 à 128, sont démasqués.</li>
+          <li>À qualité égale, le fichier qui a tes points cue Serato est gardé.</li>
+          <li>Un doute ? Tu écoutes, puis tu décides.</li></ul></div>
+  </div>
+  <div class="split rev">
+    <div><h3>Des noms propres, des dossiers prêts</h3>
+      <ul><li>Tous les fichiers en « Artiste - Titre (Version) », tags compris.</li>
+          <li>Classement par style, décennie ou tempo, ou en gardant tes dossiers.</li>
+          <li>Glisse les dossiers dans Serato : ils deviennent des crates.</li>
+          <li>Des idées pour améliorer ta bibliothèque : morceaux à remplacer, volumes trop faibles, styles à compléter.</li></ul></div>
+    <img src="img/mixranger-dossiers.jpg" alt="Les morceaux classés par style dans MixRanger" loading="lazy">
+  </div>
+  <div class="dl two">
+    <a class="card" href="https://github.com/tieumsuno-ai/mixapp/releases/download/mixranger-1.0.1/MixRanger-Mac-AppleSilicon.dmg">
+      <div class="os">Mac</div><h3>Puce Apple</h3><div class="file">MixRanger-Mac-AppleSilicon.dmg</div><span class="tag">M1, M2, M3, M4…</span></a>
+    <a class="card" href="https://github.com/tieumsuno-ai/mixapp/releases/download/mixranger-1.0.1/MixRanger-Mac-Intel.dmg">
+      <div class="os">Mac</div><h3>Intel récent</h3><div class="file">MixRanger-Mac-Intel.dmg</div><span class="tag">macOS 14 et plus</span></a>
+  </div>
+  <p class="note">Même installation que MixApp sur Mac. Par défaut, MixRanger crée une bibliothèque neuve à côté : tes fichiers d'origine ne bougent pas.</p>
+</div></section>
+
 <section id="tutos"><div class="wrap">
   <h2>Tutos et mode d'emploi</h2>
   <p class="sub">L'installation et toutes les fonctions en 3 minutes, pas à pas.</p>
@@ -235,7 +267,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <details><summary>Faut-il internet ?</summary><p>Non pour mixer. Internet sert à trouver les pochettes, les anecdotes « Le saviez-vous ? », le genre et l'année quand ils manquent, et à signaler les nouvelles versions.</p></details>
   <details><summary>Ça marche avec Spotify ou Deezer ?</summary><p>Non : MixApp lit tes propres fichiers MP3, rangés dans des dossiers sur ton ordinateur.</p></details>
   <details><summary>Les moods se trompent-ils ?</summary><p>Parfois. Un clic sur « Pas ce mood » et le morceau n'y revient plus. Des genres bien remplis dans tes MP3 l'aident beaucoup.</p></details>
-  <details><summary>Mes fichiers sont-ils modifiés ?</summary><p>Jamais. MixApp lit ta musique sans la toucher ; les doublons sont seulement masqués dans l'appli.</p></details>
+  <details><summary>Mes fichiers sont-ils modifiés ?</summary><p>Jamais par MixApp : elle lit ta musique sans la toucher, et les doublons sont seulement masqués dans l'appli. MixRanger, elle, travaille par défaut sur une copie. Si tu choisis de ranger directement ton dossier, les doublons vont à la corbeille et tu peux tout annuler tant qu'elle n'est pas vidée.</p></details>
 </div></section>
 
 <section id="contact" style="padding-top:20px"><div class="wrap">
