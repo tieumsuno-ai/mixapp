@@ -38,7 +38,7 @@ jobs:
           python tests/test_online.py
       - name: Construction
         run: |
-          printf 'VERSION = "1.1.%s"\n' "${{ github.run_number }}" > mixranger/_build.py
+          printf 'VERSION = "1.2.%s"\n' "${{ github.run_number }}" > mixranger/_build.py
           python -m PyInstaller MixRanger.spec --noconfirm --log-level WARN
           codesign --force --deep --sign - dist/MixRanger.app
           codesign --verify --deep --strict dist/MixRanger.app
@@ -64,6 +64,6 @@ jobs:
         with: {path: f, merge-multiple: true}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
-          gh release create "mixranger-1.1.${{ github.run_number }}" f/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
-            --latest=false --title "MixRanger 1.1.${{ github.run_number }}" \
+          gh release create "mixranger-1.2.${{ github.run_number }}" f/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
+            --latest=false --title "MixRanger 1.2.${{ github.run_number }}" \
             --notes "Mac M1 et plus récents : AppleSilicon. Mac Intel (macOS 14 ou plus) : Intel. Premier lancement : Réglages Système > Confidentialité et sécurité > Ouvrir quand même."

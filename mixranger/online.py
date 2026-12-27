@@ -18,7 +18,7 @@ try:
     CTX = ssl.create_default_context(cafile=certifi.where())
 except Exception:
     CTX = ssl.create_default_context()
-UA = "MixRanger/1.1 ( https://tieumsuno-ai.github.io/mixapp/ )"
+UA = "MixRanger/1.2 ( https://tieumsuno-ai.github.io/mixapp/ )"
 NOW = time.localtime().tm_year
 _gap = {"musicbrainz.org": 1.1, "itunes.apple.com": 3.1, "api.deezer.com": .12}
 _next, _bad, _lock = {}, {}, threading.Lock()              # _bad : échecs de suite, repos jusqu'à

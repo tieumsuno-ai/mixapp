@@ -1,11 +1,11 @@
-"""Contrôle des morceaux : rassemble catalogues et IA, propose des corrections, ne change rien tout seul."""
+"""Contrôle des morceaux : compare aux catalogues gratuits, propose des corrections, ne change rien tout seul."""
 from __future__ import annotations
 import csv
-import json
 from concurrent.futures import ThreadPoolExecutor
 
-from . import ai, classify, names, online
+from . import classify, names, online
 
+STYLES = [f for f, _ in classify.FAMILIES]
 FIELDS = (("artist", "Artiste"), ("title", "Titre"), ("year", "Année"), ("style", "Style"))
 
 
@@ -19,7 +19,7 @@ def _versions(s):
 
 
 def from_catalogs(t, net):
-    """Avis sans IA : prudent, seulement ce que les fiches confirment."""
+    """Avis prudent : seulement ce que les fiches confirment."""
     c = current(t)
     out = dict(artist=None, title=None, year=None, style=None, conf="moyenne", why="")
     if not net or not net["rows"]:
@@ -78,15 +78,11 @@ def proposals(t, net, adv):
     return out
 
 
-def ai_key(model, t):
-    return f"1|{model}|{names.plain(t['stem'])}|{names.plain(t['new_artist'])}|{names.plain(t['new_title'])}|{t['year']}|{names.plain(t['genre'])}"
-
-
-def run(job, cache, tracks, use_net, model):
-    """Contrôle les morceaux. Renvoie (propositions, notes, coût). Reprend où il s'était arrêté."""
+def run(job, cache, tracks):
+    """Contrôle les morceaux. Renvoie (propositions, notes). Reprend où il s'était arrêté."""
     T = [t for t in tracks if not t["error"] and t["new_title"]]
-    nets, notes, cost = {}, [], 0.0
-    if use_net:
+    nets, notes = {}, []
+    if T:
         fails = 0
         with ThreadPoolExecutor(3) as ex:
             def one(t):
@@ -108,60 +104,42 @@ def run(job, cache, tracks, use_net, model):
                     if fails == 6:
                         notes.append(f"Catalogues arrêtés en route : {e}.")
                 job.tick.emit(i, len(T), f"Catalogues en ligne : {i} sur {len(T)}")
-    adv = {}
-    if model and not job.stop:
-        todo = []
-        for t in T:
-            r = cache.read("ia", ai_key(model, t))
-            if r:
-                adv[t["path"]] = r
-            else:
-                todo.append(t)
-        packs = [todo[i:i + ai.BATCH] for i in range(0, len(todo), ai.BATCH)]
-        done = len(T) - len(todo)
-
-        def pack(p):
-            return (p, *ai.check(model, [(t, nets.get(t["path"])) for t in p])) if not job.stop else (p, {}, 0)
-        job.tick.emit(done, len(T), f"Contrôle par l'IA : {done} sur {len(T)}")
-        with ThreadPoolExecutor(3) as ex:
-            for f in [ex.submit(pack, p) for p in packs]:
-                try:
-                    p, res, c = f.result()
-                except ai.AIError as e:
-                    if str(e) not in notes:
-                        notes.append(str(e))
-                    if len(notes) > 2 or "clé" in str(e) or "crédit" in str(e):
-                        job.stop = True
-                    continue
-                cost += c
-                for i, r in res.items():
-                    adv[p[i]["path"]] = r
-                    cache.write("ia", ai_key(model, p[i]), r)
-                done += len(p)
-                job.tick.emit(done, len(T), f"Contrôle par l'IA : {done} sur {len(T)}")
-    out = [x for t in T for x in proposals(t, nets.get(t["path"]), adv.get(t["path"]))]
+    out = [x for t in T for x in proposals(t, nets.get(t["path"]), None)]
     rank = {"sure": 0, "moyenne": 1, "faible": 2}
     out.sort(key=lambda x: (rank[x["conf"]], names.plain(x["tr"]["new_artist"]), names.plain(x["tr"]["new_title"])))
-    return out, notes, cost
+    return out, notes
 
 
-# ---- sans clé : un fichier à donner à Claude, puis à reprendre
-COLS = ["id", "fichier", "dossier", "artiste", "titre", "annee", "style"]
+# ---- relecture par Claude, dans une conversation ordinaire : un fichier aller, un fichier retour
+COLS = ["id", "fichier", "dossier", "artiste", "titre", "annee", "style", "indices"]
 
 
-def export(path, tracks):
+def export(path, tracks, cache=None):
+    """Écrit le fichier à relire. « indices » : ce que les catalogues ont répondu, pour aider la relecture."""
+    n = 0
     with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         w.writerow(COLS)
         for t in tracks:
-            if not t["error"]:
-                c = current(t)
-                w.writerow([t["audio_id"], t["stem"], t["folder"], c["artist"], c["title"], c["year"] or "", c["style"] or ""])
+            if t["error"]:
+                continue
+            c = current(t)
+            net = cache.read("net", online.key(t["new_artist"], t["new_title"])) if cache else None
+            tips = " / ".join(dict.fromkeys(f"{x['artist']} - {x['title']} ({x['year'] or '?'}{', ' + x['genre'] if x.get('genre') else ''})"
+                                            for x in (net or {}).get("rows", [])[:5]))
+            w.writerow([t["audio_id"], t["stem"], t["folder"], c["artist"], c["title"], c["year"] or "", c["style"] or "", tips])
+            n += 1
+    return n
 
 
-PROMPT = ("Contrôle ce fichier CSV de mes morceaux de DJ et rends-moi le même fichier CSV corrigé, séparé par des points-virgules, "
-          "avec toutes les lignes et sans toucher aux colonnes id, fichier et dossier.\n\n" + ai.RULES.split("\n\n")[1]
-          + "\n\nIgnore les lignes « confiance » et « raison » : ces colonnes n'existent pas dans le fichier. Laisse la valeur actuelle quand tu n'es pas sûr.")
+PROMPT = f"""Voici le fichier CSV de mes morceaux de DJ (mariages, anniversaires, fêtes en France). Contrôle les colonnes artiste, titre, annee et style, puis rends-moi un fichier CSV corrigé : mêmes colonnes, séparées par des points-virgules, toutes les lignes, sans toucher à id, fichier et dossier.
+
+- artiste, titre : orthographe officielle, accents et majuscules compris. Corrige fautes, inversions artiste/titre et résidus de téléchargement. Garde la version entre parenthèses (Extended Mix, Remix, nom du remixeur…). Invités dans l'artiste : « A feat. B ».
+- annee : première sortie de la chanson par cet artiste, pas celle d'une compilation ou d'une réédition. Pour un remix, l'année du morceau d'origine.
+- style : un seul, parmi {", ".join(STYLES)}.
+- indices : réponses de catalogues en ligne, qui peuvent se tromper.
+
+Si tu n'es pas sûr, laisse la valeur actuelle. Dis-moi à la fin combien de lignes tu as changées."""
 
 
 def import_csv(path, tracks):
@@ -182,7 +160,7 @@ def import_csv(path, tracks):
         y = online._year((r.get("annee") or "").strip())
         st = (r.get("style") or "").strip()
         a = dict(artist=names.nfc(r["artiste"] or "").strip(), title=names.nfc(r["titre"] or "").strip(), year=y,
-                 style=st if st in ai.STYLES else classify.family(st), conf="sure", why="fichier corrigé")
+                 style=st if st in STYLES else classify.family(st), conf="sure", why="fichier corrigé")
         for t in by.get((r["id"] or "").strip(), []):
             out += proposals(t, None, a)
     return out

@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 W = Path(tempfile.mkdtemp()); os.environ["MIXRANGER_DATA"] = str(W / "d"); os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from mutagen.id3 import ID3, TDRC, TIT2, TPE1, TYER, TCON
-from mixranger import ai, classify, control, lists, online, plan, scan
+from mixranger import classify, control, lists, online, plan, scan
 def mp3(p, v=3, sec=30, f=440, **k):
     p.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=f={f}:d={sec}", "-b:a", "192k", "-map_metadata", "-1", "-write_id3v2", "0", str(p)], check=True)
@@ -39,38 +39,18 @@ for _ in range(6):
     try: online.get("https://exemple.test/x")
     except online.Offline: pass
 online._get = keep; assert len(n0) == 3, n0
-# 3. IA : un faux serveur qui répond comme l'API
-seen = []
-class H(BaseHTTPRequestHandler):
-    def log_message(s, *a): pass
-    def do_POST(s):
-        b = json.loads(s.rfile.read(int(s.headers["content-length"]))); seen.append((dict(s.headers), b))
-        if s.headers["x-api-key"] == "sk-ant-mauvaise": s.send_response(401); s.end_headers(); s.wfile.write(b'{"error":{"message":"invalid x-api-key"}}'); return
-        c = b["messages"][0]["content"]; stop = "end_turn"
-        if isinstance(c, str):
-            M = json.loads(c.split("<morceaux>\n")[1].split("\n</morceaux>")[0]); stop = "max_tokens" if len(M) > 12 else "end_turn"
-            fix = {"Freed From Desire": ("Gala", "Freed from Desire", 1996, "Italo & Eurodance", "sure"), "Uptown Funk (Extended Mix)": ("Mark Ronson feat. Bruno Mars", "Uptown Funk", 2014, "Disco & Funk", "sure"),
-                   "Mystere": ("Tout Autre", "Rien à Voir", 1850, "inconnu", "sure")}
-            r = dict(morceaux=[dict(zip(("id", "artiste", "titre", "annee", "style", "confiance"), (m["id"], *fix.get(m["titre"], (m["artiste"], m["titre"], 0, "inconnu", "faible")))), raison="année de compilation") for m in M])
-        else: r = dict(nom="Mariage", titres=[dict(artiste="ABBA", titre="Dancing Queen")])
-        s.send_response(200); s.end_headers(); s.wfile.write(json.dumps(dict(stop_reason=stop, content=[dict(type="thinking", thinking=""), dict(type="text", text=json.dumps(r))], usage=dict(input_tokens=1000, output_tokens=500))).encode())
-srv = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); ai.URL = f"http://127.0.0.1:{srv.server_port}"
-os.environ["no_proxy"] = "127.0.0.1"
-class J: 
+# 3. contrôle complet, sans rien de payant
+class J:
     stop = False
     class tick: emit = staticmethod(lambda *a: None)
-C = scan.Cache(); T = [tr("Gala", "Freed From Desire", 2011, "Pop"), tr("Mark Ronson", "Uptown Funk (Extended Mix)", 2014), tr("Inconnu Total", "Mystere")] + [tr("A%d" % i, "T%d" % i, 2000) for i in range(27)]
-ai._mem["k"] = "sk-ant-test"; rows, notes, cost = control.run(J(), C, T, False, "claude-haiku-5-5")
-G = {(p["tr"]["new_title"], p["field"]): p for p in rows}
-assert not notes and cost > 0 and G[("Freed From Desire", "year")]["on"] and G[("Freed From Desire", "style")]["new"] == "Italo & Eurodance"
-assert G[("Uptown Funk (Extended Mix)", "title")]["conf"] == "faible" and G[("Uptown Funk (Extended Mix)", "artist")]["on"]
-assert not G[("Mystere", "artist")]["on"] and ("Mystere", "year") not in G and ("Mystere", "style") not in G and len(rows) == 7, [(k, v["new"]) for k, v in G.items()]
-n = len(seen); control.run(J(), C, T, False, "claude-haiku-5-5"); assert len(seen) == n, "le cache doit éviter de repayer"
-h, b = seen[0]; assert b["output_config"]["format"]["type"] == "json_schema" and "/m/" not in json.dumps(b)
-ai._mem["k"] = "sk-ant-mauvaise"; _, notes, _ = control.run(J(), C, [tr("Z", "Z")], False, "claude-haiku-5-5"); assert "clé est refusée" in notes[0]
-ai._mem["k"] = "sk-ant-test"; assert ai.read_list("claude-haiku-5-5", "met abba stp")[1][0]["artist"] == "ABBA"
-control.export(W / "e.csv", T); s = (W / "e.csv").read_text("utf-8-sig").replace(";Gala;Freed From Desire;2011;Pop", ";Gala;Freed From Desire;1996;Disco & Funk"); (W / "f.csv").write_text(s, "utf-8")
-assert {(p["field"], p["new"]) for p in control.import_csv(W / "f.csv", T)} == {("year", 1996), ("style", "Disco & Funk")}; print("contrôle : ok")
+C = scan.Cache(); T = [tr("Gala", "Freed From Desire", 2011, "Pop"), tr("Zz", "Inconnu", 2000)]; calls = []
+online.lookup = lambda a, t: calls.append(t) or (net if a == "Gala" else dict(rows=[], year=None, year_sure=False, genre=None, full=True))
+rows, notes = control.run(J(), C, T); assert not notes and {(p["field"], p["new"], p["on"]) for p in rows} == {("year", 1996, True), ("style", "EDM & Dance", False)}, rows
+control.run(J(), C, T); assert len(calls) == 2, "déjà vérifié : pas de nouvelle demande"
+assert control.export(W / "e.csv", T, C) == 2; s = (W / "e.csv").read_text("utf-8-sig"); assert "Gala - Freed from Desire (1996, Dance)" in s
+(W / "f.csv").write_text(s.replace(";Gala;Freed From Desire;2011;Pop", ";Gala;Freed From Desire;1996;Disco & Funk"), "utf-8")
+assert {(p["field"], p["new"], p["on"]) for p in control.import_csv(W / "f.csv", T)} == {("year", 1996, True), ("style", "Disco & Funk", True)}
+src = "".join(p.read_text("utf-8") for p in Path(control.__file__).parent.glob("*.py")); assert "anthropic" not in src and "keyring" not in src; print("contrôle : ok")
 # 4. listes
 L = lists.parse_text("""Mariage :
 1. Gala - Freed From Desire
@@ -112,4 +92,4 @@ mp3(D / "ABBA - Dancing Queen (Extended Mix By Fuvi Clan).mp3", f=700); h.look()
 print([p.name for p in (R / "Nouveautés MixRanger").iterdir()]); assert len(list(D.iterdir())) == 4; h.close()
 w.go(2); p = control.proposals(w.T[0], net, dict(artist="Gala", title="Freed From Desire", year=1996, style="Italo & Eurodance", conf="sure", why="")); w.c_set(p); w.c_check(True); w.c_accept(); wait()
 g = w.T[0]; assert g["year"] == 1996 and classify.style(g) == "Italo & Eurodance"; time.sleep(3); w.start(); wait(); g = next(t for t in w.T if "Freed" in t["new_title"]); assert g["year"] == 1996 and g["new_artist"] == "Gala" and len(w.T) == 5
-w.close(); print("VERSION 1.1 OK"); shutil.rmtree(W, ignore_errors=True)
+w.close(); print("NOUVEAUTES OK"); shutil.rmtree(W, ignore_errors=True)

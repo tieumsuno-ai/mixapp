@@ -39,7 +39,7 @@ class Cache:
     def __init__(self):
         self.c = sqlite3.connect(data_dir() / "analyses.db", check_same_thread=False)
         self.lock = threading.Lock()
-        for t in ("a", "fix", "net", "ia"):               # analyses, corrections, réponses en ligne, avis de l'IA
+        for t in ("a", "fix", "net"):                     # analyses, corrections, réponses en ligne
             self.c.execute(f"CREATE TABLE IF NOT EXISTS {t} (k TEXT PRIMARY KEY, v BLOB)")
 
     def key(self, tr):

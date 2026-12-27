@@ -2,4 +2,4 @@
 try:
     from ._build import VERSION
 except ImportError:
-    VERSION = "1.1"
+    VERSION = "1.2"

@@ -1,7 +1,6 @@
-"""Pages « Contrôle IA » et « Listes clients »."""
+"""Pages « Contrôle » et « Listes clients »."""
 from __future__ import annotations
 import os
-import subprocess
 import tempfile
 import threading
 import time
@@ -9,11 +8,11 @@ import urllib.parse
 from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, QUrl
-from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog, QFileDialog, QInputDialog, QLabel, QLineEdit,
+from PySide6.QtGui import QDesktopServices, QGuiApplication
+from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QDialog, QFileDialog, QLineEdit,
                                QPlainTextEdit, QProgressBar, QVBoxLayout)
 
-from . import ai, audio, classify, control, lists, names, online, plan, scan
+from . import audio, classify, control, lists, names, online, plan, scan
 
 FIELD = dict(control.FIELDS)
 FUVI = "https://music.fuvi-clan.com"
@@ -24,12 +23,6 @@ class ControlPage:
         from .gui import Table, btn, lab, row
         w, v, _ = self.page("Contrôle", "Années, styles et noms vérifiés un par un. Rien ne change sans ton accord. "
                             "Seuls les noms et les étiquettes sont envoyés, jamais le son.")
-        self.c_net = QCheckBox("Comparer aux catalogues en ligne (gratuit)")
-        self.c_net.setChecked(True)
-        self.c_ai = QCheckBox("Faire contrôler par l'IA Claude")
-        self.c_model = QComboBox()
-        for n, m in ai.MODELS.items():
-            self.c_model.addItem(n, m)
         self.c_scope = QComboBox()
         self.c_scope.addItems(["Toute la bibliothèque", "Seulement les morceaux douteux"])
         self.c_est = lab("", "dim")
@@ -38,14 +31,12 @@ class ControlPage:
         self.c_bar, self.c_status = QProgressBar(textVisible=False), lab("", "dim")
         for x in (self.c_stop, self.c_bar):
             x.hide()
-        self.c_ai.toggled.connect(self.c_ai_on)
-        for x in (self.c_model, self.c_scope):
-            x.activated.connect(lambda *_: self.c_estimate())
-        self.c_net.toggled.connect(lambda *_: self.c_estimate())
-        v.addWidget(self.card(row(self.c_net, None, self.c_scope), row(self.c_ai, self.c_model, btn("Clé…", self.c_key), None), self.c_est,
-                              row(self.c_go, self.c_stop, None, btn("Sans clé : fichier pour Claude", self.c_export,
-                                  tip="Enregistre un fichier CSV à joindre à une conversation Claude"), btn("Reprendre le fichier corrigé", self.c_import)),
-                              self.c_bar, self.c_status))
+        self.c_scope.activated.connect(lambda *_: self.c_estimate())
+        v.addWidget(self.card(
+            row(lab("1. Catalogues en ligne", "h2", False), None, self.c_scope, self.c_go, self.c_stop), self.c_est, self.c_bar, self.c_status,
+            row(lab("2. Relecture par Claude", "h2", False), None, btn("Préparer le fichier", self.c_export),
+                btn("Reprendre le fichier corrigé", self.c_import)),
+            lab("Facultatif, compris dans ton abonnement. Tu joins le fichier à une conversation Claude, qui te le rend corrigé.", "dim")))
         self.c_rows = []
         self.ct = Table([("", lambda p: "", "on"), ("Morceau", lambda p: f"{p['tr']['new_artist'] or '?'} - {p['tr']['new_title']}", None),
                          ("Champ", lambda p: FIELD[p["field"]], None), ("Actuel", lambda p: str(p["old"] or "(vide)"), None),
@@ -65,39 +56,6 @@ class ControlPage:
         return w
 
     # ---- réglages
-    def c_key(self):
-        from .gui import btn, lab, row
-        q = QDialog(self)
-        q.setWindowTitle("Clé de l'IA")
-        q.resize(560, 230)
-        v = QVBoxLayout(q)
-        v.setContentsMargins(24, 20, 24, 20)
-        v.setSpacing(12)
-        v.addWidget(lab("Brancher l'IA Claude", "h2"))
-        v.addWidget(lab("Il faut une clé d'accès du site Claude Console (platform.claude.com). C'est un compte prépayé, facturé à l'usage et "
-                        "séparé de l'abonnement Claude. La clé reste dans le trousseau de ton Mac.", "dim"))
-        e = QLineEdit(ai.load_key(), placeholderText="Colle ta clé ici", echoMode=QLineEdit.Password)
-        v.addWidget(e)
-
-        def ok():
-            k = e.text().strip()
-            if k and not k.startswith("sk-ant-"):
-                return self.say("Cette clé ne ressemble pas à une clé Claude", "Elle commence normalement par « sk-ant- ».")
-            if not ai.save_key(k) and k:
-                self.say("Clé gardée pour cette fois", "Le trousseau du Mac n'a pas accepté la clé. Il faudra la recoller au prochain lancement.")
-            q.accept()
-        v.addLayout(row(btn("Obtenir une clé", lambda: QDesktopServices.openUrl(QUrl("https://platform.claude.com/settings/keys"))), None,
-                        btn("Annuler", q.reject), btn("Enregistrer", ok, "primary")))
-        q.exec()
-        self.c_ai.setChecked(bool(ai.load_key()))
-        self.c_estimate()
-
-    def c_ai_on(self, on):
-        if on and not ai.load_key():
-            self.c_ai.setChecked(False)
-            return self.c_key()
-        self.c_estimate()
-
     def c_tracks(self):
         K = [t for t in self.kept() if not t["error"]]
         if self.c_scope.currentIndex() == 1:
@@ -108,19 +66,12 @@ class ControlPage:
         if not self.T:
             return
         n = len(self.c_tracks())
-        s = []
-        if self.c_net.isChecked():
-            m = n * 2.5 / 60
-            s.append(f"catalogues : environ {max(1, round(m))} min" if m < 90 else f"catalogues : environ {m / 60:.1f} h".replace(".", ","))
-        if self.c_ai.isChecked():
-            c = ai.estimate(self.c_model.currentData(), n)
-            s.append("IA : moins de 0,10 $" if c < .1 else f"IA : environ {c:.2f} $".replace(".", ","))
-        self.c_est.setText(f"{n} morceaux. " + (s[0][0].upper() + ", ".join(s)[1:] + ". Déjà vérifiés : ni temps ni frais en plus." if s else "Coche au moins un contrôle."))
-        self.c_go.setEnabled(bool(s) and not self.job)
+        m = n * 2.5 / 60
+        d = f"{max(1, round(m))} min" if m < 90 else f"{m / 60:.1f} h".replace(".", ",")
+        self.c_est.setText(f"{n} morceaux, environ {d}. MusicBrainz, Deezer et iTunes, gratuits. Ce qui est déjà vérifié ne l'est pas deux fois.")
+        self.c_go.setEnabled(n > 0 and not self.job)
 
     def fill_control(self):
-        if ai._mem["k"]:
-            self.c_ai.setChecked(True)
         self.c_estimate()
         self.c_count()
 
@@ -128,16 +79,14 @@ class ControlPage:
     def c_start(self):
         if self.job or not self.T:
             return
-        T, net, model = self.c_tracks(), self.c_net.isChecked(), self.c_model.currentData() if self.c_ai.isChecked() else None
-        self.run(lambda j: control.run(j, self.cache, T, net, model), self.c_done)
+        T = self.c_tracks()
+        self.run(lambda j: control.run(j, self.cache, T), self.c_done)
 
     def c_done(self, r):
-        rows, notes, cost = r
+        rows, notes = r
         self.c_set(rows)
         n = sum(p["on"] for p in rows)
         txt = f"{len(rows)} corrections proposées, dont {n} sûres, déjà cochées." if rows else "Aucune erreur trouvée."
-        if cost:
-            txt += f"<br>Coût de l'IA : {cost:.2f} $.".replace(".", ",", 1) if cost >= .01 else "<br>Coût de l'IA : moins de 0,01 $."
         self.say("Contrôle terminé" if not notes else "Contrôle incomplet", txt + "".join(f"<br><br>{x}" for x in notes))
 
     def c_set(self, rows):
@@ -185,17 +134,17 @@ class ControlPage:
             self.update_counts()
         self.c_foot.setText(f"{len(ok)} corrections retenues. Elles seront écrites dans les fichiers à l'étape « Appliquer ».")
 
-    # ---- sans clé
+    # ---- relecture par Claude
     def c_export(self):
         p, _ = QFileDialog.getSaveFileName(self, "Fichier pour Claude", str(Path.home() / "Desktop" / "MixRanger a controler.csv"), "CSV (*.csv)")
         if not p:
             return
         try:
-            control.export(p, self.c_tracks())
+            n = control.export(p, self.c_tracks(), self.cache)
         except OSError as e:
             return self.say("Enregistrement impossible", str(e))
         QGuiApplication.clipboard().setText(control.PROMPT)
-        self.say("Fichier prêt", "Ouvre Claude, joins ce fichier et colle le message : je viens de le copier pour toi. "
+        self.say("Fichier prêt", f"{n} morceaux. Ouvre Claude, joins ce fichier et colle le message : je viens de le copier pour toi. "
                  "Enregistre le CSV corrigé, puis clique sur « Reprendre le fichier corrigé ».")
 
     def c_import(self):
@@ -274,16 +223,11 @@ class ListPage:
         v.setSpacing(10)
         name = QLineEdit(placeholderText="Nom : Mariage Julie et Karim, 14 juin")
         txt = QPlainTextEdit(placeholderText="Un titre par ligne, par exemple :\nGala - Freed From Desire\n\nou un lien de playlist Deezer publique")
-        use = QCheckBox("Faire lire la liste par l'IA (message en vrac, fautes de frappe)")
-        use.setChecked(bool(ai.load_key()))
-        use.setEnabled(bool(ai.load_key()))
-        img = {}
         info = lab("", "dim")
         v.addWidget(lab("La playlist du client", "h2"))
         v.addWidget(name)
         v.addWidget(txt, 1)
-        v.addWidget(use)
-        v.addWidget(lab("Spotify et Apple Music : exporte la liste en CSV ou en texte, ou fais une capture d'écran si l'IA est branchée.", "dim"))
+        v.addWidget(lab("Spotify et Apple Music : exporte la liste en CSV ou en texte. Pour une capture d'écran ou un message en vrac, « Demander à Claude » copie la consigne à coller dans une conversation.", "dim"))
         v.addWidget(info)
 
         def file():
@@ -295,37 +239,26 @@ class ListPage:
                     return self.say("Fichier non lu", str(e))
                 txt.setPlainText("\n".join(f"{x['artist']}\t{x['title']}" if x["artist"] else x["title"] for x in xs))
                 name.setText(name.text() or n)
-                use.setChecked(False)
                 info.setText(f"{len(xs)} titres lus.")
 
-        def shot():
-            if not ai.load_key():
-                return self.say("Il faut brancher l'IA", "Ajoute ta clé dans l'onglet Contrôle pour lire une capture d'écran.")
-            p, _ = QFileDialog.getOpenFileName(q, "Capture d'écran", str(Path.home() / "Desktop"), "Images (*.png *.jpg *.jpeg *.webp)")
-            if p:
-                if os.path.getsize(p) > 4_500_000:
-                    return self.say("Image trop lourde", "Recadre la capture sur la liste (moins de 4,5 Mo).")
-                img["p"] = p
-                info.setText(f"Capture : {Path(p).name}")
+        def ask():
+            QGuiApplication.clipboard().setText(lists.PROMPT)
+            info.setText("Consigne copiée. Colle-la dans Claude avec la capture ou le message, puis colle sa réponse ici.")
 
         def ok():
             s = txt.toPlainText().strip()
-            if not s and not img:
+            if not s:
                 return self.say("La liste est vide", "Colle des titres, ouvre un fichier ou donne un lien Deezer.")
-            model, smart = self.c_model.currentData(), use.isChecked()
 
             def work(j):
                 j.tick.emit(0, 0, "Lecture de la liste…")
-                if img:
-                    k = "image/" + {"jpg": "jpeg"}.get(Path(img["p"]).suffix[1:].lower(), Path(img["p"]).suffix[1:].lower())
-                    return ai.read_list(model, s, Path(img["p"]).read_bytes(), k)
                 if s.startswith("http"):
                     host = urllib.parse.urlsplit(s.split()[0]).hostname or ""
                     if host == "deezer.com" or host.endswith((".deezer.com", "deezer.page.link")):
                         return online.deezer_playlist(s.split()[0])
                     raise ValueError("Seuls les liens Deezer se lisent directement. Pour Spotify, Apple Music ou YouTube, exporte la liste en CSV ou "
-                                     "en texte, ou utilise une capture d'écran avec l'IA.")
-                return ai.read_list(model, s) if smart else ("", lists.parse_text(s))
+                                     "en texte, ou passe par « Demander à Claude ».")
+                return "", lists.parse_text(s)
 
             def done(r):
                 n, xs = r
@@ -346,7 +279,7 @@ class ListPage:
                 self.fill_lists()
             q.accept()
             self.run(work, done)
-        v.addLayout(row(btn("Ouvrir un fichier…", file), btn("Capture d'écran…", shot), None, btn("Annuler", q.reject), btn("Comparer", ok, "primary")))
+        v.addLayout(row(btn("Ouvrir un fichier…", file), btn("Demander à Claude", ask), None, btn("Annuler", q.reject), btn("Comparer", ok, "primary")))
         q.exec()
 
     def l_del(self):

@@ -17,6 +17,10 @@ HAVE, MAYBE, MISS = "Je l'ai", "À vérifier", "À trouver"
 OTHER = re.compile(r"\b(remix|rmx|live|acoustic|acoustique|instrumental|karaoke|a ?cap+ella|cover|reprise|bootleg|mashup|rework|unplugged|piano version|sped up|slowed)\b")
 
 
+PROMPT = ("Voici la liste de morceaux d'un client pour sa soirée (message en vrac ou capture d'écran). Recopie chaque titre demandé, un par ligne, "
+          "sous la forme « Artiste - Titre », bien orthographié, dans l'ordre. N'ajoute aucun morceau, ni numéro, ni commentaire.")
+
+
 def _text(raw: bytes) -> str:
     for e in ("utf-8-sig", "utf-16") if raw[:2] not in (b"\xff\xfe", b"\xfe\xff") else ("utf-16",):
         try:
