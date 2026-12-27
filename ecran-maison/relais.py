@@ -1495,11 +1495,12 @@ def port_ouvert_n(ip, port):
 # ---------- 3 bis. Apple TV : position exacte de la lecture (pyatv) ----------
 # En AirPlay, Sonos connaît la durée mais pas la position. L'Apple TV, elle, sait où on en est :
 # une fois jumelée (code affiché sur la télé, à taper sur http://<NAS>:8099/appletv), le relais lui demande
-# la position toutes les 2 s et la donne à l'écran. Les identifiants du jumelage restent dans le conteneur
-# (jamais dans /web) ; à refaire seulement si le conteneur est recréé.
+# la position toutes les 2 s et la donne à l'écran. Les identifiants du jumelage sont gardés dans /config
+# (jamais dans /web) : ils survivent à une recréation du conteneur.
 APPLETV = os.environ.get("APPLETV", "1") != "0"
 APPLETV_HOTE = os.environ.get("APPLETV_HOTE", "")
-FICHIER_ATV = os.path.join(os.path.expanduser("~"), ".ecran-maison", "appletv.json")
+FICHIER_ATV_ANCIEN = os.path.join(os.path.expanduser("~"), ".ecran-maison", "appletv.json")   # perdu si le conteneur est recréé
+FICHIER_ATV = os.path.join(os.path.dirname(CONF), "appletv.json") if os.path.isdir(os.path.dirname(CONF)) else FICHIER_ATV_ANCIEN
 atv = {"pyatv": False, "connecte": False, "nom": "", "lecture": None, "maj": 0, "erreur": "", "trouves": [], "appairage": None}
 atv_boucle = None
 
@@ -1534,11 +1535,19 @@ def preparer_pyatv():
 
 
 def atv_identifiants():
-    try:
-        with open(FICHIER_ATV) as f:
-            return json.load(f)
-    except Exception:
-        return None
+    for chemin in (FICHIER_ATV, FICHIER_ATV_ANCIEN):
+        try:
+            with open(chemin) as f:
+                d = json.load(f)
+        except Exception:
+            continue
+        if chemin != FICHIER_ATV:          # ancien emplacement : on le met à l'abri
+            try:
+                atv_sauver(d)
+            except OSError as e:
+                log("Apple TV : jumelage non déplacé", repr(e))
+        return d
+    return None
 
 
 def atv_sauver(d):
