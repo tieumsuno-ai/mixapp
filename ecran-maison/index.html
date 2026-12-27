@@ -339,56 +339,13 @@
   @keyframes dp-pulse { 50% { transform: scale(1.04); } }
   /* « En écoute » : ce qui passe sur Sonos (film en AirPlay, musique, radio) */
   .dp-ecoute { padding: 0; animation: none; }
-  .dp-ecoute .ec-fond { position: absolute; top: -10%; left: -10%; width: 120%; height: 120%; opacity: 0.55; }
-  .dp-ecoute .ec-voile { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, rgba(8,10,25,0.5), rgba(8,10,25,0.8)); }
   /* l'écran est rempli : grande vignette à gauche, infos sur toute la hauteur à droite */
-  .dp-ecoute .ec-corps { position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 4vh 3.5vw; box-sizing: border-box; animation: dp-entre 1s ease-out;
-    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: stretch; -webkit-align-items: stretch; align-items: stretch; }
-  .dp-ecoute .ec-image { -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-align-self: center; align-self: center; margin-right: 3.5vw; border-radius: 2vh; overflow: hidden;
-    box-shadow: 0 3vh 8vh rgba(0,0,0,0.55); background: rgba(255,255,255,0.1); }
-  .dp-ecoute .ec-image img { display: block; max-height: 92vh; max-width: 52vw; }
-  .dp-ecoute.musique .ec-image img, .dp-ecoute.radio .ec-image img { width: 88vh; height: 88vh; max-width: 52vw; max-height: 52vw; object-fit: cover; }
-  .dp-ecoute .ec-image .ec-note { width: 88vh; height: 88vh; max-width: 52vw; max-height: 52vw; display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
-    -webkit-box-pack: center; -webkit-justify-content: center; justify-content: center; }
-  .dp-ecoute .ec-image .ec-note svg { width: 40%; height: 40%; opacity: 0.6; }
-  .dp-ecoute .ec-image .ec-maison { -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; text-align: center; padding: 0 3vh; box-sizing: border-box; }
-  .dp-ecoute .ec-maison .ec-ic { width: 22vh; height: 22vh; opacity: 0.9; }
-  .dp-ecoute .ec-maison .ec-ic svg { width: 100%; height: 100%; opacity: 1; fill: #fff; }
-  .dp-ecoute .ec-maison .ec-service { font-size: 9vh; font-weight: 800; letter-spacing: -0.01em; margin-top: 3vh; line-height: 1.05; }
-  .dp-ecoute .ec-maison .ec-ou { font-size: 3.2vh; opacity: 0.75; margin-top: 1.4vh; letter-spacing: 0.12em; text-transform: uppercase; }
-  .dp-ecoute .ec-infos { -webkit-box-flex: 1; -webkit-flex: 1; flex: 1; min-width: 0; display: -webkit-box; display: -webkit-flex; display: flex;
-    -webkit-box-orient: vertical; -webkit-flex-direction: column; flex-direction: column; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; }
-  .dp-ecoute .ec-heure { font-size: 12vh; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; text-align: right; }
-  .dp-ecoute .ec-heure span { opacity: 0.55; animation: clignote 2s infinite; }
-  .dp-ecoute .ec-quoi { font-size: 4vh; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; line-height: 1.2; }
-  .dp-ecoute .ec-quoi i { display: inline-block; width: 1.5vh; height: 1.5vh; border-radius: 50%; background: #ff4b3e; margin-right: 1vw; vertical-align: 0.2vh; animation: lu-brille 1.2s ease-in-out infinite alternate; }
-  .dp-ecoute .ec-titre { font-size: 10.5vh; font-weight: 700; line-height: 1.04; margin-top: 1.6vh; letter-spacing: -0.015em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
-  .dp-ecoute.temps .ec-titre { -webkit-line-clamp: 2; font-size: 9vh; }   /* avec la barre de temps, le titre tient sur 2 lignes pour laisser la place aux boutons */
-  .dp-ecoute .ec-artiste { font-size: 6vh; font-weight: 400; opacity: 0.85; margin-top: 2vh; line-height: 1.15; }
-  .dp-ecoute .ec-barre { height: 1.3vh; border-radius: 1vh; background: rgba(255,255,255,0.22); overflow: hidden; }
-  .dp-ecoute .ec-barre div { height: 100%; width: 100%; background: #fff; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-transform: scaleX(0); transform: scaleX(0);
-    -webkit-transition: -webkit-transform 1s linear; transition: transform 1s linear; }
   /* économie de batterie : animations figées quand on ne les voit pas (pages cachées derrière le diaporama) et la nuit */
   body.diaporama #pages *, body.calme #pages * { -webkit-animation-play-state: paused !important; animation-play-state: paused !important; }
-  .dp-ecoute .ec-temps { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
-    font-size: 4.8vh; opacity: 0.85; margin-top: 1.4vh; font-variant-numeric: tabular-nums; }
-  .dp-ecoute .ec-fin { margin-top: 2.6vh; font-size: 4.8vh; font-weight: 300; }
-  .dp-ecoute .ec-fin b { font-size: 7vh; font-weight: 700; margin: 0 1.2vw 0 0.6vw; font-variant-numeric: tabular-nums; }
-  .dp-ecoute .ec-fin span { opacity: 0.7; font-size: 3.6vh; white-space: nowrap; }   /* « encore 56 min » ne se coupe jamais */
-  .dp-ecoute .ec-fin b { white-space: nowrap; }
-  .dp-ecoute .ec-bts { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-top: 3vh; }
-  .dp-ecoute .ec-bts button { -webkit-appearance: none; appearance: none; border: 0; padding: 0; outline: none; width: 11vh; height: 11vh; border-radius: 50%;
-    background: rgba(255,255,255,0.16); color: #fff; margin-right: 1.6vw; -webkit-tap-highlight-color: rgba(0,0,0,0); }
-  .dp-ecoute .ec-bts button svg { display: block; width: 46%; height: 46%; margin: 0 auto; fill: currentColor; }
-  .dp-ecoute .ec-bts button.lecture { width: 13vh; height: 13vh; background: #fff; color: #0b1026; margin-right: auto; }
-  .dp-ecoute .ec-bts button:active { -webkit-transform: scale(0.9); transform: scale(0.9); }
-  .dp-ecoute .ec-bts span { font-size: 5.5vh; font-weight: 600; min-width: 9vh; text-align: center; margin-right: 1.6vw; font-variant-numeric: tabular-nums; }
   .hp { display: inline-block; -webkit-flex-shrink: 0; flex-shrink: 0; opacity: 0.8; }
   .hp svg { display: block; width: 100%; height: 100%; fill: #fff; }
   .sonos .vol .hp { width: 3.6vh; height: 3.6vh; margin-right: 0.8vw; }
   .bts.vol .hp { width: 4.4vh; height: 4.4vh; margin-right: 1vw; vertical-align: middle; }
-  .dp-ecoute .ec-bts .hp { width: 7.5vh; height: 7.5vh; margin-right: 1.4vw; }
-  .dp-ecoute .ec-pause { display: inline-block; margin-left: 1.2vw; padding: 0.6vh 1.2vw; font-size: 3.6vh; border-radius: 100px; background: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
   /* météo en grand : mêmes éléments que l'accueil, à l'échelle de l'écran */
   .dp-meteo { padding: 6vh 7vw; text-align: center; }
   .dp-meteo .etiquette { font-size: 2.6vh; }
@@ -1226,7 +1183,6 @@
   body.flat #ciel, body.flat #etoiles, body.flat #voile, body.flat #ambiance { display: none !important; }
   body.flat #diaporama { background: #000 !important; }
   body.flat .dp-scene, body.flat .dp-savez, body.flat .dp-enigme, body.flat .dp-jour, body.flat .dp-ecoute { background: #000 !important; }
-  body.flat .dp-ecoute .ec-fond { display: none !important; }
   body.flat .carte, body.flat .cj-carte, body.flat .sv-carte, body.flat .a-jour, body.flat .c-jour, body.flat .pastille, body.flat .en-groupe, body.flat .en-bulle,
   body.flat .jour, body.flat .dp-horloge .f { background: #141414 !important; border: 0 !important; box-shadow: none !important;
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -1245,8 +1201,8 @@
   body.flat .avantmatch > span { background: #141414 !important; }
   body.flat .avantmatch.bientot > span { background: #141414 !important; box-shadow: inset 0 0 0 2px #c6ff3d; }
   body.flat .avantmatch #avantmatch-t, body.flat .carte.foot .compte { color: #c6ff3d; }
-  body.flat .sonos button, body.flat .ec-bts button { background: #222 !important; color: #fff; }
-  body.flat .sonos button.lecture, body.flat .ec-bts button.lecture { background: #c6ff3d !important; }
+  body.flat .sonos button { background: #222 !important; color: #fff; }
+  body.flat .sonos button.lecture { background: #c6ff3d !important; }
   body.flat .ec-barre { background: #222 !important; } body.flat .ec-barre div { background: #c6ff3d !important; }
   body.flat .en-voir { background: #c6ff3d !important; color: #000 !important; box-shadow: none !important; }
   body.flat .en-nombre { background: #141414 !important; color: #c6ff3d !important; }
@@ -1255,10 +1211,8 @@
   body.flat #points i { background: #333; } body.flat #points i.actif { background: #c6ff3d; }
   body.flat b, body.flat strong, body.flat h1, body.flat h2 { font-weight: 800; }
   body.flat .dp-jour h1, body.flat .dp-savez h1, body.flat .annexe h2 { color: #fff; }
-  body.flat .alerte, body.flat .dp-jour .journee, body.flat .cj-picto, body.flat .en-defi, body.flat .dp-ecoute .ec-maison { background: #141414 !important; box-shadow: none !important; }
+  body.flat .alerte, body.flat .dp-jour .journee, body.flat .cj-picto, body.flat .en-defi { background: #141414 !important; box-shadow: none !important; }
   body.flat .alerte, body.flat .dp-jour .journee { color: #c6ff3d !important; }
-  body.flat .dp-ecoute .ec-maison .ec-ic svg { fill: #c6ff3d !important; }
-  body.flat .dp-ecoute .ec-maison .ec-service { color: #fff; font-weight: 800; }
   /* plus grand, plus lisible (accueil) */
   body.flat .etiquette { font-size: 2.2vh !important; letter-spacing: 0.18em; }
   body.flat .collecte .cquand, body.flat .collecte .bac { font-size: 2.5vh !important; }
@@ -1485,14 +1439,6 @@
   .ac .avantmatch > svg { position: absolute; left: 0; top: 50%; margin-top: -3.4vh; width: 6.8vh; height: 6.8vh; }
   .ac .avantmatch .am-match { font-size: 3.6vh; font-weight: 800; }
   /* écran « En écoute » : boutons bien ronds, pistes précédente et suivante */
-  .dp-ecoute .ec-bts button { width: 9vh; height: 9vh; -webkit-flex-shrink: 0; flex-shrink: 0; }
-  .dp-ecoute .ec-bts button.lecture { width: 10.5vh; height: 10.5vh; }
-  .dp-ecoute .ec-bts .hp { display: none; }
-  .dp-ecoute .ec-bts span { min-width: 8vh; margin: 0; }
-  .dp-ecoute .ec-bts.pistes button { width: 7.6vh; height: 7.6vh; margin: 0; }
-  .dp-ecoute .ec-bts.pistes button.lecture { width: 9.4vh; height: 9.4vh; margin: 0 0.8vw; }
-  .dp-ecoute .ec-bts.pistes .suiv { margin-right: auto; }
-  .dp-ecoute .ec-bts.pistes span { min-width: 6.4vh; font-size: 4.4vh; }
   /* lecteur de musique */
   body.flat .ac #sonos { position: relative; -webkit-flex: none !important; flex: none !important; height: 26.4vh; margin: 0 0 3.6vh; padding: 0; box-sizing: border-box; border-radius: 26px; }
   .ac #sonos .pochette { position: absolute; left: 2.1vw; top: 2.4vh; width: 11vh; height: 11vh; margin: 0; box-shadow: none; }
@@ -1599,9 +1545,48 @@
   body.flat .dp-horloge .a.ajd { font-weight: 800; color: #c6ff3d !important; }
   body.flat .dp-horloge .f svg, body.flat .dp-horloge .a svg { width: 6.4vh; height: 6.4vh; vertical-align: -1.4vh; margin-right: 1.2vw; }
   body.flat .dp-horloge .f em { font-size: 1em; letter-spacing: 0; text-transform: none; opacity: 1; vertical-align: baseline; margin-right: 0.8vw; }
-  /* En écoute : fond noir, étiquette courte */
-  body.flat .dp-ecoute .ec-voile { background: none; }
-  body.flat .dp-ecoute .ec-quoi { font-size: 3.2vh; } body.flat .dp-ecoute .ec-quoi i { background: #c6ff3d; }
+  /* En écoute : l'image au maximum, le reste autour */
+  .e2 { padding: 0 !important; display: block; text-align: left; background: #000; }
+  .e2-img { position: absolute; left: 0; top: 0; overflow: hidden; background: #141414; }
+  .e2-img img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .e2-note { width: 100%; height: 100%; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+  .e2-note svg { width: 52%; height: 52%; fill: #c6ff3d; }
+  .e2-heure { position: absolute; right: 2.6vw; top: 3vh; font-size: 11.6vh; line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
+  .e2-txt { position: absolute; overflow: hidden; }
+  .e2-quoi { font-size: 3.3vh; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #a98bff; line-height: 1.25; }
+  .e2-titre { font-weight: 800; line-height: 1.06; letter-spacing: -0.02em; margin-top: 0.8vh; }
+  .e2-art { font-size: 6.6vh; font-weight: 300; line-height: 1.15; margin-top: 1.2vh; }
+  .e2-txt.petit .e2-art { font-size: 4.6vh; }
+  .e2-fin { font-size: 4.6vh; font-weight: 300; line-height: 1.2; margin-top: 1.4vh; } .e2-fin b { font-weight: 800; color: #c6ff3d; } .e2-fin span { display: inline-block; white-space: nowrap; margin-left: 0.8vw; }
+  .e2-barre { position: absolute; height: 1.6vh; background: #2a2a2a; overflow: hidden; }
+  .e2-barre div { height: 100%; width: 100%; background: #c6ff3d; -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-transform: scaleX(0); transform: scaleX(0); }
+  .e2-bas, .e2-bts { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .e2-bas { position: absolute; }
+  .e2-temps { -webkit-flex: 1; flex: 1; text-align: center; font-size: 4.6vh; font-weight: 300; white-space: nowrap; } .e2-temps span:first-child { font-weight: 800; margin-right: 1.6vw; }
+  .e2-bts { -webkit-flex-shrink: 0; flex-shrink: 0; }
+  .e2-bts button { -webkit-appearance: none; appearance: none; border: 0; padding: 0; outline: none; width: 10.4vh; height: 10.4vh; border-radius: 50%; background: #2a2a2a; color: #fff; -webkit-flex-shrink: 0; flex-shrink: 0; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  .e2-bts button svg { display: block; width: 46%; height: 46%; margin: 0 auto; fill: currentColor; } .e2-bts button:active { background: #a98bff; }
+  .e2-bts button.lecture { width: 12.4vh; height: 12.4vh; margin: 0 1vw; background: #c6ff3d; color: #000; } .e2-bts button.lecture:first-child { margin-left: 0; }
+  .e2-bts b { font-size: 5.6vh; font-weight: 800; width: 10vh; text-align: center; }
+  /* pochette carrée */
+  .e2.carre .e2-img { width: 82vh; height: 82vh; max-width: 63vw; }
+  .e2.carre .e2-heure { left: 64.5vw; right: auto; }
+  .e2.carre .e2-txt { left: 64.5vw; right: 2vw; top: 17vh; height: 64vh; }
+  .e2.carre .e2-barre { left: 0; right: 0; top: 82vh; }
+  .e2.carre .e2-bas { left: 2.6vw; right: 2.6vw; top: 84vh; height: 15vh; }
+  /* image de film, en largeur */
+  .e2.paysage .e2-img { width: 100vw; height: 73vh; }
+  .e2.paysage .e2-heure { right: 0; top: 0; background: #000; padding: 1.6vh 2.2vw 2vh 2.4vw; font-size: 9.6vh; }
+  .e2.paysage .e2-barre { left: 0; right: 0; top: 73vh; }
+  .e2.paysage .e2-txt { left: 2.6vw; right: 40vw; top: 76.4vh; height: 22vh; }
+  .e2.paysage .e2-art { font-size: 3.8vh; margin-top: 0.3vh; } .e2.paysage .e2-fin { font-size: 3.7vh; margin-top: 0.4vh; } .e2.paysage .e2-quoi { font-size: 2.8vh; } .e2.paysage .e2-titre { margin-top: 0.2vh; }
+  .e2.paysage .e2-bas { right: 2.6vw; top: 77vh; height: 21vh; } .e2.paysage .e2-temps { display: none; } .e2.paysage .e2-bts + .e2-temps + .e2-bts { margin-left: 1.2vw; }
+  /* affiche, en hauteur */
+  .e2.portrait .e2-img { height: 100vh; width: 68vh; max-width: 51vw; }
+  .e2.portrait .e2-txt { left: 54vw; right: 2.6vw; top: 18vh; height: 55vh; }
+  .e2.portrait .e2-barre { left: 54vw; right: 2.6vw; top: 75.5vh; }
+  .e2.portrait .e2-bas { left: 54vw; right: 2.6vw; top: 80vh; height: 16vh; } .e2.portrait .e2-temps { display: none; } .e2.portrait .e2-bts + .e2-temps + .e2-bts { margin-left: auto; }
+  .e2.portrait .e2-bts button { width: 8.8vh; height: 8.8vh; } .e2.portrait .e2-bts button.lecture { width: 10.6vh; height: 10.6vh; margin: 0 0.6vw; } .e2.portrait .e2-bts b { width: 7.4vh; font-size: 4.6vh; }
   /* Webcams */
   body.flat #page-webcams { background: #000; }
   body.flat .wc-nom { font-size: 7.4vh; font-weight: 800; } body.flat .wc-infos { font-size: 3.8vh; } body.flat .wc-infos svg { width: 5vh; height: 5vh; vertical-align: -1.3vh; } body.flat .wc-infos em { color: #c6ff3d; }
@@ -5219,6 +5204,7 @@ function sceneSavez(now) {
 var ecouteCle = "";
 function typeEcoute(g) {
   if (!g || !g.titre || g.source === "tv") return "";
+  if (g.artiste === "sur l'Apple TV" && !g.album) return "film";   // appli vidéo qui ne donne pas de titre
   if (!g.album && (g.duree >= 20 * 60 || (g.source === "airplay" && !g.artiste))) return "film";
   if (g.source === "radio" || (!g.duree && g.source !== "airplay")) return "radio";
   return "musique";
@@ -5259,7 +5245,7 @@ function ecCmd(a, ev) {
   majEcoute();
 }
 function dansBoutonsEcoute(n) {
-  for (; n; n = n.parentNode) if (typeof n.className === "string" && n.className.indexOf("ec-bts") >= 0) return true;
+  for (; n; n = n.parentNode) if (typeof n.className === "string" && n.className.indexOf("e2-bts") >= 0) return true;
   return false;
 }
 function dureeTexte(s) {
@@ -5284,16 +5270,9 @@ function imageEcoute(g) {
 var SVG_ECRAN_TV = '<svg viewBox="0 0 64 64"><rect x="6" y="12" width="52" height="34" rx="5" fill="none" stroke="#fff" stroke-width="4"/><path d="M27 22v14l12-7z" fill="#fff"/><path d="M22 54h20M32 46v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 var SVG_ONDES = '<svg viewBox="0 0 64 64"><circle cx="32" cy="36" r="6" fill="#fff"/><path d="M20 24a17 17 0 0 0 0 24M44 24a17 17 0 0 1 0 24M12 16a28 28 0 0 0 0 40M52 16a28 28 0 0 1 0 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 var SVG_LECTURE_ROND = '<svg viewBox="0 0 24 24" style="fill:#fff"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2.5 14.5v-9l7 4.5z"/></svg>';
-function vignetteMaison(g, ty) {
-  var nom = g.titre || "Lecture", musique = /spotify|deezer|musique|music|qobuz|tidal|soundcloud/i.test(nom + " " + (g.source || "")) || ty === "musique" && g.album;
-  var fond = ty === "radio" ? "linear-gradient(145deg,#0f9b8e,#1d4e89)" : musique ? "linear-gradient(145deg,#7f53ac,#2b5876)" : "linear-gradient(145deg,#41295a,#2f0743 55%,#1b1b3a)";
-  var ic = ty === "radio" ? SVG_ONDES : musique ? SVG_NOTE : SVG_ECRAN_TV;
-  // services de vidéo connus : fond uni de couleur + picto « lecture » générique (pas de logo de marque)
-  if (/netflix/i.test(nom)) { fond = "#b1060f"; ic = SVG_LECTURE_ROND; }
-  else if (/youtube/i.test(nom)) { fond = "#8f0c0c"; ic = SVG_LECTURE_ROND; }
-  else if (g.artiste === "sur l'Apple TV") { fond = "#1f3b73"; ic = SVG_LECTURE_ROND; }   // autre appli de l'Apple TV sans titre (iPlay TV…) : vignette vidéo générique
-  return '<div class="ec-note ec-maison" style="background:' + fond + '"><div class="ec-ic">' + ic + '</div><div class="ec-service">' + echap(nom) + "</div>" +
-    (g.artiste ? '<div class="ec-ou">' + echap(g.artiste) + "</div>" : "") + "</div>";
+function vignetteMaison(g, ty) {   // pas d'image : un grand picto vert (le nom est écrit à côté)
+  var nom = (g.titre || "") + " " + (g.source || ""), musique = /spotify|deezer|musique|music|qobuz|tidal|soundcloud/i.test(nom) || ty === "musique";
+  return '<div class="e2-note">' + (ty === "radio" ? SVG_ONDES : musique ? SVG_NOTE : g.artiste === "sur l'Apple TV" ? SVG_LECTURE_ROND : SVG_ECRAN_TV) + "</div>";
 }
 // « en cours depuis … » quand on ne connaît ni durée ni position : compté depuis que l'écran voit cette lecture
 var ecDepuis = { cle: "", t0: 0 };
@@ -5327,38 +5306,51 @@ function imagePerso(g) {
   return "";
 }
 function imageScene(g) { return imagePerso(g) || imageEcoute(g); }   // l'image choisie dans config.js passe en premier
+/* L'image prend tout l'écran possible, sans être déformée ; la mise en page suit sa forme :
+   carre (pochette), paysage (image de film ou d'appli), portrait (affiche). */
+var ecForme = { src: "", f: "" };
 function sceneEcoute() {
-  var g = sonosGroupe, ty = typeEcoute(g), src = imageScene(g);
+  var g = sonosGroupe, ty = typeEcoute(g), src = imageScene(g), mus = ty === "musique";
   ecouteCle = g.titre + "|" + src;
-  var img = src ? '<img src="' + echap(src).replace(/"/g, "&quot;") + '" alt="">' : vignetteMaison(g, ty);
-  var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste + (g.album && g.artiste ? " — " + g.album : g.album || ""));
-  return '<div class="dp-scene dp-ecoute ' + ty + (g.duree ? " temps" : "") + '">' + (src ? '<canvas class="ec-fond" id="ec-fond" width="12" height="12"></canvas>' : "") +
-    '<div class="ec-voile"></div><div class="ec-corps"><div class="ec-image">' + img + '</div><div class="ec-infos">' +
-    '<div class="ec-heure" id="ec-heure"></div>' +
-    '<div><div class="ec-quoi"><i></i>En écoute · ' + echap(g.nom) + '<span id="ec-pause"></span></div>' +
-    '<div class="ec-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="ec-artiste">' + sous + "</div>" : "") + "</div>" +
-    "<div>" + (g.duree ? '<div class="ec-barre"><div id="ec-barre"></div></div><div class="ec-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : "") +
-    (ty === "film" && g.duree ? '<div class="ec-fin" id="ec-fin"></div>' : "") + (!g.duree ? '<div class="ec-fin" id="ec-depuis"></div>' : "") +
-    '<div class="ec-bts' + (ty === "musique" ? " pistes" : "") + '">' + (ty === "musique" ? '<button onclick="ecCmd(\'prev\', event)"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z"/></svg></button>' : "") +
-    '<button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' +
-    (ty === "musique" ? '<button class="suiv" onclick="ecCmd(\'next\', event)"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z"/></svg></button>' : "") +
-    '<i class="hp"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></i><button onclick="ecCmd(\'voldown\', event)"><svg viewBox="0 0 24 24"><path d="M5 10.8h14v2.4H5z"/></svg></button><span id="ec-vol"></span>' +
-    '<button onclick="ecCmd(\'volup\', event)"><svg viewBox="0 0 24 24"><path d="M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z"/></svg></button></div>' +
-    "</div></div></div></div>";
+  var f = src && ecForme.src === src ? ecForme.f : ty === "film" && src ? "paysage" : "carre";
+  var sous = ty === "film" ? echap(g.artiste) : echap(g.artiste || g.album || "");
+  function b(cmd, path, cl) { return '<button class="' + (cl || "") + '" onclick="ecCmd(\'' + cmd + '\', event)"><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></button>'; }
+  return '<div class="dp-scene dp-ecoute e2 ' + f + (g.duree ? " temps" : "") + '" id="e2">' +
+    '<div class="e2-img">' + (src ? '<img id="e2-img" src="' + echap(src).replace(/"/g, "&quot;") + '" alt="" onload="ecImage(this)" onerror="ecSansImage()">' : vignetteMaison(g, ty)) + "</div>" +
+    '<div class="e2-heure" id="ec-heure"></div>' +
+    '<div class="e2-txt"><div class="e2-quoi"><span id="ec-pause"></span> · ' + echap(g.nom) + '</div><div class="e2-titre">' + echap(g.titre) + "</div>" + (sous ? '<div class="e2-art">' + sous + "</div>" : "") +
+    (ty === "film" && g.duree ? '<div class="e2-fin" id="ec-fin"></div>' : "") + (!g.duree ? '<div class="e2-fin" id="ec-depuis"></div>' : "") + "</div>" +
+    (g.duree ? '<div class="e2-barre"><div id="ec-barre"></div></div>' : "") +
+    '<div class="e2-bas"><div class="e2-bts">' + (mus ? b("prev", "M6 5h2.5v14H6zM20 5v14L9.5 12z") : "") + '<button class="lecture" id="ec-lecture" onclick="ecCmd(\'basculer\', event)"></button>' + (mus ? b("next", "M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z") : "") + "</div>" +
+    (g.duree ? '<div class="e2-temps"><span id="ec-pos"></span><span id="ec-duree"></span></div>' : '<div class="e2-temps"></div>') +
+    '<div class="e2-bts">' + b("voldown", "M5 10.8h14v2.4H5z") + '<b id="ec-vol"></b>' + b("volup", "M10.8 5h2.4v5.8H19v2.4h-5.8V19h-2.4v-5.8H5v-2.4h5.8z") + "</div></div></div>";
+}
+function ecImage(im) {   // l'image est là : on choisit la mise en page d'après sa forme
+  var r = im.naturalWidth / (im.naturalHeight || 1), f = r > 1.25 ? "paysage" : r < 0.85 ? "portrait" : "carre", z = el("e2");
+  if (!im.naturalWidth) return;
+  ecForme = { src: ecouteCle.substr(ecouteCle.indexOf("|", (sonosGroupe && sonosGroupe.titre || "").length) + 1), f: f };
+  if (z) { z.className = z.className.replace(/ (carre|paysage|portrait)\b/, " " + f); ecCadrer(); }
+}
+function ecSansImage() {
+  var z = el("e2"), i = z && z.querySelector(".e2-img");
+  if (!i || !sonosGroupe) return;
+  i.innerHTML = vignetteMaison(sonosGroupe, typeEcoute(sonosGroupe));
+  z.className = z.className.replace(/ (carre|paysage|portrait)\b/, " carre"); ecCadrer();
+}
+function ecCadrer() {   // le titre le plus gros possible dans la place qui reste
+  var z = el("e2"), t = z && z.querySelector(".e2-titre"), x = z && z.querySelector(".e2-txt"), v, H = window.innerHeight / 100;
+  if (!t || !x.clientHeight) return;
+  var pay = z.className.indexOf("paysage") >= 0, max = pay ? 8.6 : 13;
+  x.className = "e2-txt"; t.style.fontSize = "7vh";
+  if (x.scrollHeight > x.clientHeight + 1) x.className = "e2-txt petit";   // texte long : artiste un peu plus petit
+  for (v = max; v >= 4; v -= 0.3) { t.style.fontSize = v.toFixed(1) + "vh"; if (x.scrollHeight <= x.clientHeight + 1 && t.scrollWidth <= t.clientWidth && (!pay || v < 5.6 || t.offsetHeight < v * H * 1.6)) return; }
 }
 // fond : la pochette réduite à 12×12 px puis étirée en plein écran, ce qui donne un flou de couleurs sans effort pour l'iPad
-function fondEcoute() {
-  var c = el("ec-fond"), g = sonosGroupe;
-  if (!c || !g || !imageScene(g)) return;
-  var i = new Image();
-  i.onload = function () { try { c.getContext("2d").drawImage(i, 0, 0, 12, 12); } catch (e) {} };
-  i.src = imageScene(g);
-}
 function majEcoute() {
   var g = sonosGroupe;
   if (!g || !el("ec-pause")) return;
-  if (g.titre + "|" + imageScene(g) !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); fondEcoute(); }
-  el("ec-pause").innerHTML = enLecture(g) ? "" : '<span class="ec-pause">en pause</span>';
+  if (g.titre + "|" + imageScene(g) !== ecouteCle) { el("diaporama").innerHTML = sceneEcoute(); ecCadrer(); }
+  el("ec-pause").innerHTML = enLecture(g) ? "En écoute" : "En pause";
   var n = new Date(), hh = deux(n.getHours()) + "<span>:</span>" + deux(n.getMinutes());
   if (el("ec-heure").innerHTML !== hh) el("ec-heure").innerHTML = hh;
   var lb = el("ec-lecture"), ic = enLecture(g) ? SVG_PAUSE : SVG_LECTURE, vo = g.volume === null || g.volume === undefined ? "–" : String(g.volume);
@@ -5380,8 +5372,8 @@ function montrerScene(nom) {
   var z = el("diaporama"), now = new Date();
   if (nom === "horloge" || nom === "meteo" || nom === "jour" || nom === "savez" || nom === "ecoute" || nom === "enigme" || nom === "star" || nom === "anglais" || nom === "monde" || nom === "rire" || nom === "weekend") {
     try { z.innerHTML = nom === "horloge" ? sceneHorloge(now) : nom === "meteo" ? sceneMeteo() : nom === "ecoute" ? sceneEcoute() : nom === "savez" ? sceneSavez(now) : nom === "enigme" ? sceneEnigme(now) : nom === "star" ? sceneStar(now) : nom === "rire" ? sceneRire(now) : nom === "weekend" ? sceneWeekend(now) : nom === "anglais" ? sceneAnglais(now) : nom === "monde" ? sceneMonde(now) : sceneJour(now); } catch (e) { z.innerHTML = ""; } try { remplir(z); } catch (e2) {}
-    if (nom === "ecoute") { fondEcoute(); majEcoute(); }
     z.className = "on";
+    if (nom === "ecoute") { majEcoute(); ecCadrer(); }
     if (nom === "weekend") weAjuste(z);
     if (nom === "rire") {   // la chute arrive toute seule au bout de 10 s
       rireAjuste(z); clearTimeout(rireMinuteur);
