@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -19,6 +20,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QApplication, QCheckBox, QComb
                                QStackedWidget, QTableView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from . import VERSION, audio, classify, dupes, ideas, names, plan, scan
+from .pages import ControlPage, ListPage
 
 CSS = """
 * { font-family: Inter; font-size: 14px; color: #f5f5fa; }
@@ -48,8 +50,8 @@ QLineEdit, QComboBox { background: #171722; border: 1px solid #3a3a48; border-ra
 QLineEdit:focus, QComboBox:focus { border-color: #00e4fe; }
 QComboBox::drop-down { border: none; width: 28px; }
 QComboBox::down-arrow { image: url("@/bas.png"); width: 12px; height: 12px; }
-QCheckBox::indicator, QTreeWidget::indicator { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #8a8a9c; background: #0f0f16; }
-QCheckBox::indicator:checked, QTreeWidget::indicator:checked { border-color: #00e4fe; background: #00e4fe; image: url("@/coche.png"); }
+QCheckBox::indicator, QTreeWidget::indicator, QTableView::indicator { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #8a8a9c; background: #0f0f16; }
+QCheckBox::indicator:checked, QTreeWidget::indicator:checked, QTableView::indicator:checked { border-color: #00e4fe; background: #00e4fe; image: url("@/coche.png"); }
 QRadioButton::indicator { width: 18px; height: 18px; border-radius: 11px; border: 2px solid #8a8a9c; background: #0f0f16; }
 QRadioButton::indicator:checked { border-color: #00e4fe; image: url("@/point.png"); }
 QCheckBox:disabled { color: #5c5c6e; }
@@ -182,6 +184,10 @@ def analyse_job(root, cache, sound):
                     if not job.stop:
                         job.tick.emit(i, m, f"Analyse du son : {i} sur {m}")
         names.harmonize(T)
+        for t in T:
+            f = cache.read("fix", t["audio_id"])
+            if f:
+                scan.apply_fix(t, f)
         job.tick.emit(0, 0, "Recherche des doublons…")
         for t in T:
             t["auto"] = (t["new_artist"], t["new_title"])
@@ -191,7 +197,7 @@ def analyse_job(root, cache, sound):
 
 class Model(QAbstractTableModel):
     """Tableau de morceaux. cols : (titre, fonction, champ modifiable ou None)."""
-    edited = Signal()
+    edited = Signal(object, str)
 
     def __init__(self, cols, rows=()):
         super().__init__()
@@ -215,6 +221,8 @@ class Model(QAbstractTableModel):
     def data(self, ix, role=Qt.DisplayRole):
         t = self.rows[ix.row()]
         c = self.cols[ix.column()]
+        if c[2] == "on":
+            return (Qt.Checked if t["on"] else Qt.Unchecked) if role == Qt.CheckStateRole else ((0, int(t["on"])) if role == Qt.UserRole else None)
         if role in (Qt.DisplayRole, Qt.EditRole, Qt.ToolTipRole):
             v = c[1](t)
             return v if role != Qt.ToolTipRole else str(v or "")
@@ -226,18 +234,27 @@ class Model(QAbstractTableModel):
 
     def flags(self, ix):
         f = Qt.ItemIsEnabled | Qt.ItemIsSelectable
+        if self.cols[ix.column()][2] == "on":
+            return f | Qt.ItemIsUserCheckable
         return f | Qt.ItemIsEditable if self.cols[ix.column()][2] else f
 
     def setData(self, ix, v, role=Qt.EditRole):
         k = self.cols[ix.column()][2]
+        if k == "on" and role == Qt.CheckStateRole:
+            self.rows[ix.row()]["on"] = Qt.CheckState(v) == Qt.Checked
+            self.dataChanged.emit(ix, ix)
+            self.edited.emit(self.rows[ix.row()], k)
+            return True
         if role != Qt.EditRole or not k:
             return False
         v = names.nfc(str(v)).strip()
-        if not v and k == "new_title":
+        if not v and k in ("new_title", "new", "year", "style"):
+            return False
+        if k == "year" and not re.fullmatch(r"(19[2-9]|20[0-4])\d", v):
             return False
         self.rows[ix.row()][k] = v
         self.dataChanged.emit(self.index(ix.row(), 0), self.index(ix.row(), len(self.cols) - 1))
-        self.edited.emit()
+        self.edited.emit(self.rows[ix.row()], k)
         return True
 
 
@@ -297,7 +314,7 @@ qual = lambda t: "illisible" if t["error"] else ("sans perte" if t["ext"].lower(
                                                  else f"faux {t['kbps']} (≈ {dupes.quality(t)})" if dupes.fake(t) else f"{t['kbps']} kb/s")
 
 
-class Win(QMainWindow):
+class Win(QMainWindow, ControlPage, ListPage):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("MixRanger")
@@ -320,8 +337,11 @@ class Win(QMainWindow):
         sl.addSpacing(18)
         self.stack = QStackedWidget()
         self.nav = []
-        for i, (n, f) in enumerate((("Ma musique", self.p_home), ("Doublons", self.p_dupes), ("Noms", self.p_names),
-                                    ("Dossiers Serato", self.p_folders), ("Idées", self.p_ideas), ("Appliquer", self.p_apply))):
+        for i, (n, f) in enumerate((("Ma musique", self.p_home), ("Doublons", self.p_dupes), ("Contrôle", self.p_control), ("Noms", self.p_names),
+                                    ("Dossiers Serato", self.p_folders), ("Idées", self.p_ideas), ("Appliquer", self.p_apply),
+                                    ("Listes clients", self.p_lists))):
+            if i == 7:
+                sl.addSpacing(16)
             b = btn(n, lambda i=i: self.go(i), "nav")
             b.setCheckable(True)
             b.setAutoExclusive(True)
@@ -371,10 +391,10 @@ class Win(QMainWindow):
         self.stack.setCurrentIndex(i)
         self.nav[i].setChecked(True)
         if self.T:
-            [lambda: None, lambda: None, self.fill_names, self.fill_folders, self.fill_ideas, self.fill_apply][i]()
+            [lambda: None, lambda: None, self.fill_control, self.fill_names, self.fill_folders, self.fill_ideas, self.fill_apply, self.fill_lists][i]()
 
     def enable(self, on):
-        for b in self.nav[1:5]:
+        for b in self.nav[1:6] + self.nav[7:]:
             b.setEnabled(on)
 
     def save_cfg(self):
@@ -410,7 +430,7 @@ class Win(QMainWindow):
         except OSError:
             return
         self.playing = t["path"]
-        self.now.setText("♪ " + fname(t))
+        self.now.setText("♪ " + (t.get("name") or fname(t)))
         self.stop_b.show()
         self.timer.start()
 
@@ -476,9 +496,10 @@ class Win(QMainWindow):
             self.bar.setRange(0, n)
             self.bar.setValue(i)
             self.status.setText(s)
-            self.a_bar.setRange(0, n)
-            self.a_bar.setValue(i)
-            self.a_status.setText(s)
+            for b, l in ((self.a_bar, self.a_status), (self.c_bar, self.c_status), (self.l_bar, self.l_status)):
+                b.setRange(0, n)
+                b.setValue(i)
+                l.setText(s)
 
         def end():
             self.busy(False)
@@ -490,20 +511,23 @@ class Win(QMainWindow):
         j.start()
 
     def busy(self, on):
-        for x in (self.bar, self.stop_job, self.a_bar, self.a_stop):
+        for x in (self.bar, self.stop_job, self.a_bar, self.a_stop, self.c_bar, self.c_stop, self.l_bar):
             x.setVisible(on)
-        for x in (self.go_b, self.apply_b, self.undo_b, self.next_b, self.path, self.sound):
+        for x in (self.go_b, self.c_go, self.c_apply, self.apply_b, self.undo_b, self.next_b, self.path, self.sound):
             x.setEnabled(not on)
         self.enable(not on and bool(self.T))
         if not on:
             self.status.setText("")
             self.a_status.setText("")
+            self.c_status.setText("")
+            self.l_status.setText("")
 
     def cancel(self):
         if self.job:
             self.job.stop = True
             self.status.setText("Arrêt…")
             self.a_status.setText("Arrêt…")
+            self.c_status.setText("Arrêt…")
 
     def start(self):
         root = self.path.text().strip()
@@ -524,6 +548,7 @@ class Win(QMainWindow):
             self.enable(False)
             return self.say("Aucun morceau trouvé", "Ce dossier ne contient pas de MP3, M4A, WAV, AIFF ou FLAC.")
         self.enable(True)
+        self.c_set([])
         self.set_groups(groups)
         self.next_b.show()
 
@@ -659,10 +684,11 @@ class Win(QMainWindow):
         self.chg.setChecked(True)
         s = QLineEdit(placeholderText="Rechercher")
         self.nt = Table([("Nom actuel", fname, None), ("Artiste", lambda t: t["new_artist"], "new_artist"),
-                         ("Titre", lambda t: t["new_title"], "new_title"), ("Nouveau nom", self.new_name, None)],
-                        [270, 160, 210, 0], self.play)
+                         ("Titre", lambda t: t["new_title"], "new_title"), ("Année", lambda t: str(t["year"] or ""), "year"),
+                         ("Style", lambda t: classify.style(t) or "", "style"), ("Nouveau nom", self.new_name, None)],
+                        [210, 140, 190, 60, 130, 0], self.play)
         self.nt.setEditTriggers(QAbstractItemView.DoubleClicked | QAbstractItemView.EditKeyPressed)
-        self.nt.m.edited.connect(self.update_counts)
+        self.nt.m.edited.connect(self.n_edited)
         s.textChanged.connect(self.nt.search)
         for x in (self.num, self.chg):
             x.toggled.connect(self.fill_names)
@@ -672,8 +698,33 @@ class Win(QMainWindow):
         v.addWidget(self.nt, 1)
         self.n_foot = lab("", "dim")
         v.addLayout(row(self.n_foot, btn("Écouter  ▶", lambda: self.play((self.nt.selected() or [None])[0]), tip="Barre d'espace"),
-                        btn("Continuer  →", lambda: self.go(3), "primary"), stretch=self.n_foot))
+                        btn("Continuer  →", lambda: self.go(4), "primary"), stretch=self.n_foot))
         return w
+
+    def n_edited(self, t, k):
+        """Une correction à la main est retenue, elle aussi."""
+        f, v = {"new_artist": "artist", "new_title": "title"}.get(k, k), t[k]
+        if f == "year":
+            t["year"] = v = int(v)
+        if f == "style":
+            t.pop("style", None)
+            v = classify.family(v) or classify.clean_folder(v).replace("/", "-")
+        self.set_fix(t, {f: v})
+        self.update_counts()
+
+    def redupe(self):
+        """Recherche à nouveau les doublons en gardant tes choix."""
+        old = {frozenset(r["path"] for r in g["rows"]): g for g in self.groups}
+
+        def done(gs):
+            self.set_groups(gs)
+            for g in gs:
+                o = old.get(frozenset(r["path"] for r in g["rows"]))
+                if o:
+                    g["on"], g["rows"] = o["on"], o["rows"]
+            self.fill_dupes()
+        same = self.scope.currentIndex() == 1
+        self.run(lambda j: dupes.find(self.T, same), done)
 
     def kept(self):
         rem = self.winners()
@@ -709,10 +760,11 @@ class Win(QMainWindow):
         sp.setSizes([310, 640])
         v.addWidget(sp, 1)
         self.dest = QComboBox(editable=True)
-        self.dest.setMinimumWidth(260)
+        self.dest.setMinimumWidth(150)
         self.dest.lineEdit().setPlaceholderText("Nom du dossier, ou Dossier/Sous-dossier")
         v.addLayout(row(lab("Mettre la sélection dans", "", False), self.dest, btn("Déplacer", self.move_sel),
-                        btn("Remettre en automatique", self.unmove), None, btn("Continuer  →", lambda: self.go(4), "primary")))
+                        btn("Remettre en automatique", self.unmove), stretch=self.dest))
+        v.addLayout(row(None, btn("Continuer  →", lambda: self.go(5), "primary")))
         return w
 
     def scheme_changed(self):
@@ -789,7 +841,7 @@ class Win(QMainWindow):
         w, v, _ = self.page("Idées", "Ce que l'analyse suggère pour améliorer ta bibliothèque, du plus urgent au plus facultatif.")
         self.i_area = QScrollArea(widgetResizable=True)
         v.addWidget(self.i_area, 1)
-        v.addLayout(row(None, btn("Continuer  →", lambda: self.go(5), "primary")))
+        v.addLayout(row(None, btn("Continuer  →", lambda: self.go(6), "primary")))
         return w
 
     def fill_ideas(self):
@@ -846,7 +898,7 @@ class Win(QMainWindow):
         self.m_copy.setChecked(True)
         self.m_in = QRadioButton("Ranger directement mon dossier, doublons à la corbeille")
         self.m_dup = QRadioButton("Mettre seulement les doublons à la corbeille, ne rien ranger")
-        self.tagc = QCheckBox("Mettre à jour les tags (artiste, titre ; BPM et tonalité s'ils manquent)")
+        self.tagc = QCheckBox("Mettre à jour les tags (artiste, titre, corrections du contrôle ; BPM et tonalité s'ils manquent)")
         self.tagc.setChecked(True)
         self.m3u = QCheckBox("Créer des playlists .m3u8 avec le contenu de mes anciens dossiers")
         self.m3u.setChecked(True)

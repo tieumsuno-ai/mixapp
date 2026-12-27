@@ -2,6 +2,7 @@
 from __future__ import annotations
 import base64
 import hashlib
+import json
 import os
 import pickle
 import re
@@ -17,7 +18,7 @@ from .names import nfc, propose
 EXTS = {".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff", ".flac"}
 SOUND = {".mp3", ".wav", ".aif", ".aiff", ".flac"}      # formats dont on sait analyser le son
 SKIP = re.compile(r"^(\..*|_Serato_.*|.*\.(musiclibrary|photoslibrary|app|band|logicx)|"
-                  r"_Doublons.*|MixRanger \d{4}-.*)$", re.I)
+                  r"_Doublons.*|MixRanger \d{4}-.*|Soirées MixRanger)$", re.I)
 
 
 def data_dir() -> Path:
@@ -38,7 +39,8 @@ class Cache:
     def __init__(self):
         self.c = sqlite3.connect(data_dir() / "analyses.db", check_same_thread=False)
         self.lock = threading.Lock()
-        self.c.execute("CREATE TABLE IF NOT EXISTS a (k TEXT PRIMARY KEY, v BLOB)")
+        for t in ("a", "fix", "net", "ia"):               # analyses, corrections, réponses en ligne, avis de l'IA
+            self.c.execute(f"CREATE TABLE IF NOT EXISTS {t} (k TEXT PRIMARY KEY, v BLOB)")
 
     def key(self, tr):
         return f"{self.V}|{tr['audio_id']}"
@@ -55,6 +57,26 @@ class Cache:
         with self.lock:
             self.c.execute("REPLACE INTO a VALUES (?,?)", (self.key(tr), pickle.dumps(v)))
             self.c.commit()
+
+
+    def read(self, table, k):
+        with self.lock:
+            r = self.c.execute(f"SELECT v FROM {table} WHERE k=?", (k,)).fetchone()
+        return json.loads(r[0]) if r else None
+
+    def write(self, table, k, v):
+        with self.lock:
+            self.c.execute(f"REPLACE INTO {table} VALUES (?,?)", (k, json.dumps(v, ensure_ascii=False)))
+            self.c.commit()
+
+
+def apply_fix(tr, fix):
+    """Pose des corrections (artiste, titre, année, style) sur un morceau, sans toucher au fichier."""
+    f = tr.setdefault("fix", {})
+    f.update({k: v for k, v in fix.items() if v})
+    tr["new_artist"] = f.get("artist") or tr["new_artist"]
+    tr["new_title"] = f.get("title") or tr["new_title"]
+    tr["year"] = f.get("year") or tr["year"]
 
 
 def audio_span(path: str):

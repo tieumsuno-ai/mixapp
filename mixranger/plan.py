@@ -10,7 +10,8 @@ import time
 from collections import deque
 from pathlib import Path
 
-from mutagen.id3 import ID3, ID3NoHeaderError, TBPM, TIT2, TKEY, TPE1
+from mutagen import id3
+from mutagen.id3 import ID3, ID3NoHeaderError
 from . import classify, names
 from .scan import data_dir
 
@@ -82,33 +83,54 @@ def can_clone(src, dst_dir) -> bool:
         return False
 
 
+def _id3(path):
+    """Tags tels qu'ils sont dans le fichier, sans conversion : en ID3 v2.3, l'année doit rester dans TYER."""
+    t = ID3(path, translate=False)
+    if t.version[1] not in (3, 4):
+        t = ID3(path)
+        t.update_to_v23()
+        return t, 3
+    return t, t.version[1]
+
+
 def write_tags(path, tr) -> dict:
-    """Met au propre artiste et titre ; BPM et tonalité seulement s'ils manquent. Le reste (points cue
-    Serato, pochette…) n'est pas touché. Renvoie les anciennes valeurs."""
+    """Met au propre artiste et titre ; BPM et tonalité s'ils manquent ; année et style seulement s'ils ont été
+    corrigés. Le reste (points cue Serato, pochette…) n'est pas touché. Renvoie les anciennes valeurs."""
     if tr.get("error") or not path.lower().endswith(".mp3"):
         return {}
     try:
-        t = ID3(path)
+        t, v = _id3(path)
     except ID3NoHeaderError:
-        t = ID3()
-    v = t.version[1] if t.version and t.version[1] in (3, 4) else 3
+        t, v = ID3(), 3
+    enc = 1 if v == 3 else 3
+    year = "TYER" if v == 3 else "TDRC"
     new = {}
     if tr["new_title"]:
-        new["TIT2"] = TIT2(encoding=1 if v == 3 else 3, text=tr["new_title"])
+        new["TIT2"] = tr["new_title"]
     if tr["new_artist"]:
-        new["TPE1"] = TPE1(encoding=1 if v == 3 else 3, text=tr["new_artist"])
+        new["TPE1"] = tr["new_artist"]
     if tr.get("bpm") and not str(t.get("TBPM", "")).strip(" 0."):
-        new["TBPM"] = TBPM(encoding=0, text=str(round(tr["bpm"])))
+        new["TBPM"] = str(round(tr["bpm"]))
     if tr.get("key") and not str(t.get("TKEY", "")).strip():
-        new["TKEY"] = TKEY(encoding=0, text=tr["key"])
-    old, change = {}, False
-    for k, f in new.items():
+        new["TKEY"] = tr["key"]
+    fix = tr.get("fix") or {}
+    if fix.get("year"):
+        new[year] = str(fix["year"])
+    if fix.get("style"):
+        new["TCON"] = fix["style"]
+    old = {}
+    if v == 3 and "TDRC" in t:                       # année mal placée par MixRanger 1.0.1 : on la remet en règle
+        d = str(t["TDRC"])
+        old["TDRC"] = d
+        t.delall("TDRC")
+        if "TYER" not in t:
+            new.setdefault("TYER", d[:4])
+    for k, x in new.items():
         cur = str(t[k]) if k in t else None
-        if cur != str(f):
+        if cur != x:
             old[k] = cur
-            t.setall(k, [f])
-            change = True
-    if change:
+            t.setall(k, [getattr(id3, k)(encoding=enc, text=x)])
+    if old:
         st = os.stat(path)
         t.save(path, v2_version=v)
         os.utime(path, (st.st_atime, st.st_mtime))
@@ -118,13 +140,12 @@ def write_tags(path, tr) -> dict:
 def restore_tags(path, old):
     if not old:
         return
-    t = ID3(path)
-    v = t.version[1] if t.version[1] in (3, 4) else 3
+    t, v = _id3(path)
     for k, val in old.items():
         if val is None:
             t.delall(k)
         else:
-            t.setall(k, [{"TIT2": TIT2, "TPE1": TPE1, "TBPM": TBPM, "TKEY": TKEY}[k](encoding=1 if v == 3 else 3, text=val)])
+            t.setall(k, [getattr(id3, k)(encoding=1 if v == 3 else 3, text=val)])
     t.save(path, v2_version=v)
 
 

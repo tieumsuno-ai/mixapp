@@ -59,6 +59,8 @@ def decade(tr):
 
 def style(tr):
     """Style d'après le tag, sinon d'après le dossier où le morceau est déjà rangé."""
+    if (tr.get("fix") or {}).get("style"):
+        return tr["fix"]["style"]
     f = family(tr.get("genre", ""))
     if f and f != "Pop":
         return f
@@ -87,7 +89,7 @@ def inherit(groups):
         b = g["rows"][0]
         b["alt_folders"] = [r["folder"] for r in g["rows"][1:]]
         for k in ("genre", "year"):
-            if not b.get(k):
+            if not b.get(k) and not (b.get("fix") or {}).get(k):
                 b[k] = next((r[k] for r in g["rows"] if r.get(k)), b.get(k))
 
 

@@ -17,15 +17,15 @@ def wait():
     app.processEvents()
 shot("0"); w.start(); wait(); shot("1")
 n0 = len(w.T); print(n0, "morceaux", len(w.groups), "groupes", said)
-for i in range(1, 6): w.go(i); shot(str(i + 1))
+for i in range(1, 8): w.go(i); shot(str(i + 1))
 w.go(1); it = w.tree.topLevelItem(0).child(1); w.tree.setCurrentItem(it); p = w.d_cur()["path"]; w.keep_this(); assert w.groups[0]["rows"][0]["path"] == p
-w.go(3); w.fs.selectAll(); w.dest.setCurrentText("Slows/Années 80"); w.move_sel(); assert "Slows/Années 80" in w.byf
+w.go(4); w.fs.selectAll(); w.dest.setCurrentText("Slows/Années 80"); w.move_sel(); assert "Slows/Années 80" in w.byf
 w.scheme.setCurrentIndex(4); w.scheme_changed(); wait(); assert w.num.isChecked()
 w.scheme.setCurrentIndex(0); w.scheme_changed(); wait()
-w.go(5); w.apply(); wait(); print(said[-1]); d = next(W.glob("MixRanger*")); print(len(list(d.rglob("*.mp3"))), "copiés")
+w.go(6); w.apply(); wait(); print(said[-1]); d = next(W.glob("MixRanger*")); print(len(list(d.rglob("*.mp3"))), "copiés")
 before = sorted(str(x.relative_to(R)) for x in R.rglob("*.mp3"))
 w.m_in.setChecked(True); w.apply(); wait(); print(said[-1]); assert sorted(str(x.relative_to(R)) for x in R.rglob("*.mp3")) != before
-shot("7"); w.undo(); wait(); print(said[-1]); assert sorted(str(x.relative_to(R)) for x in R.rglob("*.mp3")) == before
-w.start(); wait(); w.m_dup.setChecked(True); w.go(5); w.apply(); wait(); print(said[-1]); w.undo(); wait()
+shot("9"); w.undo(); wait(); print(said[-1]); assert sorted(str(x.relative_to(R)) for x in R.rglob("*.mp3")) == before
+w.start(); wait(); w.m_dup.setChecked(True); w.go(6); w.apply(); wait(); print(said[-1]); w.undo(); wait()
 assert sorted(str(x.relative_to(R)) for x in R.rglob("*.mp3")) == before
 w.close(); print("INTERFACE OK"); shutil.rmtree(W)
