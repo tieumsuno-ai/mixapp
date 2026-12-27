@@ -10,6 +10,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # GitHub manque parfois de Mac Apple Silicon : trois modèles demandés, un seul suffit
+          - {runner: macos-14, label: AppleSilicon}
+          - {runner: macos-15, label: AppleSilicon}
           - {runner: macos-26, label: AppleSilicon}
           - {runner: macos-15-intel, label: Intel}
     runs-on: ${{ matrix.runner }}
@@ -54,9 +57,10 @@ jobs:
           for i in 1 2 3 4 5; do hdiutil create -volname MixRanger -srcfolder dmg -ov -format UDZO "MixRanger-Mac-${{ matrix.label }}.dmg" && break; sleep 15; done
           test -f "MixRanger-Mac-${{ matrix.label }}.dmg"
       - uses: actions/upload-artifact@v4
-        with: {name: "MixRanger-${{ matrix.label }}", path: "*.dmg"}
+        with: {name: "MixRanger-${{ matrix.label }}", path: "*.dmg", overwrite: true}
   publication:
     needs: mac
+    if: always()
     runs-on: ubuntu-latest
     permissions: {contents: write}
     steps:
@@ -64,6 +68,7 @@ jobs:
         with: {path: f, merge-multiple: true}
       - env: {GH_TOKEN: "${{ github.token }}"}
         run: |
+          ls -la f; test -f f/MixRanger-Mac-AppleSilicon.dmg; test -f f/MixRanger-Mac-Intel.dmg      # jamais de version incomplète
           gh release create "mixranger-1.2.${{ github.run_number }}" f/* --repo "${{ github.repository }}" --target "${{ github.sha }}" \
             --latest=false --title "MixRanger 1.2.${{ github.run_number }}" \
             --notes "Mac M1 et plus récents : AppleSilicon. Mac Intel (macOS 14 ou plus) : Intel. Premier lancement : Réglages Système > Confidentialité et sécurité > Ouvrir quand même."
