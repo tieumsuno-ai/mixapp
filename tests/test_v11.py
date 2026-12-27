@@ -32,6 +32,13 @@ def tr(a, t, y=None, g="", f="", **k): return dict(dict(path=f"/m/{a}{t}{f}.mp3"
 net = dict(rows=[dict(src="Deezer", artist="Gala", title="Freed from Desire", year=1996, genre="Dance"), dict(src="MusicBrainz", artist="Gala", title="Freed from Desire", year=1996, genre=None)], year=1996, year_sure=True, genre="Dance", full=True)
 P = {p["field"]: p for p in control.proposals(tr("Gala", "Freed From Desire", 2011, "Pop"), net, None)}
 assert P["year"]["new"] == 1996 and P["year"]["on"] and P["style"]["new"] == "EDM & Dance" and not P["style"]["on"] and "title" not in P, P
+n0 = []; keep = online._get
+def broke(url, host, raw, tries): n0.append(host); raise online.Offline("x")
+online._get = broke
+for _ in range(6):
+    try: online.get("https://exemple.test/x")
+    except online.Offline: pass
+online._get = keep; assert len(n0) == 3, n0
 # 3. IA : un faux serveur qui répond comme l'API
 seen = []
 class H(BaseHTTPRequestHandler):

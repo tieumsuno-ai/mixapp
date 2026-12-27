@@ -21,22 +21,37 @@ except Exception:
 UA = "MixRanger/1.1 ( https://tieumsuno-ai.github.io/mixapp/ )"
 NOW = time.localtime().tm_year
 _gap = {"musicbrainz.org": 1.1, "itunes.apple.com": 3.1, "api.deezer.com": .12}
-_next, _lock = {}, threading.Lock()
+_next, _bad, _lock = {}, {}, threading.Lock()              # _bad : échecs de suite, repos jusqu'à
 
 
 class Offline(Exception):
     pass
 
 
-def get(url, raw=False, tries=3):
+def get(url, raw=False, tries=2):
+    """Une réponse JSON. Un service qui échoue trois fois de suite est laissé tranquille deux minutes."""
     host = urllib.parse.urlsplit(url).hostname
+    n, until = _bad.get(host, (0, 0))
+    if time.time() < until:
+        raise Offline(f"{host} est saturé")
+    try:
+        d = _get(url, host, raw, tries)
+        _bad.pop(host, None)
+        return d
+    except Offline:
+        n = _bad.get(host, (0, 0))[0] + 1
+        _bad[host] = (n, time.time() + 120 if n >= 3 else 0)
+        raise
+
+
+def _get(url, host, raw, tries):
     for i in range(tries):
         with _lock:                                      # chaque service a son rythme maximum
             w = max(0, _next.get(host, 0) - time.time())
             _next[host] = time.time() + w + _gap.get(host, 0)
         time.sleep(w)
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=15, context=CTX) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=10, context=CTX) as r:
                 b = r.read()
             if raw:
                 return b
@@ -47,7 +62,7 @@ def get(url, raw=False, tries=3):
             return d
         except urllib.error.HTTPError as e:
             if e.code in (403, 429, 500, 502, 503, 504) and i < tries - 1:
-                time.sleep(4 * (i + 1))
+                time.sleep(3)
                 continue
             if e.code == 404:
                 return {}

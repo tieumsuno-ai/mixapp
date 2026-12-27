@@ -71,7 +71,7 @@ def proposals(t, net, adv):
             if old and abs(old - new) <= 1:
                 continue                                 # un an d'écart : single contre album, sans importance
         if f == "style" and not adv:
-            conf = "moyenne" if old else "sure"
+            conf = "moyenne"
         if f in ("artist", "title") and not adv:
             conf = "moyenne"
         out.append(dict(tr=t, field=f, old=old, new=new, conf=conf, on=conf == "sure", why=a.get("why") or ""))

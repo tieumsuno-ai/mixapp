@@ -110,7 +110,7 @@ class ControlPage:
         n = len(self.c_tracks())
         s = []
         if self.c_net.isChecked():
-            m = n * 1.4 / 60
+            m = n * 2.5 / 60
             s.append(f"catalogues : environ {max(1, round(m))} min" if m < 90 else f"catalogues : environ {m / 60:.1f} h".replace(".", ","))
         if self.c_ai.isChecked():
             c = ai.estimate(self.c_model.currentData(), n)
