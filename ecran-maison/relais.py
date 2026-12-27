@@ -1986,6 +1986,61 @@ def demarrer_sonos():
         ", ".join(x["nom"] for x in g) if g else "aucune enceinte trouvée pour l'instant"))
 
 
+# ---------- Mise à jour du relais lui-même ----------
+# Entre 3 h et 5 h, si une nouvelle version de relais.py est publiée, le relais la télécharge, vérifie qu'elle démarre,
+# puis se remplace sur place : le conteneur n'est ni recréé ni redémarré, /config et le jumelage restent intacts.
+# RELAIS_AUTO=0 pour désactiver.
+RELAIS_AUTO = os.environ.get("RELAIS_AUTO", "1") != "0"
+RELAIS_COPIE = "/config/relais_auto.py"
+DEMARRE = time.monotonic()
+
+
+def empreinte_relais():
+    if os.environ.get("RELAIS_EMPREINTE"):
+        return os.environ["RELAIS_EMPREINTE"]
+    try:
+        with open(__file__, "rb") as f:
+            return hashlib.md5(f.read()).hexdigest()
+    except (NameError, OSError):
+        return ""   # lancé sans fichier : la première version vue sert de référence
+
+
+relais_actuel = empreinte_relais()
+
+
+def maj_relais(heure=None):
+    global relais_actuel
+    heure = datetime.datetime.now().hour if heure is None else heure
+    if not RELAIS_AUTO or (relais_actuel and not (3 <= heure < 5 and time.monotonic() - DEMARRE > 3600)):
+        return
+    try:
+        with urllib.request.urlopen(DEPOT + "relais.py?t=%d" % time.time(), timeout=30) as r:
+            nouv = r.read()
+        e = hashlib.md5(nouv).hexdigest()
+        if not relais_actuel:
+            relais_actuel = e
+        if e == relais_actuel:
+            return
+        if len(nouv) < 50000 or b"RELAIS_ESSAI" not in nouv or b"def maj_relais" not in nouv:
+            return log("Relais : version téléchargée invalide, ignorée")
+        import subprocess, sys
+        tmp = RELAIS_COPIE + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(nouv)
+        # essai à blanc : le nouveau programme se charge entièrement puis s'arrête avant de démarrer quoi que ce soit
+        r = subprocess.run([sys.executable, tmp], env=dict(os.environ, RELAIS_ESSAI="1"), capture_output=True, timeout=120)
+        if r.returncode != 0 or b"ESSAI OK" not in r.stdout:
+            return log("Relais : la nouvelle version ne démarre pas, on garde l'actuelle :", r.stderr.decode("utf-8", "replace")[-200:])
+        os.replace(tmp, RELAIS_COPIE)
+        log("Relais : nouvelle version, relance")
+        os.execve(sys.executable, [sys.executable, RELAIS_COPIE], dict(os.environ, RELAIS_EMPREINTE=e))
+    except Exception as ex:
+        log("Mise à jour du relais :", repr(ex))
+
+
+if os.environ.get("RELAIS_ESSAI") == "1":
+    print("ESSAI OK", flush=True)
+    raise SystemExit(0)
 log("Relais démarré — Netatmo %s" % ("activé" if NETATMO else "non configuré"))
 if TYDOM:
     threading.Thread(target=tydom.boucle, daemon=True).start()
@@ -1999,6 +2054,7 @@ if SONOS or TYDOM:
     except Exception as e:
         log("API Sonos impossible :", repr(e))
 while True:
+    maj_relais()
     maj_page()
     maj_lutin()
     if ACTUS and actus_a_faire():
