@@ -69,7 +69,7 @@ ids = {scan.audio_id(o["tr"]["path"], True) for o in ops}; assert ids == {scan.a
 for sch in ("style", "mine", "bpm"):
     ops = plan.build(T, rem, sch); n, err = plan.apply_inplace(ops, sorted(rem), str(R), tracks=T, winners=win)
     print("sur place", sch, n, err); assert n == 8 and not err; assert len(list(R.rglob("*.mp3"))) == 9
-    assert (R / "_Serato_/n.mp3").exists() and (R / "Latino/pochette.jpg").exists()
+    assert (R / "_Serato_/n.mp3").exists() and len(list(R.rglob("pochette.jpg"))) == 1
     ok, err = plan.undo(plan.last_journal()); s1 = snap(R); print("annulé", ok, err)
     assert not err and set(s1) == set(s0), set(s1) ^ set(s0)
     assert {p for p in s0 if s0[p] != s1[p] and scan.audio_id(str(R / p), True) is None} == set()
