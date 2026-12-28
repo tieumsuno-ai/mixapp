@@ -12,5 +12,5 @@ exe = EXE(PYZ(a.pure), a.scripts, [], exclude_binaries=True, name="MixRanger", c
 coll = COLLECT(exe, a.binaries, a.datas, name="MixRanger")
 app = BUNDLE(coll, name="MixRanger.app", icon="assets/icon.icns", bundle_identifier="fr.mixapp.ranger",
              info_plist={"CFBundleDisplayName": "MixRanger", "CFBundleDevelopmentRegion": "fr", "CFBundleLocalizations": ["fr"],
-                         "CFBundleShortVersionString": "1.3.0", "NSHighResolutionCapable": True, "NSAppSleepDisabled": True,
+                         "CFBundleShortVersionString": "1.4.0", "NSHighResolutionCapable": True, "NSAppSleepDisabled": True,
                          "LSApplicationCategoryType": "public.app-category.music"})

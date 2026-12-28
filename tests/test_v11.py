@@ -54,7 +54,10 @@ src = "".join(p.read_text("utf-8") for p in Path(control.__file__).parent.glob("
 # 3 bis. fichiers verrouillés, fin de fichier abîmée, anciens dossiers regroupés
 from mixranger import audio
 for n, _ in classify.FAMILIES: assert classify.family(n) == n, (n, classify.family(n))
-assert classify.family("Bretagne_Tri_Yann") == "Musique militaire & celtique" and classify.family("Hip Hop USA") == "Rap & Hip-Hop" and classify.family("Jazz Manouche") == "Jazz & Lounge"
+assert classify.family("Bretagne_Tri_Yann") == "Celtique & Bretagne" and classify.family("Hip Hop USA") == "Rap & Hip-Hop" and classify.family("Jazz Manouche") == "Jazz & Lounge"
+fo = lambda s="style_dec", **k: classify.folder(tr("X", "Y", **{"y": None, **k}), s)
+assert fo(f="Rétro/Musette & Bal", g="Rap") == "Rétro/Musette & Bal" and fo(f="Pop/Années 80", g="Rap", y=1984) == "Pop/Années 80" and fo(g="Disco", duration=4000) == classify.MIXES
+assert fo(g="Jazz", duration=4000) == "Jazz & Lounge" and fo(g="Pop", duration=1.2) == classify.TINY and fo(g="Chanson", y=1951) == "Rétro/Années 50" and fo(g="Chanson", y=1975) == "Variété française/Années 70", fo(g="Chanson", y=1951)
 R2 = W / "vrac"; P1 = mp3(R2 / "Hip Hop USA/01 - A - B.mp3", a="A", t="B", g="Hip-Hop", y="2003"); P2 = mp3(R2 / "80's/CD 1/C - D.mp3", f=300, a="C", t="D", g="Disco", y="1981")
 (R2 / "Hip Hop USA/Folder.jpg").write_bytes(b"x"); (R2 / "80's/CD 1/lisez.nfo").write_bytes(b"x"); (R2 / "Vieux").mkdir(); (R2 / "Vieux/note.txt").write_text("x")
 with open(P2, "ab") as h: h.write(b"\x20\x20\x20\x20" * 3000 + bytes(4000))

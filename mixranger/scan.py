@@ -18,7 +18,7 @@ from .names import nfc, propose
 EXTS = {".mp3", ".m4a", ".aac", ".wav", ".aif", ".aiff", ".flac"}
 SOUND = {".mp3", ".wav", ".aif", ".aiff", ".flac"}      # formats dont on sait analyser le son
 SKIP = re.compile(r"^(\..*|_Serato_.*|.*\.(musiclibrary|photoslibrary|app|band|logicx)|"
-                  r"_Doublons.*|_Anciens dossiers.*|MixRanger \d{4}-.*|Soirées MixRanger)$", re.I)
+                  r"_Doublons.*|_Anciens dossiers.*|_A supprimer.*|MixRanger \d{4}-.*|Soirées MixRanger)$", re.I)
 
 
 def data_dir() -> Path:

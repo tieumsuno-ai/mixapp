@@ -8,7 +8,12 @@ FAMILIES = [
     ("Mashups & Bootlegs", r"mash ?ups?|bootlegs?"),
     ("Films & Génériques", r"films?|soundtracks?|bandes? originales?|generiques?|ost|score|cinema|series? tv|dessins? animes?"),
     ("Jingles & Animation", r"jingles?|animation"),
-    ("Musique militaire & celtique", r"militaires?|military|celti\w*|bagpipes?|breton\w*|bretagne"),
+    ("Musique militaire & celtique", r"militaires?|military"),
+    ("Celtique & Bretagne", r"celti\w*|bagpipes?|breton\w*|bretagne|irish"),
+    ("Noël", r"noel|christmas|xmas"),
+    ("Classique", r"classiques?|classical|symphoni\w*|opera"),
+    ("Country", r"country"),
+    ("Rétro", r"retro|oldies|musette|accordeon|rockabilly|rock ?n ?roll|twist|annees 50|50 ?s"),
     ("Jazz & Lounge", r"\w*jazz|manouche|lounge|swing|bossa nova|chill ?out|crooners?"),
     ("Zouk & Antilles", r"zouk|kompa|compas|antill\w*|soca|caraib\w*|caribbean|creole|bouyon|dancehall antill\w*"),
     ("Latino", r"latin\w*|reggaeton|salsa|bachata|merengue|cumbia|samba|lambada|bossa|dembow|mambo|kizomba"),
@@ -25,10 +30,13 @@ FAMILIES = [
     ("House & Club", r"house|club|clubbing|garage|tech house|deep"),
     ("Techno & Trance", r"techno|trance|hardstyle|hardcore|rave|minimal"),
     ("EDM & Dance", r"edm|dance|electro\w*|big room|dubstep|drum and bass|dnb|bass"),
-    ("Kitsch & Fêtes", r"kitsch|humou?r|comedy|fete|noel|christmas|holiday|anniversaire|birthday|camping|bandas?|"
-                       r"musette|madison|country|folklor\w*|enfants?|children\w*"),
+    ("Kitsch & Fêtes", r"kitsch|humou?r|comedy|fete|holiday|anniversaire|birthday|camping|bandas?|"
+                       r"madison|folklor\w*|enfants?|children\w*"),
     ("Pop", r"pop|synth\w*|britpop|k ?pop|hits?|top ?40|singer|vocal"),
 ]
+NAMES = {n for n, _ in FAMILIES}
+MIXES = "Mashups & Bootlegs/Mix longs"
+TINY = "_A supprimer (vides ou moins de 2 secondes)"
 _F = [(n, re.compile(rf"\b(?:{r})\b")) for n, r in FAMILIES]
 TODO = "À classer"
 BROKEN = "_À vérifier (illisibles)"
@@ -66,7 +74,12 @@ def style(tr):
     """Style d'après le tag, sinon d'après le dossier où le morceau est déjà rangé."""
     if (tr.get("fix") or {}).get("style"):
         return tr["fix"]["style"]
+    top = tr["folder"].split("/")[0]
+    if top in NAMES:                                     # déjà rangé (par MixRanger ou à la main) : on n'y revient pas
+        return top
     f = family(tr.get("genre", ""))
+    if (tr.get("year") or 9999) < 1960 and f in (None, "Pop", "Variété française", "Rock & Metal", "Kitsch & Fêtes"):
+        return "Rétro"
     if f and f != "Pop":
         return f
     for path in [tr["folder"], *tr.get("alt_folders", [])]:
@@ -101,10 +114,18 @@ def inherit(groups):
 def folder(tr, scheme) -> str:
     if tr.get("folder_user"):
         return tr["folder_user"]
+    if tr.get("size") == 0 or (0 < tr.get("duration", 0) < 2):
+        return TINY
     if tr.get("error"):
         return BROKEN
     if scheme == "mine":
         return tr["folder"]
+    if scheme in ("style", "style_dec"):
+        p = tr["folder"].split("/")
+        if p[0] in NAMES and len(p) > 1 and not re.match(r"(Années \d+|Avant 1950)$", p[1]):
+            return tr["folder"]                          # sous-dossier choisi : Rétro/Musette & Bal…
+        if tr.get("duration", 0) >= 900 and style(tr) not in ("Jazz & Lounge", "Films & Génériques", "Classique"):
+            return MIXES
     if scheme == "style":
         return style(tr) or TODO
     if scheme == "dec":
