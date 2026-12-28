@@ -1,5 +1,10 @@
 """Analyse du son : BPM, tonalité (moteur de MixApp), vraie qualité, volume, silence, empreinte."""
 from __future__ import annotations
+import os
+import subprocess
+import sys
+import tempfile
+
 import numpy as np
 import soundfile as sf
 import soxr
@@ -75,8 +80,42 @@ def similar(a, b) -> float:
     return float(best)
 
 
-def analyze(path: str) -> dict:
-    x, sr = sf.read(path, dtype="float32", always_2d=True)
+def _blocks(path):
+    """Lit tant que c'est lisible : des octets parasites en fin de fichier ne condamnent pas un morceau."""
+    out = []
+    with sf.SoundFile(path) as f:
+        while True:
+            try:
+                b = f.read(f.samplerate * 5, dtype="float32", always_2d=True)
+            except Exception:
+                break
+            if not len(b):
+                break
+            out.append(b)
+        return (np.concatenate(out) if out else np.zeros((0, 1), "float32")), f.samplerate
+
+
+def load(path, duration=0):
+    err = None
+    try:
+        x, sr = _blocks(path)
+        if len(x) >= sr * min(20, .5 * duration) and len(x):
+            return x, sr
+    except Exception as e:
+        err = e
+    if sys.platform == "darwin":                         # second avis : le décodeur du Mac
+        with tempfile.TemporaryDirectory() as d:
+            w = os.path.join(d, "a.wav")
+            r = subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16", path, w], capture_output=True, timeout=180)
+            if r.returncode == 0 and os.path.exists(w):
+                x, sr = _blocks(w)
+                if len(x) >= sr:
+                    return x, sr
+    raise ValueError(str(err or "son illisible"))
+
+
+def analyze(path: str, duration=0) -> dict:
+    x, sr = load(path, duration)
     if not len(x):
         raise ValueError("fichier audio vide")
     m = x.mean(axis=1)

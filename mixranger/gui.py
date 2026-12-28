@@ -169,7 +169,7 @@ def analyse_job(root, cache, sound):
                 if job.stop:
                     return t, None, None
                 try:
-                    return t, audio.analyze(t["path"]), None
+                    return t, audio.analyze(t["path"], t["duration"]), None
                 except Exception as e:
                     return t, None, str(e)
             m = len(todo)

@@ -51,6 +51,18 @@ assert control.export(W / "e.csv", T, C) == 2; s = (W / "e.csv").read_text("utf-
 (W / "f.csv").write_text(s.replace(";Gala;Freed From Desire;2011;Pop", ";Gala;Freed From Desire;1996;Disco & Funk"), "utf-8")
 assert {(p["field"], p["new"], p["on"]) for p in control.import_csv(W / "f.csv", T)} == {("year", 1996, True), ("style", "Disco & Funk", True)}
 src = "".join(p.read_text("utf-8") for p in Path(control.__file__).parent.glob("*.py")); assert "anthropic" not in src and "keyring" not in src; print("contrôle : ok")
+# 3 bis. fichiers verrouillés, fin de fichier abîmée, anciens dossiers regroupés
+from mixranger import audio
+for n, _ in classify.FAMILIES: assert classify.family(n) == n, (n, classify.family(n))
+assert classify.family("Bretagne_Tri_Yann") == "Musique militaire & celtique" and classify.family("Hip Hop USA") == "Rap & Hip-Hop" and classify.family("Jazz Manouche") == "Jazz & Lounge"
+R2 = W / "vrac"; P1 = mp3(R2 / "Hip Hop USA/01 - A - B.mp3", a="A", t="B", g="Hip-Hop", y="2003"); P2 = mp3(R2 / "80's/CD 1/C - D.mp3", f=300, a="C", t="D", g="Disco", y="1981")
+(R2 / "Hip Hop USA/Folder.jpg").write_bytes(b"x"); (R2 / "80's/CD 1/lisez.nfo").write_bytes(b"x"); (R2 / "Vieux").mkdir(); (R2 / "Vieux/note.txt").write_text("x")
+with open(P2, "ab") as h: h.write(b"\x20\x20\x20\x20" * 3000 + bytes(4000))
+assert audio.analyze(str(P2), 30)["bpm"], "fin abîmée"
+if hasattr(os, "chflags"): os.chflags(P1, 2); print("verrou posé")
+T2 = [scan.read(p, str(R2)) for p in scan.find(str(R2))]; o2 = plan.build(T2, set(), "style_dec"); n, e = plan.apply_inplace(o2, [], str(R2)); assert n == 2 and not e, e
+assert sorted(p.name for p in R2.iterdir()) == ["Disco & Funk", "Rap & Hip-Hop", "Vieux", "_Anciens dossiers"] and (R2 / "_Anciens dossiers/Hip Hop USA/Folder.jpg").exists() and (R2 / "Rap & Hip-Hop/Années 2000/A - B.mp3").exists(), list(R2.rglob("*"))
+ok, e = plan.undo(plan.last_journal()); assert not e and P1.exists() and P2.exists() and sorted(p.name for p in R2.iterdir()) == ["80's", "Hip Hop USA", "Vieux"], (e, list(R2.rglob("*"))); print("verrous et anciens dossiers : ok")
 # 4. listes
 L = lists.parse_text("""Mariage :
 1. Gala - Freed From Desire

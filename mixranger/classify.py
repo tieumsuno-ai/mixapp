@@ -5,6 +5,11 @@ from .names import plain, safe
 
 # l'ordre compte : la première famille qui correspond gagne
 FAMILIES = [
+    ("Mashups & Bootlegs", r"mash ?ups?|bootlegs?"),
+    ("Films & Génériques", r"films?|soundtracks?|bandes? originales?|generiques?|ost|score|cinema|series? tv|dessins? animes?"),
+    ("Jingles & Animation", r"jingles?|animation"),
+    ("Musique militaire & celtique", r"militaires?|military|celti\w*|bagpipes?|breton\w*|bretagne"),
+    ("Jazz & Lounge", r"\w*jazz|manouche|lounge|swing|bossa nova|chill ?out|crooners?"),
     ("Zouk & Antilles", r"zouk|kompa|compas|antill\w*|soca|caraib\w*|caribbean|creole|bouyon|dancehall antill\w*"),
     ("Latino", r"latin\w*|reggaeton|salsa|bachata|merengue|cumbia|samba|lambada|bossa|dembow|mambo|kizomba"),
     ("Reggae & Dancehall", r"reggae|dancehall|ragga|dub|ska"),
@@ -16,12 +21,12 @@ FAMILIES = [
     ("R&B", r"r ?and ?b|rnb|r b|new jack swing"),
     ("Slows & Ballades", r"slows?|ballad\w*|love songs?|romanti\w*"),
     ("Rock & Metal", r"\w*rock\w*|metal|punk|grunge|new wave|wave|indie|alternati\w*"),
-    ("Variété française", r"variete\w*|chanson\w*|francais\w*|francophon\w*|french( pop)?|celtique|marseille"),
+    ("Variété française", r"variete\w*|chanson\w*|francais\w*|francophon\w*|french( pop)?|marseille"),
     ("House & Club", r"house|club|clubbing|garage|tech house|deep"),
     ("Techno & Trance", r"techno|trance|hardstyle|hardcore|rave|minimal"),
     ("EDM & Dance", r"edm|dance|electro\w*|big room|dubstep|drum and bass|dnb|bass"),
     ("Kitsch & Fêtes", r"kitsch|humou?r|comedy|fete|noel|christmas|holiday|anniversaire|birthday|camping|bandas?|"
-                       r"musette|madison|country|folklor\w*|enfants?|children\w*|bande originale|soundtrack"),
+                       r"musette|madison|country|folklor\w*|enfants?|children\w*"),
     ("Pop", r"pop|synth\w*|britpop|k ?pop|hits?|top ?40|singer|vocal"),
 ]
 _F = [(n, re.compile(rf"\b(?:{r})\b")) for n, r in FAMILIES]

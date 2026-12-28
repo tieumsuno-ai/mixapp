@@ -4,6 +4,7 @@ import ctypes
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -13,7 +14,7 @@ from pathlib import Path
 from mutagen import id3
 from mutagen.id3 import ID3, ID3NoHeaderError
 from . import classify, names
-from .scan import data_dir
+from .scan import EXTS, SKIP, data_dir
 
 
 
@@ -225,6 +226,7 @@ def apply_copy(ops, dest, tags=True, progress=None, stop=None, tracks=None, winn
         try:
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             copy(src, dst)
+            unlock(dst)
             done += 1
             if tags:
                 try:
@@ -240,6 +242,35 @@ def apply_copy(ops, dest, tags=True, progress=None, stop=None, tracks=None, winn
     j.add(op="end")
     j.close()
     return done, errors
+
+
+def unlock(path):
+    """Retire le verrou du Finder, qui empêche de renommer, de déplacer et d'écrire les tags."""
+    f = getattr(os.lstat(path), "st_flags", 0)
+    if f & (stat.UF_IMMUTABLE | stat.UF_APPEND):
+        os.chflags(path, f & ~(stat.UF_IMMUTABLE | stat.UF_APPEND))
+
+
+OLD = "_Anciens dossiers"
+
+
+def _put_away(root, tops, j):
+    """Les anciens dossiers vidés de leur musique (pochettes, textes…) sont regroupés au lieu de rester au milieu."""
+    for d in sorted(tops):
+        src = os.path.join(root, d)
+        if not os.path.isdir(src) or SKIP.match(d) or any(
+                os.path.splitext(f)[1].lower() in EXTS and not f.startswith(".") for _, _, fs in os.walk(src) for f in fs):
+            continue
+        dst, k = os.path.join(root, OLD, d), 2
+        while os.path.exists(dst):
+            dst, k = os.path.join(root, OLD, f"{d} ({k})"), k + 1
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        try:
+            unlock(src)
+            j.add(op="move", src=src, dst=dst)
+            os.rename(src, dst)
+        except OSError:
+            pass
 
 
 def _prune(root):
@@ -261,6 +292,7 @@ def _prune(root):
 def apply_inplace(ops, removed_paths, root, tags=True, progress=None, stop=None, tracks=None, winners=None):
     """Déplace et renomme dans le dossier d'origine ; les doublons vont à la corbeille."""
     j = Journal("inplace", root)
+    tops, news = set(), {o["dir"].split("/")[0] for o in ops}
     done, errors, n = 0, [], 0
     total = len(ops) + len(removed_paths)
 
@@ -273,6 +305,7 @@ def apply_inplace(ops, removed_paths, root, tags=True, progress=None, stop=None,
         if stop and stop():
             break
         try:
+            unlock(p)
             j.add(op="trash?", src=p)
             j.add(op="trash", src=p, dst=trash(p))
         except Exception as e:
@@ -298,8 +331,12 @@ def apply_inplace(ops, removed_paths, root, tags=True, progress=None, stop=None,
             stuck = 0
             if src != dst:
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
+                unlock(src)
+                unlock(os.path.dirname(src))
                 j.add(op="move", src=src, dst=dst)
                 os.rename(src, dst)
+                tops.add(os.path.relpath(src, root).split(os.sep)[0])
+            unlock(dst)
             rel = os.path.relpath(os.path.dirname(dst), root)
             o["name"], o["dir"] = os.path.basename(dst), "" if rel == "." else rel
             done += 1
@@ -315,6 +352,7 @@ def apply_inplace(ops, removed_paths, root, tags=True, progress=None, stop=None,
             errors.append(f"{os.path.basename(src)} : {e}")
         tick()
     _prune(root)
+    _put_away(root, tops - news, j)
     if tracks and not errors and not q:
         playlists(ops, tracks, winners or {}, root, made=lambda p: j.add(op="made", path=p))
     j.add(op="end")
