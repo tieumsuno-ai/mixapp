@@ -365,7 +365,7 @@ class MoodsMixin:
         """Dossiers utilisables : ceux des playlists affichées ou choisies (pas les
         morceaux glissés d'ailleurs)."""
         only = self._mood_folders()
-        shown = {f for f in getattr(self, "_playlist_order", []) if not f.startswith(library.SAVED)}
+        shown = {f for f in getattr(self, "_playlist_order", []) if not f.startswith((library.SAVED, library.ALL))}
         return only if only is not None else shown
 
     def count_moods(self):
@@ -556,7 +556,7 @@ class MoodsMixin:
             a_all.setChecked(not chosen)
             menu.addSeparator()
             for f in self._playlist_order:
-                if f.startswith(library.SAVED):
+                if f.startswith((library.SAVED, library.ALL)):
                     continue
                 a = menu.addAction(self._display_name(f))
                 a.setCheckable(True)

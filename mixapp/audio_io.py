@@ -13,9 +13,32 @@ import soundfile as sf
 import soxr
 
 
+def _salvage(path: str):
+    """Beaucoup de vieux MP3 finissent par quelques octets parasites : on garde
+    tout ce qui se lit avant, au lieu de refuser le morceau entier."""
+    out = []
+    with sf.SoundFile(path) as f:
+        rate = f.samplerate
+        while True:
+            try:
+                b = f.read(rate * 5, dtype="float32", always_2d=True)
+            except Exception:
+                break
+            if not len(b):
+                break
+            out.append(b)
+    x = np.concatenate(out) if out else np.zeros((0, 1), np.float32)
+    if len(x) < rate * 20:
+        raise ValueError("fichier audio illisible")
+    return x, rate
+
+
 def read(path: str, sr: int) -> np.ndarray:
     """Renvoie l'audio (échantillons, canaux) en float32 à la fréquence `sr`."""
-    x, file_sr = sf.read(path, dtype="float32", always_2d=True)
+    try:
+        x, file_sr = sf.read(path, dtype="float32", always_2d=True)
+    except Exception:
+        x, file_sr = _salvage(path)
     if file_sr != sr:
         x = soxr.resample(x, file_sr, sr, quality="HQ").astype(np.float32)
     return np.ascontiguousarray(x)

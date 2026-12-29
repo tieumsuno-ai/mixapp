@@ -75,6 +75,7 @@ jobs:
           ffmpeg -version | head -1
           python tools/make_test_tracks.py /tmp/testmusic
           python tools/check_analysis.py /tmp/testmusic
+          python tools/check_ranger.py
       - name: Numéro et date de version dans l'appli
         shell: bash
         run: |

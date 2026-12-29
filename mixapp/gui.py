@@ -471,6 +471,8 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         self.output: AudioOutput | None = None
         self.observer = None
         self.current_folder: str | None = None
+        self._groups: set[str] = set()
+        self._last_big_fill = 0.0
         self.shown_rows: list[dict] = []
         self.mode = "playlist"            # ou "search"
         self._analysis_running = False
@@ -1321,7 +1323,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
 
     def _after_forget(self, folders):
         if self.current_folder and any(
-                library.under(self.current_folder, f)
+                library.under(self.current_folder.removeprefix(library.ALL), f)
                 for f in folders):
             self.current_folder = None
             self._fill_table([], False)
@@ -1373,6 +1375,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         self.remove_playlists([folder])
 
     def remove_playlists(self, folders):
+        folders = list(dict.fromkeys(m for f in folders for m in library.members(self.conn, f)))
         saved = [f for f in folders if f.startswith(library.SAVED)]
         if saved:                               # playlists de MixApp : la liste seulement
             names = ", ".join(f"« {self._display_name(f)} »" for f in saved)
@@ -1628,7 +1631,8 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
                                 else "Afficher dans l'Explorateur")
         menu.addSeparator()
         a_rem = menu.addAction("Retirer de MixApp…")
-        a_show.setEnabled(Path(folder).is_dir())
+        real = folder[len(library.ALL):] if folder.startswith(library.ALL) else folder
+        a_show.setEnabled(Path(real).is_dir())
         act = menu.exec(self.playlist_list.viewport().mapToGlobal(pos))
         if act is a_play:
             self.playlist_list.setCurrentItem(it)
@@ -1637,7 +1641,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         elif act is a_show:
             from PySide6.QtCore import QUrl
             from PySide6.QtGui import QDesktopServices
-            QDesktopServices.openUrl(QUrl.fromLocalFile(folder))
+            QDesktopServices.openUrl(QUrl.fromLocalFile(real))
         elif act is a_rem:
             self.remove_playlist(folder)
         elif act is a_prep:
@@ -1753,6 +1757,10 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         elif self.mode == "moods":
             self.count_moods()
         elif self.mode == "playlist" and self.current_folder:
+            # une très longue liste n'est redessinée qu'une fois par demi-minute pendant l'analyse
+            if len(self.shown_rows) > 1000 and self._analysis_running and time.time() - self._last_big_fill < 30:
+                return
+            self._last_big_fill = time.time()
             self.show_playlist(self.current_folder, keep_selection=True)
 
     def _on_log(self, msg):
@@ -1955,11 +1963,15 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
             return moods.BY_ID[folder[5:]].name if folder[5:] in moods.BY_ID else "Mood"
         if folder.startswith(library.SAVED):
             return folder[len(library.SAVED):]
+        if folder.startswith(library.ALL):
+            return Path(folder[len(library.ALL):]).name
         for r in self.settings.get("roots", []):
             try:
                 rel = Path(folder).relative_to(r)
                 parts = rel.parts
                 if parts:
+                    if len(parts) == 1 and library.ALL + str(folder) in getattr(self, "_groups", ()):
+                        return parts[0] + " › sans sous-dossier"
                     return " › ".join(parts[-2:]) if len(parts) > 1 else parts[0]
                 return Path(folder).name
             except ValueError:
@@ -1974,16 +1986,29 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         self.playlist_list.clear()
         external = {library.nfc(f) for f in self.settings.get("external", [])}
         try:
-            pls = library.sort_playlists(library.playlists(self.conn), self.settings.get("pl_sort", "nom"),
+            pls = library.playlists(self.conn, self.settings.get("roots", []))
+            self._groups = {p["folder"] for p in pls if p["folder"].startswith(library.ALL)}
+            pls = library.sort_playlists(pls, self.settings.get("pl_sort", "nom"),
                                          lambda p: self._display_name(p["folder"]))
         except Exception:
             sys.excepthook(*sys.exc_info())
             pls = []
+        ready_of = {}
+        try:
+            if self._groups:
+                ready_of = {p["folder"]: self._folder_ready(p["folder"]) for p in pls
+                            if not p["folder"].startswith((library.ALL, library.SAVED))}
+        except Exception:
+            sys.excepthook(*sys.exc_info())
         for pl in pls:
             if library.nfc(pl["folder"]) in external:
                 continue                    # morceaux glissés d'ailleurs : pas une playlist
             try:
-                ready = self._folder_ready(pl["folder"])
+                f = pl["folder"]
+                if f.startswith(library.ALL):       # prête si tous ses sous-dossiers le sont
+                    ready = all(ok for d, ok in ready_of.items() if library.under(d, f[len(library.ALL):]))
+                else:
+                    ready = ready_of[f] if f in ready_of else self._folder_ready(f)
             except Exception:
                 sys.excepthook(*sys.exc_info())
                 ready = False
@@ -2118,8 +2143,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
 
     def _visible_rows(self, folder):
         """Morceaux d'une playlist, sans ceux masqués comme doublons."""
-        hidden = set(self.settings.get("hidden", {}).get(folder, []))
-        return [dict(r) for r in library.playlist_tracks(self.conn, folder) if r["path"] not in hidden]
+        return [dict(r) for r in library.visible_tracks(self.conn, folder, self.settings.get("hidden", {}))]
 
     def check_dupes(self):
         """Cherche les doublons ; masque d'office les copies identiques ; affiche
@@ -2817,7 +2841,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         return r["bpm"] is None or self._hl_key(dict(r)) in self._hl_store
 
     def _folder_ready(self, folder):
-        rows = library.playlist_tracks(self.conn, folder) if folder.startswith(library.SAVED) else \
+        rows = library.playlist_tracks(self.conn, folder) if folder.startswith((library.SAVED, library.ALL)) else \
             self.conn.execute("SELECT path, mtime, bpm, analyzed_mtime FROM tracks WHERE folder=?",
                               (folder,)).fetchall()
         return bool(rows) and all(self._row_ready(r) for r in rows)
@@ -3167,7 +3191,12 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
             if f in order or str(f).startswith("mood:"):
                 return f
         if folder in order and len(order) > 1:
-            return order[(order.index(folder) + 1) % len(order)]
+            i = order.index(folder)
+            for f in order[i + 1:] + order[:i]:
+                # après « Disco & Funk » en entier, on ne rejoue pas ses sous-dossiers
+                if not (str(folder).startswith(library.ALL) and library.under(f, folder[len(library.ALL):])):
+                    return f
+            return None
         return order[0] if order and order[0] != folder else None
 
     def _continue_playlist(self, folder):
@@ -3180,8 +3209,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
             if nxt.startswith("mood:"):
                 rows = self._next_mood_rows(nxt[5:], conn)
             else:
-                hidden = set(self.settings.get("hidden", {}).get(nxt, []))
-                rows = [dict(r, _src=nxt) for r in library.playlist_tracks(conn, nxt) if r["path"] not in hidden]
+                rows = [dict(r, _src=nxt) for r in library.visible_tracks(conn, nxt, self.settings.get("hidden", {}))]
         finally:
             conn.close()
         mood = str(folder).startswith("mood:")

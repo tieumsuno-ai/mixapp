@@ -8,6 +8,7 @@ fichiers (« 2_… » avant « 10_… »).
 from __future__ import annotations
 
 import os
+import re
 import time
 import unicodedata
 import sqlite3
@@ -15,12 +16,21 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mutagen import MutagenError
+from mutagen import File as AudioFile
 from mutagen.easyid3 import EasyID3
 from mutagen.mp3 import MP3
 
 from . import db
 
-AUDIO_EXTS = {".mp3"}
+AUDIO_EXTS = {".mp3", ".flac", ".wav", ".aif", ".aiff"}      # ce que le lecteur sait lire
+
+# Dossiers techniques de MixRanger, de Serato et de Musique : jamais des playlists
+IGNORED = re.compile(r"(\..*|_Serato_.*|_Anciens dossiers.*|_A supprimer.*|_À vérifier \(illisibles\).*|"
+                     r"_Mes anciennes playlists|.*\.(musiclibrary|photoslibrary|app|band|logicx))$", re.I)
+
+# Un dossier rangé en sous-dossiers (« Disco & Funk » › Années 70, 80…) donne aussi
+# une playlist qui les réunit : « tout: » suivi du dossier.
+ALL = "tout:"
 
 # Playlists enregistrées dans l'appli (« Garder comme playlist ») : elles se
 # comportent comme un dossier dont le nom commence par « liste: ».
@@ -60,6 +70,7 @@ class ScanResult:
     updated: int = 0
     removed: int = 0
     unchanged: int = 0
+    moved: int = 0
     errors: list[str] | None = None
 
 
@@ -75,12 +86,17 @@ def read_tags(path: Path) -> dict:
     info = {"title": None, "artist": None, "album": None, "genre": None,
             "year": None, "track_no": None, "duration": None}
     try:
-        audio = MP3(path)
+        mp3 = path.suffix.lower() == ".mp3"
+        audio = MP3(path) if mp3 else AudioFile(path, easy=True)
+        if audio is None:
+            return info
         info["duration"] = float(audio.info.length)
     except MutagenError:
         return info
     try:
-        tags = EasyID3(path)
+        tags = EasyID3(path) if mp3 else (audio.tags or {})
+        if tags and not hasattr(tags, "valid_keys") and not mp3 and path.suffix.lower() != ".flac":
+            tags = EasyID3(path)                 # WAV / AIFF : tags ID3 dans le fichier
     except MutagenError:
         tags = {}
     info["title"] = _first(tags, "title")
@@ -102,7 +118,7 @@ def read_tags(path: Path) -> dict:
 def iter_audio_files(root: Path):
     for dirpath, dirnames, filenames in os.walk(root):
         # ignorer les dossiers cachés (.Trash, .DS_Store…)
-        dirnames[:] = [d for d in dirnames if not d.startswith(".")]
+        dirnames[:] = [d for d in dirnames if not IGNORED.match(nfc(d))]
         for name in filenames:
             if not name.startswith(".") and Path(name).suffix.lower() in AUDIO_EXTS:
                 yield Path(dirpath) / name
@@ -112,9 +128,17 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
     """Synchronise la base avec le contenu des dossiers racine.
     `exclude` : playlists (dossiers) retirées par l'utilisateur, ignorées."""
     res = ScanResult(errors=[])
+    conn.executescript(SAVED_SCHEMA)
     roots = [Path(r).expanduser().resolve() for r in roots]
     excl = {nfc(Path(e)) for e in exclude}
     seen: set[str] = set()
+
+    # morceaux connus dont le fichier n'est plus là : peut-être seulement déplacés ou renommés
+    lost: dict[tuple, list] = {}
+    for r in conn.execute("SELECT id, path, folder, mtime, duration, analyzed_mtime, added FROM tracks "
+                          "WHERE duration IS NOT NULL").fetchall():
+        if not os.path.exists(r["path"]):
+            lost.setdefault((round(r["mtime"], 2), round(r["duration"], 1)), []).append(r)
 
     for root in roots:
         for path in iter_audio_files(root):
@@ -137,6 +161,16 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
             tags = read_tags(path)
             values = dict(path=spath, folder=str(path.parent), filename=path.name,
                           mtime=mtime, added=st.st_ctime, **tags)
+            if not row and values["duration"]:
+                same = lost.get((round(mtime, 2), round(values["duration"], 1)), [])
+                if len(same) == 1:               # un seul candidat : c'est lui, on garde son analyse
+                    old = same.pop()
+                    keep = old["analyzed_mtime"] is not None and abs(old["analyzed_mtime"] - old["mtime"]) < 1e-6
+                    conn.execute("UPDATE tracks SET path=?, added=COALESCE(added, ?), analyzed_mtime=? WHERE id=?",
+                                 (spath, values["added"], mtime if keep else None, old["id"]))
+                    conn.execute("UPDATE saved_list SET path=? WHERE path=?", (spath, old["path"]))
+                    row = old
+                    res.moved += 1
             if row:
                 conn.execute(
                     "UPDATE tracks SET folder=:folder, filename=:filename, title=:title, "
@@ -168,14 +202,25 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
     return res
 
 
-def playlists(conn: sqlite3.Connection) -> list[dict]:
-    """Une playlist par dossier contenant des MP3."""
+def playlists(conn: sqlite3.Connection, roots=()) -> list[dict]:
+    """Une playlist par dossier contenant de la musique, plus une playlist « tout »
+    pour chaque dossier (juste sous une racine) rangé en plusieurs sous-dossiers."""
     rows = conn.execute(
         "SELECT folder, COUNT(*) AS n, SUM(duration) AS total, "
         "SUM(analyzed_mtime IS NOT NULL) AS analyzed, MAX(added) AS added "
         "FROM tracks GROUP BY folder ORDER BY folder COLLATE NOCASE").fetchall()
     out = [dict(name=Path(r["folder"]).name, folder=r["folder"], count=r["n"],
                 duration=r["total"] or 0, analyzed=r["analyzed"], added=r["added"] or 0) for r in rows]
+    groups: dict[str, list] = {}
+    for p in out:
+        for r in roots:
+            if under(p["folder"], r, strict=True):
+                n = len(Path(nfc(r)).parts) + 1
+                groups.setdefault(str(Path(*Path(p["folder"]).parts[:n])), []).append(p)
+                break
+    out += [dict(name=Path(g).name, folder=ALL + g, count=sum(p["count"] for p in ps),
+                 duration=sum(p["duration"] for p in ps), analyzed=sum(p["analyzed"] or 0 for p in ps),
+                 added=max(p["added"] for p in ps)) for g, ps in groups.items() if len(ps) > 1]
     conn.executescript(SAVED_SCHEMA)
     out += [dict(name=r["name"], folder=SAVED + r["name"], count=r["n"], duration=r["total"] or 0,
                  analyzed=r["analyzed"], added=r["added"] or 0) for r in conn.execute(
@@ -223,8 +268,27 @@ def playlist_tracks(conn: sqlite3.Connection, folder: str) -> list[sqlite3.Row]:
         conn.executescript(SAVED_SCHEMA)
         return conn.execute("SELECT t.* FROM saved_list s JOIN tracks t ON t.path = s.path "
                             "WHERE s.name = ? ORDER BY s.pos", (folder[len(SAVED):],)).fetchall()
+    if folder.startswith(ALL):
+        base = folder[len(ALL):]
+        rows = [r for r in conn.execute("SELECT * FROM tracks WHERE folder = ? OR substr(folder, 1, ?) = ?",
+                                        (base, len(base) + 1, base + os.sep))]
+        return sorted(rows, key=lambda r: (_natural_key(r["folder"]), _natural_key(r["filename"])))
     rows = conn.execute("SELECT * FROM tracks WHERE folder = ?", (folder,)).fetchall()
     return sorted(rows, key=lambda r: _natural_key(r["filename"]))
+
+
+def members(conn: sqlite3.Connection, folder: str) -> list[str]:
+    """Vrais dossiers derrière une playlist « tout » (ou le dossier lui-même)."""
+    return sorted({r["folder"] for r in playlist_tracks(conn, folder)}) if folder.startswith(ALL) else [folder]
+
+
+def visible_tracks(conn: sqlite3.Connection, folder: str, hidden: dict) -> list[sqlite3.Row]:
+    """Morceaux d'une playlist sans les doublons masqués, y compris ceux masqués dans un sous-dossier."""
+    own = set(hidden.get(folder, []))
+    many = folder.startswith(ALL)
+    sets = {f: set(ps) for f, ps in hidden.items()} if many else {}
+    return [r for r in playlist_tracks(conn, folder)
+            if r["path"] not in own and not (many and r["path"] in sets.get(r["folder"], ()))]
 
 
 def nfc(p) -> str:
