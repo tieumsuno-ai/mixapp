@@ -76,6 +76,27 @@ r = library.scan(conn, [R2])
 assert r.moved == 7 and r.added == r.removed == 0 and conn.execute("SELECT COUNT(*) FROM tracks WHERE bpm=120").fetchone()[0] == 7, r
 print("morceaux déplacés : ok")
 
+# dossier absent (disque débranché) : rien n'est oublié
+X = W / "Debranche"
+R2.rename(X)
+r = library.scan(conn, [R2])
+assert r.removed == 0 and conn.execute("SELECT COUNT(*) FROM tracks").fetchone()[0] == 7, r
+# dossier renommé, puis contenu remonté d'un cran : retrouvé tout seul
+assert library.follow_roots(conn, [str(R2)]) == {str(R2): str(X)}, library.follow_roots(conn, [str(R2)])
+X.rename(R2)
+P = W / "Parent"
+P.mkdir()
+(P / "Mp3").mkdir()
+db2 = db.connect(W / "t2.db")
+for d in ("Pop", "Noël", "Rétro"):
+    db2.execute("INSERT INTO tracks(path, folder, filename, mtime) VALUES (?,?,?,1)",
+                (str(P / "Mp3" / d / "a.mp3"), str(P / "Mp3" / d), "a.mp3"))
+    (P / d).mkdir()
+assert library.follow_roots(db2, [str(P / "Mp3")]) == {}      # le dossier existe encore
+(P / "Mp3").rmdir()
+assert library.follow_roots(db2, [str(P / "Mp3")]) == {str(P / "Mp3"): str(P)}
+print("dossier de musique déplacé : ok")
+
 # octets parasites en fin de fichier
 c = R2 / "Pop/Années 80/Artiste - Deux (Extended).mp3"
 with open(c, "ab") as f:
@@ -105,6 +126,39 @@ if "--fenetre" in sys.argv:
     assert len(w.shown_rows) == 2 and w._folder_ready(G) in (True, False)
     nxt = w._following_folder(G)
     assert nxt and not library.under(nxt.removeprefix(library.ALL), R2 / "Disco & Funk"), nxt
+    # en direct : ajout, renommage, suppression, puis dossier principal renommé
+    import time
+
+    def wait(cond, what, sec=40):
+        t = time.time()
+        while not cond():
+            app.processEvents()
+            time.sleep(0.05)
+            assert time.time() - t < sec, (what, [w._display_name(f) for f in w._playlist_order], w.status.text())
+        print(f"  {what} : {time.time() - t:.1f} s")
+
+    names = lambda: [w._display_name(f) for f in w._playlist_order]
+    w.start_library_tasks()
+    wait(lambda: not w._analysis_running, "analyse de départ", 200)
+    shutil.copy(R2 / "Noël/Artiste - Neige.mp3", W / "n.mp3")
+    (R2 / "Zouk").mkdir()
+    shutil.copy(W / "n.mp3", R2 / "Zouk/nouveau.mp3")
+    wait(lambda: "Zouk" in names(), "ajout vu en direct")
+    (R2 / "Zouk").rename(R2 / "Antilles")
+    wait(lambda: "Antilles" in names() and "Zouk" not in names(), "renommage vu en direct")
+    shutil.rmtree(R2 / "Antilles")
+    wait(lambda: "Antilles" not in names(), "suppression vue en direct")
+    wait(lambda: not w._analysis_running, "calme", 100)
+    before = {r[0] for r in w.conn.execute("SELECT id FROM tracks WHERE analyzed_mtime IS NOT NULL")}
+    R3 = W / "Nouveau nom"
+    R2.rename(R3)
+    w._check_roots()
+    assert w.settings["roots"] == [str(R3)], w.settings["roots"]
+    wait(lambda: any(str(R3) in f for f in w._playlist_order) and not w._analysis_running, "dossier principal renommé", 100)
+    after = {r[0] for r in w.conn.execute("SELECT id FROM tracks WHERE analyzed_mtime IS NOT NULL")}
+    assert before and before == after, (before, after)
+    R2 = R3
+    G = library.ALL + str(R2 / "Disco & Funk")
     w._ask = lambda *a, **k: True
     w.remove_playlist(G)
     assert not any("Disco" in f for f in w._playlist_order), w._playlist_order

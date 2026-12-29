@@ -473,6 +473,10 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
         self.current_folder: str | None = None
         self._groups: set[str] = set()
         self._last_big_fill = 0.0
+        self._sync_timer = None
+        self._sync_note = ""
+        self._last_sync = 0.0
+        self._watched: list[str] = []
         self.shown_rows: list[dict] = []
         self.mode = "playlist"            # ou "search"
         self._analysis_running = False
@@ -1022,6 +1026,7 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
     # ---------------------------------------------------------------- démarrage / dossiers
 
     def _startup(self):
+        self._follow_moved_roots()
         roots = [r for r in self.settings.get("roots", []) if Path(r).is_dir()]
         if not roots:
             QMessageBox.information(
@@ -1689,21 +1694,106 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
 
     def start_library_tasks(self):
         """Scan + analyse en arrière-plan, puis surveillance des dossiers."""
-        roots = [r for r in self.settings.get("roots", []) if Path(r).is_dir()]
+        if self._sync_timer is None:
+            self._sync_timer = QTimer(self, interval=20_000)
+            self._sync_timer.timeout.connect(self._check_roots)
+            self._sync_timer.start()
+            QApplication.instance().applicationStateChanged.connect(self._on_app_state)
+        roots = self._live_roots()
         if not roots:
             return
         self._run_scan_and_analysis(roots)
         if self.observer is None:
+            self._watched = roots
             try:
                 self.observer = library.watch(lambda: db.connect(self.db_path), roots,
-                                              on_change=lambda res: self._after_watch_change(),
+                                              on_change=self._after_watch_change,
                                               exclude=self._removed)
             except Exception as e:  # watchdog absent ou dossier inaccessible
                 self.bus.log.emit(f"Surveillance des dossiers indisponible : {e}")
 
-    def _after_watch_change(self):
-        # appelé depuis le fil de surveillance : le scan est fait, on analyse le nouveau
-        roots = [r for r in self.settings.get("roots", []) if Path(r).is_dir()]
+    def _live_roots(self):
+        return [r for r in self.settings.get("roots", []) if Path(r).is_dir()]
+
+    def _follow_moved_roots(self) -> bool:
+        """Dossier de musique renommé ou déplacé d'un cran : MixApp le suit tout seul."""
+        try:
+            moved = library.follow_roots(self.conn, self.settings.get("roots", []))
+        except Exception:
+            sys.excepthook(*sys.exc_info())
+            return False
+        if not moved:
+            return False
+        new = []
+        for x in [moved.get(x, x) for x in self.settings["roots"]]:
+            if not any(library.under(x, y) for y in new):
+                new = [y for y in new if not library.under(y, x)] + [x]
+        self.settings["roots"] = new
+
+        def at(f):
+            for a, b in moved.items():
+                if library.under(f, a):
+                    return str(Path(b, *Path(f).parts[len(Path(a).parts):]))
+            return f
+        self.settings["removed"] = [at(f) for f in self.settings.get("removed", [])]
+        self.settings["hidden"] = {at(f): [at(x) for x in v]
+                                   for f, v in self.settings.get("hidden", {}).items()}
+        save_settings(self.settings)
+        self._sync_note = " · dossier de musique retrouvé : " + ", ".join(Path(b).name for b in moved.values())
+        return True
+
+    def _check_roots(self):
+        """Disque rebranché, dossier renommé… : la surveillance repart au bon endroit."""
+        if len(self._live_roots()) < len(self.settings.get("roots", [])):
+            self._follow_moved_roots()
+        if self._live_roots() != self._watched:
+            if self.observer is not None:
+                try:
+                    self.observer.stop()
+                except Exception:
+                    pass
+                self.observer = None
+            self._watched = self._live_roots()
+            self.start_library_tasks()
+
+    def _on_app_state(self, state):
+        """Retour dans MixApp : relecture des dossiers (disques réseau, surveillance en
+        panne…), jamais pendant que la musique joue."""
+        if state != Qt.ApplicationActive:
+            return
+        self._check_roots()
+        playing = self.engine is not None and not self.engine.paused
+        if playing or self._analysis_running or time.time() - self._last_sync < 60:
+            return
+        self._last_sync = time.time()
+        roots = self._live_roots()
+
+        def work():
+            try:
+                conn = db.connect(self.db_path)
+                try:
+                    res = library.scan(conn, roots, self._removed())
+                finally:
+                    conn.close()
+                if res.added or res.updated or res.removed:
+                    self._after_watch_change(res)
+            except Exception as e:
+                self.bus.log.emit(f"⚠ {e}")
+        if roots:
+            threading.Thread(target=work, daemon=True).start()
+
+    def _note_sync(self, res):
+        bits = [f"{n} {w}{'s' if n > 1 else ''}" for n, w in (
+            (res.added, "ajouté"), (res.moved, "déplacé"), (res.removed, "retiré"),
+            (res.updated - res.moved, "modifié")) if n > 0]
+        if bits:
+            self._sync_note = f" · {time.strftime('%H:%M')} : " + ", ".join(bits)
+
+    def _after_watch_change(self, res):
+        # appelé depuis le fil de surveillance : le scan est fait, on l'affiche et on analyse le nouveau
+        self._note_sync(res)
+        self.bus.library_changed.emit()
+        roots = self._live_roots()
         self._run_scan_and_analysis(roots)
 
     def _run_scan_and_analysis(self, roots):
@@ -1718,7 +1808,8 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
                     self._analysis_again = False
                     conn = db.connect(self.db_path)
                     self.bus.log.emit("Lecture des dossiers…")
-                    library.scan(conn, roots, self._removed())
+                    self._note_sync(library.scan(conn, roots, self._removed()))
+                    self._last_sync = time.time()
                     self.bus.library_changed.emit()
                     paths = [r[0] for r in conn.execute("SELECT path FROM tracks")]
                     self.logos = covers.logo_hashes(paths)
@@ -1743,13 +1834,19 @@ class MainWindow(MoodsMixin, UpdateMixin, QMainWindow):
             return                          # la préparation affiche sa propre progression
         if total == 0:
             n = self.conn.execute("SELECT COUNT(*) FROM tracks").fetchone()[0]
-            self.status.setText(f"{n} morceaux · bibliothèque à jour")
+            self.status.setText(f"{n} morceaux · bibliothèque à jour{self._sync_note}")
         else:
             self.status.setText(f"Analyse des morceaux : {done}/{total}")
         if total and done % 5 == 0:
             self._on_library_changed()
 
     def _on_library_changed(self):
+        if self.engine is not None:
+            try:
+                self.engine.relocate({r["id"]: (r["path"], r["folder"], r["filename"]) for r in
+                                      self.conn.execute("SELECT id, path, folder, filename FROM tracks")})
+            except Exception:
+                sys.excepthook(*sys.exc_info())
         self._dupes_timer.start()
         self.refresh_playlists(keep=True)
         if self.mode == "search":

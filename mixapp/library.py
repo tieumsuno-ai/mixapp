@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import os
 import re
-import time
 import unicodedata
 import sqlite3
+import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -124,12 +125,57 @@ def iter_audio_files(root: Path):
                 yield Path(dirpath) / name
 
 
+def follow_roots(conn: sqlite3.Connection, roots: list[str]) -> dict[str, str]:
+    """Dossiers de musique renommés, ou dont le contenu a été remonté d'un cran.
+    Un dossier disparu est retrouvé si son voisin (ou son parent) contient au moins
+    la moitié de ses sous-dossiers. Renvoie {ancien: nouveau}."""
+    out = {}
+    folders = None
+    for r in roots:
+        old = Path(r)
+        up = old.parent
+        # disque débranché (ou emplacement disparu) : on attend son retour
+        if old.is_dir() or not up.is_dir() or str(up) in ("/", "/Volumes") or up == Path(up.anchor):
+            continue
+        if folders is None:
+            folders = [x[0] for x in conn.execute("SELECT DISTINCT folder FROM tracks")]
+        n = len(old.parts)
+        known = {nfc(Path(f).parts[n]) for f in folders if under(f, r, strict=True)}
+        if len(known) < 2:
+            continue
+        cands = [d for d in _subdirs(up) if str(d) not in roots]
+        if up != Path.home():
+            cands.append(up)
+        scores = sorted(((len(known & {nfc(d.name) for d in _subdirs(c)}), str(c)) for c in cands), reverse=True)
+        if scores and scores[0][0] >= max(2, len(known) / 2) and (
+                len(scores) == 1 or scores[1][0] < scores[0][0]):
+            out[r] = scores[0][1]
+    return out
+
+
+def _subdirs(d: Path) -> list[Path]:
+    try:
+        return [x for x in d.iterdir() if not IGNORED.match(nfc(x.name)) and x.is_dir()]
+    except OSError:
+        return []
+
+
+_scan_lock = threading.Lock()
+
+
 def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanResult:
+    """Une seule lecture des dossiers à la fois (ouverture, surveillance, retour dans l'appli)."""
+    with _scan_lock:
+        return _scan(conn, roots, exclude)
+
+
+def _scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanResult:
     """Synchronise la base avec le contenu des dossiers racine.
     `exclude` : playlists (dossiers) retirées par l'utilisateur, ignorées."""
     res = ScanResult(errors=[])
     conn.executescript(SAVED_SCHEMA)
-    roots = [Path(r).expanduser().resolve() for r in roots]
+    # un dossier absent (disque débranché) n'est pas un dossier vidé : on garde ses morceaux
+    roots = [p for p in (Path(r).expanduser().resolve() for r in roots) if p.is_dir()]
     excl = {nfc(Path(e)) for e in exclude}
     seen: set[str] = set()
 
@@ -193,7 +239,7 @@ def scan(conn: sqlite3.Connection, roots: list[str | Path], exclude=()) -> ScanR
     for row in conn.execute("SELECT id, path FROM tracks").fetchall():
         p = Path(row["path"])
         under_root = any(p.is_relative_to(r) for r in roots)
-        if under_root and row["path"] not in seen:
+        if under_root and row["path"] not in seen and next(r for r in roots if p.is_relative_to(r)).is_dir():
             conn.execute("DELETE FROM tracks WHERE id = ?", (row["id"],))
             db.fts_delete(conn, row["id"])
             res.removed += 1
@@ -325,7 +371,6 @@ def watch(conn_factory, roots: list[str | Path], on_change=None, exclude=lambda:
     (attente de 2 s sans changement) pour ne pas rescanner pendant une copie.
     Renvoie l'observer (appeler .stop() pour arrêter).
     """
-    import threading
     from watchdog.events import FileSystemEventHandler
     from watchdog.observers import Observer
 
@@ -334,6 +379,8 @@ def watch(conn_factory, roots: list[str | Path], on_change=None, exclude=lambda:
     class Handler(FileSystemEventHandler):
         def __init__(self):
             self._timer = None
+            self._first = 0.0
+            self._tlock = threading.Lock()
             self._lock = threading.Lock()
 
         def on_any_event(self, event):
@@ -346,17 +393,26 @@ def watch(conn_factory, roots: list[str | Path], on_change=None, exclude=lambda:
                 return
             if event.is_directory and event.event_type == "modified":
                 return
-            if self._timer:
-                self._timer.cancel()
-            self._timer = threading.Timer(2.0, self._rescan)
-            self._timer.daemon = True
-            self._timer.start()
+            with self._tlock:
+                now = time.monotonic()
+                if self._timer:
+                    self._timer.cancel()
+                else:
+                    self._first = now
+                # longue copie : on montre l'avancée toutes les 20 s sans attendre la fin
+                self._timer = threading.Timer(min(2.0, max(0.1, self._first + 20 - now)), self._rescan)
+                self._timer.daemon = True
+                self._timer.start()
 
         def _rescan(self):
+            with self._tlock:
+                self._timer = None
             with self._lock:  # jamais deux scans / analyses en même temps
                 conn = conn_factory()
-                res = scan(conn, roots, exclude())
-                conn.close()
+                try:
+                    res = scan(conn, roots, exclude())
+                finally:
+                    conn.close()
                 if on_change and (res.added or res.updated or res.removed):
                     on_change(res)
 

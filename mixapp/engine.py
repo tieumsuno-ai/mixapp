@@ -464,6 +464,19 @@ class Engine:
             self.cur = Segment(out_, 0, n, track=t, nxt=real)
             return True
 
+    def relocate(self, where) -> int:
+        """Fichiers déplacés ou renommés pendant la soirée : la file garde le bon
+        emplacement. `where` : {id: (chemin, dossier, nom du fichier)}."""
+        n = 0
+        with self.lock:
+            for row in list(self.priority) + list(self.auto):
+                for r in (row, row.get("_base")):
+                    new = where.get(r.get("id")) if r else None
+                    if new and r.get("path") != new[0]:
+                        r["path"], r["folder"], r["filename"] = new
+                        n += 1
+        return n
+
     def remove_from_queue(self, index: int):
         with self.lock:
             del self.priority[index]
